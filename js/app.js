@@ -525,18 +525,20 @@ const cursoCard = (c, on) => { const [a, b] = hechas(c); return `<button class="
 const elegir = () => { $('#cu').classList.add('abierto'); sheet(`<div><h2>Elige tu curso</h2><p>Puedes cambiar cuando quieras. Tu avance en cada uno se guarda aparte.</p></div><div class="opts">${['mx', 'us'].map(c => cursoCard(c, S.curso === c)).join('')}</div>`); $$('#sheet .curso').forEach(b => b.onclick = () => { usar(b.dataset.c); abierta = null; save(); closeSheet(); tab = 'ruta'; render(true); }); };
 
 /* ---------- perfil ---------- */
-const POSES = ['feliz', 'guino', 'saluda', 'lupa', 'trofeo', 'llama', 'calc', 'duerme'], TONOS = ['lav', 'ama', 'ros', 'men', 'nar', 'cielo'];
-const NOMBRES = { feliz: 'saludando', guino: 'guiñando', ok: 'contento', saluda: 'con casco', lupa: 'con lupa', trofeo: 'con trofeo', llama: 'con llama', calc: 'con calculadora', duerme: 'dormido', lav: 'lavanda', ama: 'amarillo', ros: 'rosa', men: 'menta', nar: 'naranja', cielo: 'azul' };
-const perfil = () => ({ apodo: (yo?.nombre || '').split(' ')[0].slice(0, 20), dice: '', pose: 'feliz', color: 'cielo', ...S.perfil });
-const avatar = (p = perfil(), c = '') => `<span class="ava ${c} t-${TONOS.includes(p.color) ? p.color : 'cielo'}" aria-hidden="true">${D.cara(POSES.includes(p.pose) ? p.pose : 'feliz')}</span>`;
+const FOTOS = ['inicial', ...Object.keys(D.perfiles)], TONOS = ['lav', 'ama', 'ros', 'men', 'nar', 'cielo'];
+const NOMBRES = { inicial: 'Tu inicial', barco: 'Barco', avion: 'Avión', trailer: 'Tráiler', tren: 'Tren', grua: 'Grúa', contenedor: 'Contenedor', montacargas: 'Montacargas', faro: 'Faro', globo: 'Globo terráqueo', brujula: 'Brújula', ancla: 'Ancla', lav: 'Lavanda', ama: 'Amarillo', ros: 'Rosa', men: 'Menta', nar: 'Naranja', cielo: 'Azul' };
+const foto = (f, n) => D.perfiles[f] || `<b class="ini">${esc([...(n || '?')][0].toUpperCase())}</b>`;
+const perfil = () => ({ apodo: (yo?.nombre || '').split(' ')[0].slice(0, 20), dice: '', foto: 'barco', color: 'cielo', ...S.perfil });
+const avatar = (p = perfil(), c = '') => `<span class="ava ${c} t-${TONOS.includes(p.color) ? p.color : 'cielo'}" aria-hidden="true">${foto(p.foto, p.apodo)}</span>`;
 const formPerfil = () => { const p = perfil(); return `<div class="ficha"><div id="pv">${avatar(p, 'gde')}</div><label for="pa">¿Cómo te llamamos?</label><input id="pa" maxlength="20" autocomplete="nickname" value="${esc(p.apodo)}" placeholder="Tu nombre o apodo"><label for="pd">Sobre ti <span class="mut">(opcional)</span></label><input id="pd" maxlength="60" autocomplete="off" value="${esc(p.dice)}" placeholder="Estudio comercio internacional">
-  <p class="eti" id="e1">Tu Nico</p><div class="poses" role="group" aria-labelledby="e1">${POSES.map(x => `<button data-p="${x}" aria-label="Nico ${NOMBRES[x]}" aria-pressed="${x === p.pose}">${D.cara(x)}</button>`).join('')}</div><p class="eti" id="e2">Color</p><div class="tonos" role="group" aria-labelledby="e2">${TONOS.map(x => `<button data-k="${x}" class="t-${x}" aria-label="${NOMBRES[x]}" aria-pressed="${x === p.color}"></button>`).join('')}</div></div>`; };
+  <p class="eti" id="e1">Tu dibujo</p><div class="poses t-${p.color}" role="group" aria-labelledby="e1">${FOTOS.map(x => `<button data-p="${x}" aria-label="${NOMBRES[x]}" aria-pressed="${x === p.foto}">${foto(x, p.apodo)}</button>`).join('')}</div><p class="eti" id="e2">Color</p><div class="tonos" role="group" aria-labelledby="e2">${TONOS.map(x => `<button data-k="${x}" class="t-${x}" aria-label="${NOMBRES[x]}" aria-pressed="${x === p.color}"></button>`).join('')}</div></div>`; };
 // conecta el formulario y devuelve una función que guarda
 const usaPerfil = () => {
   const p = perfil(), marca = (s, k, v) => $$(s).forEach(b => b.setAttribute('aria-pressed', b.dataset[k] === v)), ve = () => { $('#pv').innerHTML = avatar(p, 'gde'); A.brinca($('#pv .ava')); };
-  $$('.poses button').forEach(b => b.onclick = () => { p.pose = b.dataset.p; marca('.poses button', 'p', p.pose); ve(); });
-  $$('.tonos button').forEach(b => b.onclick = () => { p.color = b.dataset.k; marca('.tonos button', 'k', p.color); ve(); });
-  return () => { const n = $('#pa').value.trim().replace(/\s+/g, ' '); if (!n) { A.sacude($('#pa')); $('#pa').focus(); return false; } S.perfil = { apodo: n, dice: $('#pd').value.trim(), pose: p.pose, color: p.color, desde: S.perfil?.desde || key(), t: Date.now() }; save(); return true; };
+  $$('.poses button').forEach(b => b.onclick = () => { p.foto = b.dataset.p; marca('.poses button', 'p', p.foto); ve(); });
+  $('#pa').oninput = () => { p.apodo = $('#pa').value.trim(); $('.poses [data-p=inicial]').innerHTML = foto('inicial', p.apodo); if (p.foto === 'inicial') $('#pv').innerHTML = avatar(p, 'gde'); };
+  $$('.tonos button').forEach(b => b.onclick = () => { p.color = b.dataset.k; marca('.tonos button', 'k', p.color); $('.poses').className = 'poses t-' + p.color; ve(); });
+  return () => { const n = $('#pa').value.trim().replace(/\s+/g, ' '); if (!n) { A.sacude($('#pa')); $('#pa').focus(); return false; } S.perfil = { apodo: n, dice: $('#pd').value.trim(), foto: p.foto, color: p.color, desde: S.perfil?.desde || key(), t: Date.now() }; save(); return true; };
 };
 const editar = () => { sheet(`<h2>Tu perfil</h2>${formPerfil()}<button class="btn" id="pk">Guardar</button>`); const g = usaPerfil(); $('#pk').onclick = () => { if (g()) { closeSheet(); render(); } }; };
 const NIVEL = [[0, 'Aprendiz'], [100, 'Auxiliar'], [300, 'Clasificador'], [700, 'Especialista'], [1500, 'Experto en tarifa'], [3000, 'Leyenda del puerto']];
@@ -755,25 +757,30 @@ const ATAJOS = {
   palabras: () => [['palabras', mx() ? 'Buscar un concepto' : 'Buscar una palabra', () => { vista = 'conceptos'; va('palabras', () => $('#q')?.focus())(); }], mx() && ['ruta', 'Mapa de la tarifa', () => { vista = 'mapa'; va('palabras')(); }]],
   yo: () => [['yo', 'Editar perfil', va('yo', editar)], ['repaso', 'Cambiar de curso', elegir], ['foco', 'Ajustes', va('yo', () => $('#aj').scrollIntoView({ behavior: A.calm.matches ? 'auto' : 'smooth', block: 'center' }))]]
 };
-const cierraAtajos = () => { const m = $('#ataj'); if (!m) return; m.classList.add('va'); $$('#tabs .soy').forEach(b => b.classList.remove('soy')); setTimeout(() => m.remove(), A.calm.matches ? 0 : 180); };
+const cierraAtajos = () => { const m = $('#ataj'); if (!m || m.classList.contains('va')) return; m.classList.add('va'); $$('#tabs .soy').forEach(b => b.classList.remove('soy')); setTimeout(() => m.remove(), A.calm.matches ? 0 : 180); };
 const abreAtajos = (b, foco) => {
   $('#ataj')?.remove(); $('#pista')?.remove(); const L = ATAJOS[b.dataset.t]().filter(Boolean), n = $('#tabs').getBoundingClientRect(), x = b.getBoundingClientRect();
   document.body.insertAdjacentHTML('beforeend', `<div id="ataj"><div role="menu" aria-label="Atajos de ${b.getAttribute('aria-label')}" style="left:${n.left}px;width:${n.width}px;bottom:${innerHeight - n.top + 12}px;transform-origin:${x.left - n.left + x.width / 2}px 100%">${L.map(([i, t]) => `<button role="menuitem"><i>${ic[i]}</i>${esc(t)}</button>`).join('')}</div></div>`);
   b.classList.add('soy'); try { navigator.vibrate?.(12); } catch {}
   const m = $('#ataj'), B = $$('button', m), usa = i => { cierraAtajos(); L[i][2](); };
-  B.forEach((o, i) => o.onclick = () => usa(i)); m.onpointerdown = e => { if (e.target === m) cierraAtajos(); };
+  B.forEach((o, i) => o.onclick = () => usa(i));
   m.onkeydown = e => { const k = B.indexOf(document.activeElement); if (e.key === 'Escape') { cierraAtajos(); b.focus(); } if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); B[(k + (e.key === 'ArrowDown' ? 1 : -1) + B.length) % B.length].focus(); } };
   if (foco) B[0]?.focus();
   return { marca: (X, Y) => { const o = document.elementFromPoint(X, Y)?.closest?.('#ataj button'); B.forEach(q => { if (q === o && !q.classList.contains('en')) try { navigator.vibrate?.(6); } catch {} q.classList.toggle('en', q === o); }); return B.indexOf(o); }, usa };
 };
 const sosten = (n) => {
   let t = 0, x0 = 0, y0 = 0, menu = null;
-  n.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b || e.button) return; soltado = false; menu = null; x0 = e.clientX; y0 = e.clientY; clearTimeout(t); t = setTimeout(() => { menu = abreAtajos(b); soltado = true; }, 420); });
+  n.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b || e.button || $('#ataj')) return; soltado = false; menu = null; x0 = e.clientX; y0 = e.clientY; clearTimeout(t); t = setTimeout(() => { menu = abreAtajos(b); soltado = true; }, 420); });
   addEventListener('pointermove', e => { if (menu) menu.marca(e.clientX, e.clientY); else if (Math.hypot(e.clientX - x0, e.clientY - y0) > 12) clearTimeout(t); }, { passive: true });
-  addEventListener('pointerup', e => { clearTimeout(t); if (menu) { const i = menu.marca(e.clientX, e.clientY), m = menu; menu = null; if (i >= 0) m.usa(i); setTimeout(() => { soltado = false; }, 60); } });
+  addEventListener('pointerup', e => { clearTimeout(t); if (menu) { const i = menu.marca(e.clientX, e.clientY), m = menu; menu = null; if (i >= 0) m.usa(i); else if (Math.hypot(e.clientX - x0, e.clientY - y0) > 40) cierraAtajos(); setTimeout(() => { soltado = false; }, 60); } });
   addEventListener('pointercancel', () => { clearTimeout(t); if (menu) { menu = null; soltado = false; } });
   n.addEventListener('contextmenu', e => { e.preventDefault(); const b = e.target.closest('button'); if (b && !$('#ataj') && !(e.pointerType === 'touch')) abreAtajos(b, true); });
 };
+// Con el menú abierto, cualquier toque afuera solo lo cierra: no llega a lo que está atrás ni a la barra.
+for (const ev of ['pointerdown', 'click']) document.addEventListener(ev, e => {
+  if (!$('#ataj') || e.target.closest?.('#ataj button')) return;
+  e.preventDefault(); e.stopPropagation(); if (ev === 'click') { if (soltado) soltado = false; else cierraAtajos(); }
+}, true);
 // Aviso único para que descubran los atajos
 const pista = () => { if (lee('nico:pista')) return; pon('nico:pista', '1'); document.body.insertAdjacentHTML('beforeend', '<p id="pista" role="status">Mantén presionado el menú para ver atajos</p>'); setTimeout(() => $('#pista')?.remove(), 7000); };
 
