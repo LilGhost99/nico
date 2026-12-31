@@ -496,7 +496,7 @@ const finish = () => {
   $('.fin').innerHTML = `${R.sube && pass ? `<div class="sube">${BARCO(CURSO.length, R.sube(), { baja: true })}</div>` : bot(!pass ? 'triste' : R.exam ? 'trofeo' : S.streak > was ? 'llama' : pct === 100 ? 'wow' : 'ok')}<h2>${esc(pass ? R.title : 'Te faltó poquito')}</h2>
     <p>${pass ? (R.text || (S.streak > was ? `Racha de ${S.streak} ${S.streak === 1 ? 'día' : 'días'}. Mañana seguimos.` : goal ? 'Cumpliste tu meta de hoy.' : 'Listo, una lección más.')) : 'Necesitas 80% para pasar. Repasa y vuelve a intentarlo.'}</p>
     ${R.exam && pass ? '<span class="sello">Aprobado</span>' : ''}<div class="nums"><div><b>+${R.good || !R.sprint ? xp : 0}</b><span>puntos</span></div><div><b>${R.sprint ? R.good : pct + '%'}</b><span>${R.sprint ? 'aciertos' : 'a la primera'}</span></div><div><b>${S.streak}</b><span>${S.streak === 1 ? 'día' : 'días'} de racha</span></div></div>${llevas.length ? `<div class="llevas"><h3>${pass ? 'Hoy te llevas' : 'Repasa esto y lo pasas'}</h3><ul>${llevas.map(w => w?.en ? w : byId[w]).filter(Boolean).map(w => `<li>${esc(w.en)}</li>`).join('')}</ul></div>` : ''}`;
-  $('#go').onclick = quit; $('#go').focus({ preventScroll: true });
+  $('#go').onclick = () => { quit(); if (pass) ofrece(); }; $('#go').focus({ preventScroll: true });
   const B = $$('.fin .nums b'); A.cuenta(B[0], 0, R.good || !R.sprint ? xp : 0, '', '+'); A.cuenta(B[1], 0, R.sprint ? R.good : pct, R.sprint ? '' : '%'); A.escalon($$('.fin>h2,.fin>p,.fin>.nums,.llevas>h3,.llevas li'), 60);
   A.go($('.fin .bot'), [{ transform: 'translateY(-120px) scale(.8)', opacity: 0 }, { transform: 'translateY(0) scale(1.06,.92)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 500 });
   if (pass) { A.lluvia(stage, R.exam ? 60 : pct === 100 ? 44 : 16); if (R.exam || pct === 100) try { navigator.vibrate?.([14, 60, 24]); } catch {} }
@@ -526,7 +526,7 @@ const unir = (a, b) => {
   o.days = mayor(a.days, b.days); o.done = mayor(a.done, b.done); o.skips = mayor(a.skips, b.skips);
   o.words = { ...a.words }; for (const k in b.words) { const w = o.words[k], v = b.words[k]; if (!w || (v.d || '') > (w.d || '') || (v.d === w.d && v.b > w.b)) o.words[k] = v; }
   o.xp = Math.max(a.xp, b.xp, Object.values(o.days).reduce((s, n) => s + n, 0));
-  for (const k of ['best', 'casos', 'sprint', 'clas', 'imp', 'arts', 'leyes', 'peds', 'intro']) o[k] = Math.max(a[k] || 0, b[k] || 0);
+  for (const k of ['best', 'casos', 'sprint', 'clas', 'imp', 'arts', 'leyes', 'peds', 'intro', 'sugA']) o[k] = Math.max(a[k] || 0, b[k] || 0);
   const [p, q] = (a.last || '') >= (b.last || '') ? [a, b] : [b, a]; // p practicó más reciente
   if (a.retos || b.retos) o.retos = { ...viejo.retos, ...nuevo.retos };
   if (a.exs || b.exs) o.exs = [...new Map([...(a.exs || []), ...(b.exs || [])].map(x => [JSON.stringify(x), x])).values()].sort((x, y) => x.d < y.d ? 1 : -1).slice(0, 10);
@@ -874,12 +874,20 @@ setInterval(() => { if (yo && S.cod && !document.hidden && stage.hidden) traeAmi
 
 /* ---------- avisos de racha: notificaciones de verdad, una por día y solo si no has practicado ---------- */
 const AVISO = 'nico:aviso', avisoYa = () => { try { return JSON.parse(lee(AVISO)); } catch { return null; } }, horaT = (m) => `${(m / 60 | 0) % 12 || 12}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'a. m.' : 'p. m.'}`;
-const avisar = () => {
+// Se ofrece solo dos veces: al terminar la primera lección y, si dijo que no, al llegar a 3 días de racha
+const ofrece = () => {
+  if (avisoYa() || !yo || (S.sugA || 0) >= (S.streak >= 3 ? 2 : 1)) return;
+  const puede = 'Notification' in window && 'PushManager' in window, ios = /iP(hone|ad|od)/.test(navigator.userAgent);
+  if (puede ? Notification.permission === 'denied' : !ios) return;
+  setTimeout(() => { if (!stage.hidden || !$('#sheet').hidden || $('#tour')) return; S.sugA = (S.sugA || 0) + 1; save(); avisar(true); }, 500);
+};
+const avisar = (sug) => {
+  const d0 = new Date(), hoyH = Math.max(420, Math.min(1320, Math.floor((d0.getHours() * 60 + d0.getMinutes()) / 30) * 30));
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), ya = avisoYa(), puede = 'Notification' in window && 'PushManager' in window && 'serviceWorker' in navigator, nego = puede && Notification.permission === 'denied';
   const traba = !yo ? 'Entra con tu cuenta para activar los avisos.' : !puede ? (ios ? 'En iPhone primero agrega Nico a tu inicio: toca Compartir, luego "Agregar a inicio", y ábrelo desde ese ícono. Necesitas iOS 16.4 o más nuevo.' : 'Este navegador no recibe avisos. Prueba con Chrome.') : nego ? 'Bloqueaste los avisos de Nico. Actívalos en los ajustes de tu teléfono, en las notificaciones de Nico o de tu navegador, y regresa.' : '';
-  sheet(`<div><h2>Avisos de racha</h2><p>Uno al día como máximo, y solo si no has practicado. Puede tardar un poco después de la hora que elijas.</p></div>${traba ? `<p class="ejem">${traba}</p>` : `<label for="ah">¿A qué hora?</label><select id="ah">${[...Array(31)].map((_, i) => 420 + i * 30).map(m => `<option value="${m}" ${m === (ya?.h ?? 1200) ? 'selected' : ''}>${horaT(m)}</option>`).join('')}</select><button class="btn" id="aa">${ya ? 'Guardar hora' : 'Activar avisos'}</button>`}<p role="status" id="am2" class="mut"></p>${ya ? '<button class="btn sec" id="aq">Quitar avisos de este teléfono</button>' : ''}<button class="liga" id="ac">Prefiero un evento en mi calendario</button>`);
+  sheet(`${sug ? `<div class="dice"><div><h2>${S.streak >= 3 ? `Ya van ${S.streak} días. ¿Te ayudo a cuidarlos?` : '¿Te aviso mañana?'}</h2><p>Te escribo si se te olvida practicar, para que no pierdas tu racha. Máximo un aviso al día.</p></div>${D.cara('wow')}</div>` : '<div><h2>Avisos de racha</h2><p>Uno al día como máximo, y solo si no has practicado. Puede tardar un poco después de la hora que elijas.</p></div>'}${traba ? `<p class="ejem">${traba}</p>` : `<label for="ah">¿A qué hora?</label><select id="ah">${[...Array(31)].map((_, i) => 420 + i * 30).map(m => `<option value="${m}" ${m === (ya?.h ?? (sug ? hoyH : 1200)) ? 'selected' : ''}>${horaT(m)}</option>`).join('')}</select><button class="btn" id="aa">${ya ? 'Guardar hora' : 'Activar avisos'}</button>`}<p role="status" id="am2" class="mut"></p>${ya ? '<button class="btn sec" id="aq">Quitar avisos de este teléfono</button>' : ''}${sug ? '<button class="btn sec" id="an">Ahora no</button>' : '<button class="liga" id="ac">Prefiero un evento en mi calendario</button>'}`);
   const di = (t) => { if ($('#am2')) $('#am2').textContent = t; };
-  $('#ac').onclick = () => { closeSheet(); recordar(); };
+  if ($('#ac')) $('#ac').onclick = () => { closeSheet(); recordar(); }; if ($('#an')) $('#an').onclick = closeSheet;
   if ($('#aa')) $('#aa').onclick = async () => {
     const h = +$('#ah').value, b = $('#aa'); b.disabled = true;
     try {
@@ -887,7 +895,7 @@ const avisar = () => {
       if (p !== 'granted') { b.disabled = false; return di('Sin tu permiso no te puedo avisar.'); }
       di('Activando…'); const id = await (await cargaNube()).avisos.pone(h, ya?.id); pon(AVISO, JSON.stringify({ h, id, d: key(), v: 2 }));
       if (!ya) (await navigator.serviceWorker.ready).showNotification('Así se ven los avisos de Nico', { body: `Te escribo a las ${horaT(h)} si ese día no has practicado.`, icon: 'icons/icon-192.png', tag: 'racha', lang: 'es' });
-      if (tab === 'yo' && stage.hidden) render(); if ($('#aa')) { b.disabled = false; di(`Listo, tu aviso es a las ${horaT(h)}`); }
+      if (tab === 'yo' && stage.hidden) render(); if ($('#aa')) { b.disabled = false; if (sug) { $('#an')?.remove(); b.textContent = 'Listo'; b.onclick = closeSheet; } di(`Listo, tu aviso es a las ${horaT(h)}`); }
     } catch (e) { b.disabled = false; di(navigator.onLine ? 'No se pudieron activar. Inténtalo otra vez en un momento.' : 'Necesitas internet para activarlos.'); }
   };
   if ($('#aq')) $('#aq').onclick = async () => { $('#aq').disabled = true; if (await quitaAviso()) { closeSheet(); render(); } else { $('#aq').disabled = false; di('No se pudo quitar. Revisa tu internet.'); } };
@@ -907,7 +915,7 @@ const panel = () => {
     ${x ? `<div><h3>Esta lección</h3>${x.a ? `<p class="mut">Respuesta: <b>${esc(x.a)}</b></p>` : ''}<div class="fichas">${B('d1', 'Pasar esta')}${B('d2', 'Terminar con 100%')}${B('d3', 'Terminar reprobado')}</div></div>` : ''}
     <div><h3>Viaje</h3><label for="dp" class="oculta">Paradas terminadas</label><select id="dp">${[...Array(N + 1)].map((_, i) => `<option value="${i}" ${i === pasadas() ? 'selected' : ''}>${i === N ? 'Curso terminado' : `${i} paradas terminadas`}</option>`).join('')}</select><div class="fichas">${B('d4', 'Abrir todas las unidades')}</div></div>
     <div><h3>Racha y repaso</h3><div class="fichas">${B('d5', 'Racha de 5, hoy sin practicar')}${B('d6', 'Que pase un día')}${B('d7', 'Todo listo para repasar')}</div></div>
-    <div><h3>Ver pantallas</h3><div class="fichas">${B('d8', 'Bienvenida')}${B('d9', 'Recorrido')}${B('d10', 'Examen de ubicación')}${B('d11', 'Un aviso')}</div></div>
+    <div><h3>Ver pantallas</h3><div class="fichas">${B('d8', 'Bienvenida')}${B('d9', 'Recorrido')}${B('d10', 'Examen de ubicación')}${B('d11', 'Un aviso')}${B('d16', 'Sugerir avisos')}</div></div>
     <div><h3>Fallas</h3><p class="mut">${FALLAS.length ? esc(FALLAS.at(-1)) : 'Ninguna desde que abriste Nico.'}</p><div class="fichas">${B('d12', 'Copiar datos de la falla')}</div></div>
     <p role="status" id="dm" class="mut"></p><div class="fichas">${B('d13', 'Empezar de cero')}${B('d14', 'Volver a copiar mi avance')}</div><button class="btn" id="d15">Salir del modo de prueba</button>`);
   const di = (t) => { $('#dm').textContent = t; }, on = (id, f) => { if ($('#' + id)) $('#' + id).onclick = f; }, listo = () => { save(); lleva(); abierta = null; render(); };
@@ -921,6 +929,7 @@ const panel = () => {
   on('d7', () => { for (const w of WORDS) S.words[w.id] = { b: S.words[w.id]?.b || 1, d: key() }; S.miss = take(WORDS, 12).map(w => w.id); listo(); });
   on('d8', () => { lleva(); bienvenida(); }); on('d9', () => { lleva(); recorrido(); }); on('d10', () => { lleva(); ubicacion(); });
   on('d11', async () => { try { if (await Notification.requestPermission() !== 'granted') return di('Falta tu permiso para mostrar avisos.'); const { mensaje } = await import('./frases.mjs?v=' + VERSION), m = mensaje({ ...S, streak: S.streak || 5, shields: 0, last: plus(-1) }, key(), String(Math.random())); (await navigator.serviceWorker.ready).showNotification(m.titulo, { body: m.cuerpo, icon: 'icons/icon-192.png', tag: 'racha', lang: 'es' }); di('Enviado. Esto prueba el permiso, no el envío de GitHub.'); } catch { di('Este navegador no muestra avisos. En iPhone abre Nico desde tu pantalla de inicio.'); } });
+  on('d16', () => { lleva(); avisar(true); });
   on('d12', async () => { const t = JSON.stringify({ version: VERSION, curso: S.curso, pantalla: x ? 'lección' : tab, pregunta: x ? { k: x.k, h: x.h, t: x.phrase || x.big, a: x.a } : null, producto: S.prod, paradas: pasadas(), racha: S.streak, medida: `${innerWidth}x${innerHeight}`, tema: document.documentElement.dataset.theme, telefono: navigator.userAgent, fallas: FALLAS }, null, 1); try { await navigator.clipboard.writeText(t); di('Copiado. Pégaselo a Claude.'); } catch { di('No se pudo copiar. Mejor manda una captura.'); } });
   on('d13', () => { pon('nico:dev:v2', JSON.stringify({ era: 2, perfil: S.perfil, cod: S.cod, grupos: S.grupos, modo: S.modo })); location.reload(); });
   on('d14', () => { pon('nico:dev:v2', lee('nico:v2')); location.reload(); });
@@ -1147,7 +1156,7 @@ const wire = {
     $('#ed').onclick = editar; avisoChat();
     $$('[data-y]').forEach(b => b.onclick = () => { if (vistaYo === b.dataset.y) return; const d = b.dataset.y === 'amigos'; vistaYo = b.dataset.y; render(); const g = $('.seg'); if (!A.calm.matches) { g.classList.toggle('der', !d); void g.offsetWidth; } g.classList.toggle('der', d); });
     if (vistaYo === 'amigos') { pintaAmigos(); grupos(); return void traeAmigos().then(() => { pintaAmigos(); pintaGrupos(); }); }
-    $('#ver').onclick = tocaVersion; pinta(); $('#mani').onclick = manifiesto; $('#camb').onclick = elegirCarga; $('#rc').onclick = avisar; $('#ay').onclick = ayuda; $('#ot').onclick = bienvenida;
+    $('#ver').onclick = tocaVersion; pinta(); $('#mani').onclick = manifiesto; $('#camb').onclick = elegirCarga; $('#rc').onclick = () => avisar(); $('#ay').onclick = ayuda; $('#ot').onclick = bienvenida;
     $('#goal').onchange = e => { S.goal = +e.target.value; save(); top(); };
     $('#tap').onchange = e => { S.tap = e.target.checked; save(); };
     $('#modo').onchange = e => { S.modo = e.target.value; save(); luz(); };
