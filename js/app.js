@@ -50,7 +50,8 @@ const fresh = () => ({ xp: 0, days: {}, streak: 0, best: 0, last: '', shields: 1
 let S = fresh();
 const load = (o) => { S = { ...fresh(), ...o }; if (typeof S.skip === 'number') { S.skips = { mx: 0, us: S.skip }; delete S.skip; } usar(CURSOS[S.curso] ? S.curso : 'mx'); };
 try { load(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { load({}); }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const guarda = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const save = () => { S.t = Date.now(); guarda(); pronto(); };
 const key = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const plus = (n, d = new Date()) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); return key(x); };
 const gap = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
@@ -443,6 +444,59 @@ const intro = (ui, n, q) => { const u = CURSO[ui], [i, t, d] = STOPS[n]; return 
 const play = (ui, n) => { const q = lesson(ui, n); q.unshift(intro(ui, n, q)); return start({ q, exam: n === 6, xp: n === 6 ? 25 : 10, title: n === 6 ? `${CURSO[ui].place}: examen aprobado` : 'Lección completa', win: p => { S.done[lid(ui, n)] = Math.max(1, p, S.done[lid(ui, n)] || 0); if (n === 6) abierta = null; nueva = 1; } }); };
 const jump = (ui) => start({ q: exam([...Array(ui).keys()], 15), exam: true, xp: 25, title: `Saltaste a ${CURSO[ui].title}`, text: 'Lo anterior sigue abierto por si quieres repasarlo.', win: () => { S.skips[S.curso] = Math.max(S.skips[S.curso], ui); } });
 
+/* ---------- cuenta (opcional): el avance también vive en la nube ---------- */
+const DUENO = 'nico:uid'; // de qué cuenta es el avance de este teléfono
+const lee = (k) => { try { return localStorage.getItem(k); } catch { return null; } }, pon = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
+let yo = null, nubeLista = null, reloj = 0, ocupada = null, estado = '', ultNube = 0;
+// Junta dos avances sin perder nada: gana lo más avanzado de cada parte; los ajustes, los más recientes.
+const unir = (a, b) => {
+  if (!b) return a; if (!a) return b;
+  const nuevo = !a.xp && b.xp ? b : !b.xp && a.xp ? a : (a.t || 0) >= (b.t || 0) ? a : b, viejo = nuevo === a ? b : a, o = { ...viejo, ...nuevo };
+  const mayor = (x = {}, y = {}) => { const z = { ...x }; for (const k in y) z[k] = Math.max(z[k] || 0, y[k]); return z; };
+  o.days = mayor(a.days, b.days); o.done = mayor(a.done, b.done); o.skips = mayor(a.skips, b.skips);
+  o.words = { ...a.words }; for (const k in b.words) { const w = o.words[k], v = b.words[k]; if (!w || (v.d || '') > (w.d || '') || (v.d === w.d && v.b > w.b)) o.words[k] = v; }
+  o.xp = Math.max(a.xp, b.xp, Object.values(o.days).reduce((s, n) => s + n, 0));
+  for (const k of ['best', 'casos', 'sprint', 'clas', 'imp', 'intro']) o[k] = Math.max(a[k] || 0, b[k] || 0);
+  const [p, q] = (a.last || '') >= (b.last || '') ? [a, b] : [b, a]; // p practicó más reciente
+  o.last = p.last; o.shields = p.last === q.last ? Math.max(p.shields, q.shields) : p.shields;
+  let n = 0; for (let d = o.last; d && o.days[d]; n++) d = plus(-1, new Date(d + 'T12:00'));
+  o.streak = p.last === q.last ? Math.max(p.streak, q.streak, p.streak || q.streak ? n : 0) : p.streak ? Math.max(p.streak, n) : 0;
+  o.best = Math.max(o.best, o.streak); o.t = Math.max(a.t || 0, b.t || 0);
+  return o;
+};
+const cargaNube = () => nubeLista ||= new Promise((ok, mal) => { if (window.Nube) return ok(window.Nube); const s = document.createElement('script'); s.src = 'js/nube.js?v=' + (document.querySelector('script[src*="app.js"]')?.src.split('v=')[1] || ''); s.onload = () => ok(window.Nube); s.onerror = () => { nubeLista = null; s.remove(); mal(Object.assign(new Error('red'), { code: 'auth/network-request-failed' })); }; document.head.append(s); });
+const sinc = async () => {
+  clearTimeout(reloj); if (!yo) return; if (ocupada) return ocupada.then(sinc);
+  const uid = yo.uid, otra = lee(DUENO) && lee(DUENO) !== uid; // el avance de aquí es de otra cuenta: no se mezcla
+  estado = 'Guardando…'; pinta();
+  ocupada = (async () => {
+    try {
+      const N = await cargaNube(), antes = JSON.stringify(S), j = await N.sincroniza(n => unir(otra ? null : S, n) || { ...fresh(), intro: 1 });
+      if (!yo || yo.uid !== uid) return;
+      const cambio = antes !== JSON.stringify(j);
+      load(otra ? j : unir(S, j)); guarda(); pon(DUENO, uid); ultNube = Date.now(); estado = 'Guardado en tu cuenta.';
+      if (cambio && stage.hidden && $('#sheet').hidden && !document.activeElement?.matches('input,textarea,select')) render(); else pinta();
+    } catch (e) { estado = navigator.onLine ? 'No se pudo guardar en tu cuenta. Tu avance sigue en este teléfono.' : 'Sin internet. Se guardará en tu cuenta cuando vuelva.'; pinta(); throw e; }
+  })();
+  try { await ocupada; } catch { return false; } finally { ocupada = null; }
+  return true;
+};
+const pronto = () => { if (yo) { clearTimeout(reloj); reloj = setTimeout(sinc, 5000); } };
+const FALLA = { 'auth/popup-blocked': 'Tu navegador bloqueó la ventana de Google. Permítela e intenta otra vez.', 'auth/network-request-failed': 'No hay conexión con Google. Revisa tu internet.', 'auth/unauthorized-domain': 'Esta dirección no está autorizada en Firebase.', 'auth/operation-not-allowed': 'Falta activar Google en Firebase.', 'auth/user-mismatch': 'Elige la misma cuenta con la que entraste.' };
+const falla = (e) => /popup-closed|cancelled-popup|user-cancelled/.test(e.code) ? '' : FALLA[e.code] || 'No se pudo entrar. Si abriste Nico desde la pantalla de inicio, prueba en Safari o Chrome.';
+const entrar = async (di) => { try { di('Abriendo Google…'); const N = window.Nube || await cargaNube(); yo = await N.entrar(); pon('nico:sesion', '1'); di('Guardando tu avance…'); if (!await sinc()) { di(estado); return false; } return true; } catch (e) { console.warn(e.code || e); di(falla(e)); return false; } };
+const cuenta = () => yo ? `<h2>Tu cuenta</h2><p>${esc(yo.nombre || 'Hola')}<br><span class="mut">${esc(yo.correo)}</span></p><p class="mut" role="status" id="ce">${esc(estado)}</p><button class="btn sec" id="cs">Cerrar sesión</button><button class="liga" id="cb">Borrar mi cuenta</button>`
+  : '<h2>Guarda tu avance</h2><p>Entra con Google y no lo pierdes aunque cambies de teléfono. Es opcional.</p><button class="btn" id="cg">Entrar con Google</button><p class="mut" role="status" id="ce"></p><a class="liga" href="aviso.html">Qué datos guardamos</a>';
+const pinta = () => {
+  const c = $('#cuenta'); if (!c) return; c.innerHTML = cuenta(); const di = t => { if ($('#ce')) $('#ce').textContent = t; };
+  if ($('#cg')) { cargaNube().catch(() => {}); $('#cg').onclick = async () => { if (await entrar(di)) pinta(); }; }
+  if ($('#cs')) $('#cs').onclick = async () => { if (!await sinc()) return di('Conéctate a internet antes de cerrar sesión, para no perder lo último.'); await Nube.salir(); yo = null; pon('nico:sesion'); pinta(); $('#ce').textContent = 'Sesión cerrada. Tu avance sigue en este teléfono.'; };
+  if ($('#cb')) $('#cb').onclick = () => { sheet('<div><h2>¿Borrar tu cuenta?</h2><p>Se borran tu nombre, tu correo y el avance guardado en la nube. No se puede deshacer.</p><p>Lo que está en este teléfono se queda.</p></div><p role="status" id="bm" class="mut"></p><button class="btn" id="bs">Borrar mi cuenta</button><button class="btn sec" id="bn">Cancelar</button>'); $('#bn').onclick = closeSheet; $('#bs').onclick = async () => { clearTimeout(reloj); $('#bs').disabled = true; $('#bm').textContent = 'Borrando…'; try { await Nube.borrar(); yo = null; pon(DUENO); pon('nico:sesion'); closeSheet(); pinta(); $('#ce').textContent = 'Tu cuenta se borró.'; } catch (e) { $('#bs').disabled = false; $('#bm').textContent = falla(e) || 'No se borró nada.'; } }; };
+};
+// Si ya había sesión en este teléfono, la recupera sin estorbar el arranque.
+const recupera = () => { if (lee('nico:sesion')) cargaNube().then(N => N.alCambiar(u => { const era = yo?.uid; yo = u; if (!u) { pon('nico:sesion'); pinta(); } else if (era !== u.uid && !ocupada) sinc(); })).catch(() => {}); };
+addEventListener('online', () => { if (yo) sinc(); else recupera(); });
+
 /* ---------- hojas ---------- */
 let opener;
 const sheet = (html) => { opener = document.activeElement; const s = $('#sheet'); s.innerHTML = `<div role="dialog" aria-modal="true" tabindex="-1">${html}</div>`; s.hidden = false; s.onclick = e => { if (e.target === s) closeSheet(); };  s.firstChild.focus(); };
@@ -466,7 +520,8 @@ const bienvenida = () => {
   ];
   const pinta = (dir = 0) => {
     const [h, b] = pag[p]();
-    stage.innerHTML = `<div class="bar">${p ? `<button id="atras" aria-label="Atrás">${ic.volver}</button>` : '<i></i>'}<div class="puntos" role="img" aria-label="Paso ${p + 1} de ${pag.length}">${pag.map((_, i) => `<i class="${i <= p ? 'on' : ''}"></i>`).join('')}</div><i></i></div><div class="body"><div class="hola">${h}</div></div><div class="foot"><div><button class="btn" id="sig">${b}</button></div></div>`;
+    stage.innerHTML = `<div class="bar">${p ? `<button id="atras" aria-label="Atrás">${ic.volver}</button>` : '<i></i>'}<div class="puntos" role="img" aria-label="Paso ${p + 1} de ${pag.length}">${pag.map((_, i) => `<i class="${i <= p ? 'on' : ''}"></i>`).join('')}</div><i></i></div><div class="body"><div class="hola">${h}</div></div><div class="foot"><div><button class="btn" id="sig">${b}</button>${p === 0 && !yo ? '<button class="btn sec" id="ya">Ya tengo cuenta</button><p class="mut" id="yam" role="status"></p>' : ''}</div></div>`;
+    if ($('#ya')) { cargaNube().catch(() => {}); $('#ya').onclick = async () => { const di = t => { if ($('#yam')) $('#yam').textContent = t; }; if (!await entrar(di)) return; if (S.xp) { S.intro = 1; abierta = null; save(); quit(); window.scrollTo(0, 0); } else di('Listo, entraste. Todavía no hay avance guardado: toca Siguiente.'); }; }
     if ($('#atras')) $('#atras').onclick = () => { p--; pinta(-1); };
     if (dir) A.desliza($('.hola'), dir, 72); A.escalon($$('.hola .opts>*,.hola .partes li'), 56);
     $$('.curso', stage).forEach(x => x.onclick = () => { c = x.dataset.c; $$('.curso', stage).forEach(y => { y.classList.toggle('on', y === x); y.setAttribute('aria-pressed', y === x); }); });
@@ -537,6 +592,7 @@ const screens = {
     const known = Object.entries(S.words).filter(([i, w]) => byId[i] && w.b >= 3).length;
     return `<div class="cap">${bot(S.streak ? 'llama' : 'feliz', 'asoma-cap')}<h1>Tu avance</h1><p>Racha y puntos cuentan para los dos cursos. Lo demás es del curso ${CURSOS[S.curso].n}.</p></div><div class="pane"><div class="tres"><div><i>${ic.fuego}</i><b>${S.streak}</b><span>${S.streak === 1 ? 'día' : 'días'} de racha</span></div><div><i>${ic.foco}</i><b>${known}</b><span>${mx() ? 'conceptos' : 'palabras'} firmes</span></div><div><i>${ic.xp}</i><b class="${S.xp > 999 ? 'md' : ''}">${S.xp}</b><span>puntos</span></div></div>
       <div class="pct"><b>${Math.round(100 * hechas(S.curso)[0] / hechas(S.curso)[1])}<small>%</small></b><p>del curso ${CURSOS[S.curso].n}<br><span class="mut">${hechas(S.curso).join(' de ')} lecciones</span></p></div>
+      <div class="card" id="cuenta"></div>
       <p>Tu mejor racha: ${S.best} ${S.best === 1 ? 'día' : 'días'}. Comodines: ${S.shields}. Cada uno salva un día que faltes; ganas otro cada 7 días seguidos.</p>
       <div class="semana"><h2>Esta semana</h2><div class="week">${W.map(([d, v]) => `<div class="${v ? 'si' : ''}"><u><p style="height:${v ? Math.max(24, 100 * v / max) : 0}%"><span>${v || ''}</span></p></u><span>${'dlmmjvs'[d.getDay()].toUpperCase()}</span></div>`).join('')}</div></div>
       <h2>Exámenes aprobados</h2><p>${CURSO.filter((u, i) => S.done[lid(i, 6)]).length} de ${CURSO.length} unidades. Cada examen sube un contenedor a tu barco.</p>
@@ -548,7 +604,7 @@ const screens = {
         <div class="set"><label for="sfx">Sonidos</label><input type="checkbox" id="sfx" ${S.sfx ? 'checked' : ''}></div>
         ${SR ? `<div class="set"><label for="mic">Ejercicios de hablar</label><input type="checkbox" id="mic" ${S.mic ? 'checked' : ''}></div>` : ''}</div>
       <div class="card"><h2>Ayuda</h2><button class="btn sec" id="ay">Cómo se usa Nico</button><button class="btn sec" id="ot">Ver la bienvenida otra vez</button></div>
-      <div class="card"><h2>Respaldo</h2><p>Tu avance se guarda en este teléfono. Copia el código para pasarlo a otro o por si borras el navegador.</p><button class="btn sec" id="copy">Copiar mi código</button><label for="code">Pegar un código</label><textarea id="code" rows="2" autocomplete="off"></textarea><button class="btn sec" id="load">Recuperar avance</button><p id="msg" role="status"></p></div>
+      <div class="card"><h2>Respaldo</h2><p>Si no quieres usar una cuenta, copia este código para pasar tu avance a otro teléfono o por si borras el navegador.</p><button class="btn sec" id="copy">Copiar mi código</button><label for="code">Pegar un código</label><textarea id="code" rows="2" autocomplete="off"></textarea><button class="btn sec" id="load">Recuperar avance</button><p id="msg" role="status"></p></div>
       <div class="card"><h2>Datos y fuentes</h2><p>Curso de ${CURSOS[S.curso].n}, revisado el ${CURSOS[S.curso].fuentes.fecha}. ${esc(CURSOS[S.curso].fuentes.nota)}</p>${CURSOS[S.curso].fuentes.links.map(l => `<a href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join('')}</div></div>`;
   }
 };
@@ -632,7 +688,7 @@ const wire = {
     $('#q').oninput = $('#fu').onchange = $('#fs').onchange = $('#fo').onchange = draw; draw();
   },
   yo() {
-    $('#ay').onclick = ayuda; $('#ot').onclick = bienvenida;
+    pinta(); $('#ay').onclick = ayuda; $('#ot').onclick = bienvenida;
     $('#goal').onchange = e => { S.goal = +e.target.value; save(); top(); };
     $('#tap').onchange = e => { S.tap = e.target.checked; save(); };
     $('#modo').onchange = e => { S.modo = e.target.value; save(); luz(); };
@@ -668,10 +724,11 @@ const render = (jumpTop) => {
   $$('.week p,.hoy .meter i').forEach((e, i) => A.go(e, [{ transform: e.matches('.week p') ? 'scaleY(0)' : 'scaleX(0)', transformOrigin: 'left bottom' }, { transform: 'none', transformOrigin: 'left bottom' }], { duration: 520, delay: i * 40, fill: 'backwards' }));
   if (jumpTop) window.scrollTo(0, 0);
 };
-document.addEventListener('visibilitychange', () => { if (!document.hidden && stage.hidden && $('#sheet').hidden && tab === 'ruta') render(); });
+document.addEventListener('visibilitychange', () => { if (yo && (document.hidden ? S.t > ultNube : Date.now() - ultNube > 6e4)) sinc(); if (!document.hidden && stage.hidden && $('#sheet').hidden && tab === 'ruta') render(); });
 render();
 if (!S.intro) bienvenida();
+recupera();
 try { sessionStorage.removeItem('cruce:rescate'); } catch {}
-window.__cruce = { get S() { return S; }, get R() { return R; }, get WORDS() { return WORDS; }, get CURSO() { return CURSO; }, lesson };
+window.__cruce = { get S() { return S; }, get R() { return R; }, get WORDS() { return WORDS; }, get CURSO() { return CURSO; }, lesson, unir, sinc };
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 }

@@ -155,3 +155,5 @@ input[type=text],input[type=search],select,textarea{width:100%;min-height:56px;p
 @media(min-width:640px){.asoma-hero{right:16px;bottom:-24px;width:264px}.ht{max-width:62%}}
 .ht{padding-bottom:72px}.asoma-hero{width:188px;right:-14px;bottom:4px}#tabs{box-shadow:0 0 0 4px var(--bg),0 16px 40px #1e202640}.hoy>div:first-child span{white-space:nowrap}
 @media(min-width:640px){.asoma-hero{width:248px;right:16px}.ht{padding-bottom:24px}}
+
+.liga{display:inline-block;padding:12px 0;background:none;border:0;color:var(--ink);font:600 16px/24px var(--f);text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-align:left}#cuenta p:empty{display:none}#yam:empty{display:none}
