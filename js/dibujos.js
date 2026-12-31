@@ -1,4 +1,4 @@
-/* Dibujos: íconos y productos en SVG, y Nico (la mascota), que es una imagen por pose. Su movimiento está en css/anim.css. */
+/* Dibujos: íconos y productos en SVG, y Nico (la mascota), un títere de piezas. Su movimiento está en css/anim.css. */
 window.D = (() => {
   const i = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const ic = {
@@ -31,9 +31,60 @@ window.D = (() => {
     error: i('<path d="M12 4 2.500 20h19zM12 10v4M12 17h.01"/>')
   };
 
-  // Nico, la abeja. Cada pose es una imagen en img/nico-<pose>.webp:
-  // feliz (saluda) | vuela | ok | guino | wow | lee | compu | duerme | susto | triste
-  const nico = (m, extra, alt) => `<span class="bot don ${m} ${extra}" ${alt ? 'role="img" aria-label="Nico"' : 'aria-hidden="true"'}><i class="sombra"></i><img src="img/nico-${m}.webp" width="480" height="480" alt="" draggable="false"></span>`;
+  // ---- Nico, la abeja: un títere. Las piezas son imágenes en img/n/ y las caras se dibujan encima. ----
+  const N = 'img/n/', T = '#3A1420';
+  const im = (f, b) => `<image href="${N}${f}.webp" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[2]}"/>`;
+  const esp = (h) => `<g transform="matrix(-1 0 0 1 1932 0)">${h}</g>`; // espejo para el lado derecho
+  const F = [346, 380, 1240];
+  // párpado del ojo izquierdo: tapa el ojo y deja la mejilla
+  const TAPA = 'M593 985C574 850 640 737 745 737 800 737 862 760 888 800A152 152 0 0 1 846 994Q720 940 610 972z';
+  const tapa = `<path d="${TAPA}" fill="url(#nc-p)"/><path d="M607 830q22-62 82-78" stroke="#fff" stroke-width="15" stroke-linecap="round" fill="none" opacity=".5"/>`;
+  const raya = (d) => `<path d="${d}" fill="none" stroke="${T}" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const OJO = {
+    abre: `<g class="parpa">${tapa}${raya('M628 902q100 34 208 2')}</g>`,
+    arco: tapa + raya('M656 918q86-112 172 0'), duerme: tapa + raya('M646 872q92 72 184 0'),
+    aprieta: tapa + raya('M668 830l142 52-142 50'),
+    susto: `<path d="${TAPA}" fill="#fff"/><path d="${TAPA}" fill="#DDEBFF" opacity=".45"/><g class="pup"><circle cx="752" cy="872" r="52" fill="#101B38"/><circle cx="736" cy="852" r="19" fill="#fff"/><circle cx="772" cy="894" r="8" fill="#fff"/></g>`,
+    triste: `<path d="M560 890C590 730 740 690 905 745V790Q740 762 585 902z" fill="url(#nc-p)" clip-path="url(#nc-l)"/><g clip-path="url(#nc-l)">${raya('M612 868q110-96 256-78')}</g><path d="M640 962q48-34 92-6 26 26-14 34-62 8-78-28z" fill="#CDEBFF" opacity=".92"/>`
+  };
+  const BOCA = {
+    sonrie: '', tapa: '<ellipse cx="966" cy="984" rx="68" ry="58" fill="url(#nc-b)"/>',
+    abierta: `<path d="M906 968q60 22 120 0 4 104-60 104t-60-104z" fill="#4A1020"/><path d="M924 1040q42-40 84 0-12 32-42 32t-42-32z" fill="#FF6F7E"/>`,
+    mal: raya('M930 1008q36-44 72 0'), oh: '<ellipse cx="966" cy="1002" rx="32" ry="42" fill="#4A1020"/><path d="M944 1026q22-24 44 0-8 18-22 18t-22-18z" fill="#FF6F7E"/>', chica: raya('M944 984q22 24 44 0')
+  };
+  // pose: [ojo izq., ojo der., boca, brazo izq., brazo der., cejas (sube, gira), extra]
+  const est = (x, y, s) => `<path class="chis" style="transform-origin:${x}px ${y}px" d="M${x} ${y - s}q${s * .16} ${s * .84} ${s} ${s}-${s * .84} ${s * .16}-${s} ${s}-${s * .16}-${s * .84}-${s}-${s} ${s * .84}-${s * .16} ${s}-${s}z" fill="#FFE27A"/>`;
+  const zeta = (x, y, s, k) => `<g transform="translate(${x} ${y}) scale(${s})"><path class="zz z${k}" d="M-30-34H30L-30 34H30" fill="none" stroke="#A9B4FF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  const CARAS = {
+    feliz: ['abre', 'abre', 'abierta', 'saluda', 'baja', [0, 0], ''],
+    vuela: ['abre', 'abre', 'sonrie', 'baja', 'baja', [0, 0], ''],
+    ok: ['arco', 'arco', 'abierta', 'baja', 'arriba', [-14, 0], est(1480, 700, 62) + est(420, 820, 44)],
+    guino: ['abre', 'aprieta', 'chica', 'baja', 'saluda', [0, 0], est(1500, 720, 50)],
+    wow: ['arco', 'arco', 'abierta', 'arriba', 'arriba', [-20, 0], est(1450, 560, 66) + est(470, 590, 56) + est(1500, 1330, 42) + est(440, 1360, 44)],
+    piensa: ['abre', 'abre', 'chica', 'baja', 'saluda', [-26, 0], ''],
+    duerme: ['duerme', 'duerme', 'chica', 'baja', 'baja', [18, 0], zeta(1340, 620, .8, 1) + zeta(1430, 520, 1.1, 2) + zeta(1530, 430, 1.35, 3)],
+    susto: ['susto', 'susto', 'oh', 'arriba', 'arriba', [-40, -14], '<path class="gota" d="M1424 640q42 58 0 78-42-20 0-78z" fill="#8FD0FF"/>'],
+    triste: ['triste', 'triste', 'mal', 'junta', 'junta', [10, -34], '<path class="gota" d="M560 1010q38 54 0 74-38-20 0-74z" fill="#8FD0FF"/>']
+  };
+  // poses con objeto: caja de la imagen y raíz de las alas
+  const OBJ = { caja: [366, 350, 1260], calc: [366, 350, 1260], llama: [366, 350, 1260], trofeo: [216, 300, 1420], lupa: [246, 340, 1440] };
+  const cuerpo = (m) => {
+    if (OBJ[m]) {
+      const b = OBJ[m];
+      if (m === 'lupa') return `<g class="ala" style="transform-origin:1115px 640px">${im('lupa-alaI', b)}</g>${im('lupa', b)}<g class="ala der" style="transform-origin:1125px 645px">${im('lupa-alaD', b)}</g>`;
+      const ala = `<g class="ala der" style="transform-origin:1335px 1080px">${im(m + '-ala', b)}</g>`;
+      return ala + (m === 'trofeo' ? esp(ala) : '') + im(m, b) + (m === 'trofeo' ? est(300, 480, 54) + est(640, 740, 40) + est(700, 590, 34) : m === 'llama' ? '<ellipse class="lumbre" cx="725" cy="1290" rx="330" ry="330" fill="url(#nc-f)"/>' : '');
+    }
+    const [oi, od, bo, ai, ad, [cy, cr], ex] = CARAS[m];
+    return `<g class="ala" style="transform-origin:966px 720px">${im('alaI', F)}</g><g class="ala der" style="transform-origin:966px 720px">${im('alaD', F)}</g>
+      <g class="brz izq ${ai}">${im('brazoI', F)}</g><g class="brz der ${ad}">${im('brazoD', F)}</g>${im('cuerpo', F)}
+      ${OJO[oi]}${esp(OJO[od])}${bo === 'sonrie' ? '' : BOCA.tapa + BOCA[bo]}
+      <g transform="translate(0 ${cy})"><g transform="rotate(${cr} 801 634)">${im('cejaI', F)}</g><g transform="rotate(${-cr} 1131 634)">${im('cejaD', F)}</g></g>${ex}`;
+  };
+  const defs = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="nc-p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBEFA6"/><stop offset=".45" stop-color="#F8DE72"/><stop offset="1" stop-color="#F3CE62"/></linearGradient><radialGradient id="nc-b"><stop offset=".88" stop-color="#F6DC63"/><stop offset="1" stop-color="#F6DC63" stop-opacity="0"/></radialGradient><radialGradient id="nc-f"><stop offset="0" stop-color="#FFE27A" stop-opacity=".55"/><stop offset="1" stop-color="#FF9A3D" stop-opacity="0"/></radialGradient><clipPath id="nc-l"><circle cx="735" cy="883" r="153"/></clipPath></defs></svg>`;
+  // el saludo de bienvenida es un video corto convertido a imagen animada
+  const video = `<picture><source srcset="${N}casco.webp" media="(prefers-reduced-motion:reduce)"><img src="${N}saluda.webp" width="340" height="340" alt=""></picture>`;
+  const nico = (m, extra, alt) => { const b = OBJ[m] || F; return `<span class="bot don ${m} ${extra}" ${alt ? 'role="img" aria-label="Nico"' : 'aria-hidden="true"'}><i class="sombra"></i>${m === 'saluda' ? video : `<svg viewBox="${b[0]} ${b[1]} ${b[2]} ${b[2]}">${cuerpo(m)}</svg>`}</span>`; };
   const bot = (m, extra = '') => nico(m, extra, 1);
   const cara = (m) => nico(m, 'carita', 0);
 
@@ -70,5 +121,5 @@ window.D = (() => {
     cobija: g('<path d="M10 26q36-14 76 0v44q-38 14-76 0z" fill="#5C93FF"/><path d="M10 58q38 14 76 0v14q-38 14-76 0z" fill="#1746C8"/><path d="M20 34q8-6 14 0t14 0 14 0 14 0M20 46q8-6 14 0t14 0 14 0 14 0" stroke="#FFC51F" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M80 70q8 4 4 12" stroke="#0A1B4D" stroke-width="3.500" fill="none"/><rect x="66" y="78" width="22" height="13" rx="4" fill="#0A1B4D"/><circle cx="73" cy="84.500" r="2.500" fill="#2CC2A5"/><path d="M79 84h5" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/>')
   };
   const flag = { mx: '<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><path fill="#0B6B4F" d="M0 0h10v20H0z"/><path fill="#fff" d="M10 0h10v20H10z"/><path fill="#C8203A" d="M20 0h10v20H20z"/><circle cx="15" cy="10" r="2.400" fill="#8A6A3B"/></svg>', us: `<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"/>${[0, 2, 4, 6].map(k => `<path fill="#C8203A" d="M0 ${k * 2.86}h30v2.86H0z"/>`).join('')}<path fill="#1B2F6B" d="M0 0h13v11.4H0z"/></svg>` };
-  return { ic, bot, cara, prod, flag };
+  return { ic, bot, cara, prod, flag, defs };
 })();

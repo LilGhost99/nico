@@ -6,6 +6,7 @@ const esc = (t) => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt
 const mix = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const take = (a, n) => mix(a).slice(0, n);
 const { ic, bot, flag } = D;
+document.body.insertAdjacentHTML('afterbegin', D.defs);
 
 
 /* ---------- datos ---------- */
@@ -216,7 +217,7 @@ const miss = (x, html) => {
   if (!R.slip) { count(x); R.slip = true; save(); }
   ding(false);
   const f = $('.foot'); f.className = 'foot no';
-  f.firstChild.innerHTML = `<div class="dice"><div><h3>Casi. Corrígelo aquí mismo</h3><p role="status">${html}</p></div>${D.cara('lee')}</div><div class="two"><button class="btn sec" id="show">Ver respuesta</button><button class="btn" id="chk">Revisar</button></div>`;
+  f.firstChild.innerHTML = `<div class="dice"><div><h3>Casi. Corrígelo aquí mismo</h3><p role="status">${html}</p></div>${D.cara('piensa')}</div><div class="two"><button class="btn sec" id="show">Ver respuesta</button><button class="btn" id="chk">Revisar</button></div>`;
   $('#chk').onclick = R.check; upd();
   $('#show').onclick = () => { R.reveal?.(); settle(false, x); };
   $$('.line .bad,.opts .opt.no,#ans').forEach(A.sacude);
@@ -423,7 +424,7 @@ const finish = () => {
   const goal = day < S.goal && S.days[key()] >= S.goal;
   frame('', '<button class="btn" id="go">Continuar</button>', 1);
   $('.body>div').className = 'fin';
-  $('.fin').innerHTML = `${bot(pass ? (pct === 100 ? 'wow' : 'ok') : 'triste')}<h2>${esc(pass ? R.title : 'Te faltó poquito')}</h2>
+  $('.fin').innerHTML = `${bot(!pass ? 'triste' : R.exam ? 'trofeo' : S.streak > was ? 'llama' : pct === 100 ? 'wow' : 'ok')}<h2>${esc(pass ? R.title : 'Te faltó poquito')}</h2>
     <p>${pass ? (R.text || (S.streak > was ? `Racha de ${S.streak} ${S.streak === 1 ? 'día' : 'días'}. Mañana seguimos.` : goal ? 'Cumpliste tu meta de hoy.' : 'Listo, una lección más.')) : 'Necesitas 80% para pasar. Repasa y vuelve a intentarlo.'}</p>
     ${R.exam && pass ? '<span class="sello">Aprobado</span>' : ''}<div class="nums"><div><b>+${R.good || !R.sprint ? xp : 0}</b><span>puntos</span></div><div><b>${R.sprint ? R.good : pct + '%'}</b><span>${R.sprint ? 'aciertos' : 'a la primera'}</span></div><div><b>${S.streak}</b><span>${S.streak === 1 ? 'día' : 'días'} de racha</span></div></div>`;
   $('#go').onclick = quit; $('#go').focus({ preventScroll: true });
@@ -458,7 +459,7 @@ const elegir = () => { $('#cu').classList.add('abierto'); sheet(`<div><h2>Elige 
 const bienvenida = () => {
   let p = 0, c = S.xp && Object.keys(S.done).some(k => k[0] === 'u') && S.intro ? S.curso : 'mx', g = S.goal;
   const pag = [
-    () => [`<div class="cielo">${bot('feliz')}</div><h1>Hola, soy Nico</h1><p>Te enseño comercio exterior desde cero, con lecciones cortas para entender cómo entra y sale la mercancía de un país: qué código le toca, cuánto paga y qué papeles lleva.</p><p>No necesitas saber nada antes.</p>`, 'Siguiente'],
+    () => [`<div class="cielo">${bot('saluda')}</div><h1>Hola, soy Nico</h1><p>Te enseño comercio exterior desde cero, con lecciones cortas para entender cómo entra y sale la mercancía de un país: qué código le toca, cuánto paga y qué papeles lleva.</p><p>No necesitas saber nada antes.</p>`, 'Siguiente'],
     () => [`<h1>¿Qué quieres aprender?</h1><p>Si vas empezando, elige México. Lo puedes cambiar después.</p><div class="opts">${['mx', 'us'].map(x => cursoCard(x, c === x)).join('')}</div>`, 'Siguiente'],
     () => [`<h1>Así está organizada</h1>${partes()}`, 'Siguiente'],
     () => [`<h1>¿Cuánto quieres practicar al día?</h1><p>Una lección da de 10 a 15 puntos y dura unos cinco minutos.</p><div class="opts">${[[15, 'Tranquilo', '1 lección al día'], [30, 'Constante', '2 lecciones al día'], [50, 'Intenso', '4 lecciones al día']].map(([v, t, d]) => `<button class="opt meta" data-g="${v}" aria-pressed="${g === v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`, 'Empezar']
@@ -489,7 +490,7 @@ const screens = {
     const u0 = h && CURSO[h[0]], listas = h ? STOPS.filter((_, i) => S.done[lid(h[0], i)]).length : 7;
     const [hl, ht] = hechas(S.curso), hora = new Date().getHours();
     // Nico: duerme de noche si ya cumpliste, se asusta si la racha está por perderse
-    const pose = t >= S.goal ? (hora >= 21 || hora < 5 ? 'duerme' : 'ok') : S.streak && !t && hora >= 20 ? 'susto' : 'vuela';
+    const pose = t >= S.goal ? (hora >= 21 || hora < 5 ? 'duerme' : 'ok') : S.streak && !t && hora >= 20 ? 'susto' : hl ? 'vuela' : 'caja';
     return `<div class="wrap hoja"><section class="hero"><div class="ht"><p>${h ? `Unidad ${h[0] + 1} de ${CURSO.length}` : 'Curso completo'}</p><h1>${h ? esc(u0.title) : `Llegaste a ${CURSOS[S.curso].fin}`}</h1>
         <p class="meta-u">${h ? esc(u0.goal) : 'Ya hiciste todas las lecciones. Sigue con Repaso y Casos.'}</p></div>
         <button class="pill" id="cont"><span><small>${h ? (S.done[lid(0, 0)] ? 'Continuar' : 'Empezar') : 'Ir a'}</small><b>${h ? STOPS[h[1]][1] : 'Repaso'}</b></span><i>${ic.ir}</i></button>${bot(pose, 'asoma-hero')}</section>
@@ -515,12 +516,12 @@ const screens = {
       ${SR && !mx() ? row('r5', 'mic', 'Pronunciación', 'Di frases y revisa si se te entiende', '', seen < 4 || !canMic()) : ''}</div></div>`;
   },
   casos() {
-    if (mx()) return `<div class="cap">${bot('compu', 'asoma-cap')}<h1>Casos prácticos</h1><p>Práctica libre con productos y números. No necesitas ir en orden y puedes repetir las veces que quieras.</p></div><div class="pane">
+    if (mx()) return `<div class="cap">${bot('lupa', 'asoma-cap')}<h1>Casos prácticos</h1><p>Práctica libre con productos y números. No necesitas ir en orden y puedes repetir las veces que quieras.</p></div><div class="pane">
       <button class="caso" id="cl"><span class="ic">${ic.etiqueta}</span><span><b>Clasifica un producto</b><small>Encuentra capítulo, partida y subpartida de un producto real.</small></span><em>${S.clas || 0}</em></button>
       <button class="caso" id="imp"><span class="ic">${ic.pesos}</span><span><b>Calcula lo que se paga</b><small>Valor en aduana, IGI, DTA e IVA de una importación.</small></span><em>${S.imp || 0}</em></button>
       <div class="card"><h3>Cómo clasificar</h3><ol><li>Conoce el producto: qué es, de qué está hecho, para qué sirve.</li><li>Elige el capítulo y revisa sus notas.</li><li>Elige la partida que mejor lo describe.</li><li>Elige la subpartida comparando el mismo nivel.</li><li>En la vida real, sigues con la fracción y el NICO en la tarifa.</li></ol></div>
       <div class="card"><h3>Cómo calcular</h3><dl class="facts"><div><dt>Valor en aduana</dt><dd>precio + flete + seguro</dd></div><div><dt>IGI</dt><dd>valor × tasa</dd></div><div><dt>DTA</dt><dd>valor × 0.008</dd></div><div><dt>IVA</dt><dd>(valor + IGI + DTA) × 16%</dd></div></dl><small class="mut">Simplificado: no incluye prevalidación, cuotas compensatorias ni otros gastos. El DTA tiene un mínimo fijo.</small></div></div>`;
-    return `<div class="cap">${bot('compu', 'asoma-cap')}<h1>Cuánto cuesta de verdad</h1><p>Cada caso es un embarque distinto. Lees los datos en inglés y calculas arancel, cuotas y costo final, como lo haría un importador.</p></div><div class="pane">
+    return `<div class="cap">${bot('calc', 'asoma-cap')}<h1>Cuánto cuesta de verdad</h1><p>Cada caso es un embarque distinto. Lees los datos en inglés y calculas arancel, cuotas y costo final, como lo haría un importador.</p></div><div class="pane">
       <button class="btn" id="caso">Nuevo caso</button>
       <div class="nums"><div><b>${S.casos}</b><span>resueltos</span></div><div><b class="sm">0.3464%</b><span>MPF</span></div><div><b class="sm">0.125%</b><span>HMF, solo barco</span></div></div>
       <div class="card"><h2>La receta</h2><dl class="facts"><div><dt>Customs value</dt><dd>piezas × precio</dd></div><div><dt>Duty</dt><dd>valor × tasa</dd></div><div><dt>MPF</dt><dd>mín. $34.58, máx. $670.86</dd></div><div><dt>HMF</dt><dd>solo si va por barco</dd></div><div><dt>Landed cost</dt><dd>todo sumado</dd></div></dl>
@@ -528,13 +529,13 @@ const screens = {
   },
   palabras() {
     const mapa = mx() && vista === 'mapa';
-    return `<div class="cap">${bot('lee', 'asoma-cap')}<h1>Consulta</h1><p>${mx() ? 'Tu diccionario de conceptos y el mapa de las 22 secciones de la tarifa.' : `Las ${WORDS.length} palabras del curso con su significado y audio.`}</p></div><div class="pane">${mx() ? `<div class="seg ${mapa ? 'der' : ''}"><button data-v="conceptos" aria-pressed="${!mapa}">Conceptos</button><button data-v="mapa" aria-pressed="${mapa}">Mapa de la tarifa</button></div>` : ''}
+    return `<div class="cap">${bot('piensa', 'asoma-cap')}<h1>Consulta</h1><p>${mx() ? 'Tu diccionario de conceptos y el mapa de las 22 secciones de la tarifa.' : `Las ${WORDS.length} palabras del curso con su significado y audio.`}</p></div><div class="pane">${mx() ? `<div class="seg ${mapa ? 'der' : ''}"><button data-v="conceptos" aria-pressed="${!mapa}">Conceptos</button><button data-v="mapa" aria-pressed="${mapa}">Mapa de la tarifa</button></div>` : ''}
       ${mapa ? `<p>De lo más natural a lo más elaborado. Busca primero la sección y luego el capítulo.</p><ul class="secc">${SECC.map(x => `<li><b>${x[0]}</b><span>${esc(x[1])}</span><em>${x[2]}</em></li>`).join('')}</ul><small class="mut">Nombres resumidos. El capítulo 77 está reservado.</small>` : `<div class="filters"><input type="search" id="q" placeholder="Buscar" aria-label="Buscar"><select id="fu" aria-label="Unidad"><option value="">Unidades</option>${CURSO.map((u, i) => `<option value="${i}">${esc(u.title)}</option>`).join('')}</select><select id="fs" aria-label="Estado"><option value="">Estado</option><option value="1">Lo que ya vi</option><option value="2">Lo que me cuesta</option></select><select id="fo" class="todo" aria-label="Orden"><option value="u">Ordenar: por unidad</option><option value="a">Ordenar: de la A a la Z</option><option value="z">Ordenar: de la Z a la A</option><option value="d">Ordenar: lo que menos domino</option></select></div><ul class="words" id="list"></ul>`}</div>`;
   },
   yo() {
     const W = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return [d, S.days[key(d)] || 0]; }), max = Math.max(S.goal, ...W.map(w => w[1]));
     const known = Object.entries(S.words).filter(([i, w]) => byId[i] && w.b >= 3).length;
-    return `<div class="cap">${bot('wow', 'asoma-cap')}<h1>Tu avance</h1><p>Racha y puntos cuentan para los dos cursos. Lo demás es del curso ${CURSOS[S.curso].n}.</p></div><div class="pane"><div class="tres"><div><i>${ic.fuego}</i><b>${S.streak}</b><span>${S.streak === 1 ? 'día' : 'días'} de racha</span></div><div><i>${ic.foco}</i><b>${known}</b><span>${mx() ? 'conceptos' : 'palabras'} firmes</span></div><div><i>${ic.xp}</i><b class="${S.xp > 999 ? 'md' : ''}">${S.xp}</b><span>puntos</span></div></div>
+    return `<div class="cap">${bot(S.streak ? 'llama' : 'feliz', 'asoma-cap')}<h1>Tu avance</h1><p>Racha y puntos cuentan para los dos cursos. Lo demás es del curso ${CURSOS[S.curso].n}.</p></div><div class="pane"><div class="tres"><div><i>${ic.fuego}</i><b>${S.streak}</b><span>${S.streak === 1 ? 'día' : 'días'} de racha</span></div><div><i>${ic.foco}</i><b>${known}</b><span>${mx() ? 'conceptos' : 'palabras'} firmes</span></div><div><i>${ic.xp}</i><b class="${S.xp > 999 ? 'md' : ''}">${S.xp}</b><span>puntos</span></div></div>
       <div class="pct"><b>${Math.round(100 * hechas(S.curso)[0] / hechas(S.curso)[1])}<small>%</small></b><p>del curso ${CURSOS[S.curso].n}<br><span class="mut">${hechas(S.curso).join(' de ')} lecciones</span></p></div>
       <p>Tu mejor racha: ${S.best} ${S.best === 1 ? 'día' : 'días'}. Comodines: ${S.shields}. Cada uno salva un día que faltes; ganas otro cada 7 días seguidos.</p>
       <div class="semana"><h2>Esta semana</h2><div class="week">${W.map(([d, v]) => `<div class="${v ? 'si' : ''}"><u><p style="height:${v ? Math.max(24, 100 * v / max) : 0}%"><span>${v || ''}</span></p></u><span>${'dlmmjvs'[d.getDay()].toUpperCase()}</span></div>`).join('')}</div></div>

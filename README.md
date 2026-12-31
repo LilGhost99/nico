@@ -11,7 +11,7 @@ El nombre viene del NICO, el Número de Identificación Comercial: los dos dígi
 
 Es HTML, CSS y JavaScript, sin instalación. El contenido está en `js/curso-mx.js`, `js/curso-1.js` y `js/curso-2.js`.
 
-La mascota es una imagen por pose, en `img/nico-<pose>.webp` (480 × 480, fondo transparente).
+La mascota es un títere: las piezas están en `img/n/` y las poses en `js/dibujos.js` (`CARAS` y `OBJ`).
 
 Al publicar cambios, sube `V` en `sw.js` y los `?v=` de `index.html` al mismo número. La clave `cruce:v1` guarda el avance de los usuarios: no la cambies.
 
