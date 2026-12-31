@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-theme="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nico: comercio exterior</title>
+<meta name="description" content="Aprende comercio exterior y clasificación arancelaria desde cero, un poco cada día.">
+<meta name="theme-color" content="#F4F3EF">
+<script>
+/* Si la app no logra arrancar (archivos viejos guardados), limpia lo guardado y recarga una vez. No toca el avance. */
+addEventListener('error', async () => {
+  const v = document.getElementById('view');
+  if (v && v.children.length) return;
+  try { if (sessionStorage.getItem('cruce:rescate')) return; sessionStorage.setItem('cruce:rescate', '1'); } catch { return; }
+  try {
+    for (const k of await caches.keys()) if (/^(cruce-|nico:)/.test(k)) await caches.delete(k);
+    const r = await navigator.serviceWorker?.getRegistration('./'); if (r && r.scope !== location.origin + '/') await r.unregister();
+  } catch {}
+  location.replace(location.pathname + '?r=' + Date.now());
+}, true);
+</script>
+<script>
+/* Nico se mudó a su propio repo. Desde la dirección vieja manda a la nueva, solo si ya está en línea. El avance es el mismo. */
+if (location.pathname.startsWith('/prueba/cruce/')) fetch('/nico/manifest.webmanifest', { cache: 'no-store' }).then(r => { if (r.ok) location.replace('/nico/'); }).catch(() => {});
+</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nico">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="css/style.css?v=11">
+<link rel="stylesheet" href="css/anim.css?v=11">
+</head>
+<body>
+<header id="top"></header>
+<main id="view" tabindex="-1"></main>
+<nav id="tabs" aria-label="Secciones"></nav>
+<div id="stage" hidden></div>
+<div id="sheet" hidden></div>
+<noscript>Nico necesita JavaScript para funcionar.</noscript>
+<script src="js/curso-1.js?v=11"></script>
+<script src="js/curso-2.js?v=11"></script>
+<script src="js/curso-mx.js?v=11"></script>
+<script src="js/dibujos.js?v=11"></script>
+<script src="js/anim.js?v=11"></script>
+<script src="js/app.js?v=11"></script>
+</body>
+</html>
