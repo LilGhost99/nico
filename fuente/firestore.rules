@@ -2,40 +2,99 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Cada quien lee y escribe solo lo suyo
+    function yo() { return request.auth.uid; }
+    function dentro() { return request.auth != null; }
+    function nuevo() { return request.resource.data; }
+    function texto(v, n) { return v is string && v.size() <= n; }
+    function otro(u) { return u[0] == yo() ? u[1] : u[0]; }
+    function sonAmigos(a, b) {
+      return exists(/databases/$(database)/documents/amistades/$(a + '_' + b))
+        && get(/databases/$(database)/documents/amistades/$(a + '_' + b)).data.ok == true;
+    }
+    function mensaje() {
+      return nuevo().keys().hasOnly(['de', 'x', 't'])
+        && nuevo().de == yo() && texto(nuevo().x, 500) && nuevo().x.size() > 0
+        && nuevo().t == request.time;
+    }
+
+    // Avance: cada quien solo el suyo
     match /usuarios/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if dentro() && yo() == uid;
+    }
+
+    // Perfil para amigos
+    match /perfiles/{uid} {
+      allow get: if dentro() && (yo() == uid || sonAmigos(yo(), uid) || sonAmigos(uid, yo()));
+      allow create, update: if dentro() && yo() == uid
+        && nuevo().keys().hasOnly(['apodo', 'dice', 'foto', 'color', 'xp', 'racha', 'mejor', 'semana', 'puntos', 'dias', 'carga', 'desde', 't'])
+        && texto(nuevo().apodo, 20) && texto(nuevo().dice, 60) && texto(nuevo().foto, 20) && texto(nuevo().color, 10)
+        && texto(nuevo().semana, 10) && texto(nuevo().desde, 10)
+        && nuevo().xp is int && nuevo().racha is int && nuevo().mejor is int && nuevo().puntos is int
+        && nuevo().dias is list && nuevo().dias.size() <= 40
+        && nuevo().carga is map && nuevo().carga.size() <= 5;
+      allow delete: if dentro() && yo() == uid;
+    }
+
+    // Código de amigo: se abre solo si lo tienes
+    match /codigos/{c} {
+      allow get: if dentro();
+      allow create, update: if dentro() && c.matches('^[A-Z2-9]+$') && c.size() == 8
+        && nuevo().keys().hasOnly(['uid', 'apodo', 'foto', 'color'])
+        && nuevo().uid == yo() && (resource == null || resource.data.uid == yo())
+        && texto(nuevo().apodo, 20) && texto(nuevo().foto, 20) && texto(nuevo().color, 10);
+      allow delete: if dentro() && resource.data.uid == yo();
+    }
+
+    match /bloqueos/{uid}/a/{o} {
+      allow read, write: if dentro() && yo() == uid;
+    }
+
+    // Amistad: uno la pide, el otro la acepta, cualquiera la borra
+    match /amistades/{id} {
+      allow read: if dentro() && yo() in resource.data.u;
+      allow create: if dentro()
+        && nuevo().keys().hasOnly(['u', 'de', 'ok', 'quien', 't'])
+        && nuevo().u.size() == 2 && nuevo().u[0] < nuevo().u[1] && id == nuevo().u[0] + '_' + nuevo().u[1]
+        && yo() in nuevo().u && nuevo().de == yo() && nuevo().ok == false
+        && nuevo().quien.keys().hasOnly(['apodo', 'foto', 'color'])
+        && texto(nuevo().quien.apodo, 20) && texto(nuevo().quien.foto, 20) && texto(nuevo().quien.color, 10)
+        && !exists(/databases/$(database)/documents/bloqueos/$(otro(nuevo().u))/a/$(yo()));
+      allow update: if dentro() && yo() in resource.data.u && resource.data.de != yo()
+        && nuevo().ok == true && nuevo().diff(resource.data).affectedKeys().hasOnly(['ok']);
+      allow delete: if dentro() && yo() in resource.data.u;
+
+      match /mensajes/{m} {
+        function amistad() { return get(/databases/$(database)/documents/amistades/$(id)).data; }
+        allow read: if dentro() && yo() in amistad().u;
+        allow create: if dentro() && yo() in amistad().u && amistad().ok == true && mensaje();
+        allow delete: if dentro() && yo() in amistad().u;
+      }
     }
 
     // Grupos: hay que tener el código; no se pueden listar
     match /grupos/{g} {
-      allow get: if request.auth != null;
-      allow create: if request.auth != null
-        && g.matches('^[A-Z2-9]+$') && g.size() == 8
-        && request.resource.data.keys().hasOnly(['nombre', 'dueno', 'creado'])
-        && request.resource.data.dueno == request.auth.uid
-        && request.resource.data.nombre is string
-        && request.resource.data.nombre.size() > 0
-        && request.resource.data.nombre.size() <= 30;
+      function miembro() { return exists(/databases/$(database)/documents/grupos/$(g)/miembros/$(yo())); }
+      function dueno() { return get(/databases/$(database)/documents/grupos/$(g)).data.dueno; }
 
-      // La tabla solo la ven los miembros, y cada quien escribe solo su renglón
+      allow get: if dentro();
+      allow create: if dentro() && g.matches('^[A-Z2-9]+$') && g.size() == 8
+        && nuevo().keys().hasOnly(['nombre', 'dueno', 'creado'])
+        && nuevo().dueno == yo() && texto(nuevo().nombre, 30) && nuevo().nombre.size() > 0;
+
       match /miembros/{m} {
-        allow read: if request.auth != null
-          && exists(/databases/$(database)/documents/grupos/$(g)/miembros/$(request.auth.uid));
-        allow create, update: if request.auth != null
-          && request.auth.uid == m
+        allow read: if dentro() && miembro();
+        allow create, update: if dentro() && yo() == m
           && exists(/databases/$(database)/documents/grupos/$(g))
-          && request.resource.data.keys().hasOnly(['apodo', 'foto', 'color', 'semana', 'puntos', 'racha', 'dias', 't'])
-          && request.resource.data.apodo is string && request.resource.data.apodo.size() <= 20
-          && request.resource.data.foto is string && request.resource.data.foto.size() <= 20
-          && request.resource.data.color is string && request.resource.data.color.size() <= 10
-          && request.resource.data.semana is string && request.resource.data.semana.size() == 10
-          && request.resource.data.puntos is int && request.resource.data.puntos >= 0
-          && request.resource.data.racha is int
-          && request.resource.data.dias is list && request.resource.data.dias.size() <= 40;
-        allow delete: if request.auth != null
-          && (request.auth.uid == m
-            || get(/databases/$(database)/documents/grupos/$(g)).data.dueno == request.auth.uid);
+          && nuevo().keys().hasOnly(['apodo', 'foto', 'color', 'semana', 'puntos', 'racha', 'dias', 't'])
+          && texto(nuevo().apodo, 20) && texto(nuevo().foto, 20) && texto(nuevo().color, 10) && texto(nuevo().semana, 10)
+          && nuevo().puntos is int && nuevo().puntos >= 0 && nuevo().racha is int
+          && nuevo().dias is list && nuevo().dias.size() <= 40;
+        allow delete: if dentro() && (yo() == m || dueno() == yo());
+      }
+      match /mensajes/{m} {
+        allow read: if dentro() && miembro();
+        allow create: if dentro() && miembro() && mensaje();
+        allow delete: if dentro() && miembro() && (resource.data.de == yo() || dueno() == yo());
       }
     }
   }

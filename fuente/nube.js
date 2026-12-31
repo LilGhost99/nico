@@ -3,7 +3,7 @@
    Estos datos no son secretos: lo que protege la información son las reglas de Firestore. */
 import { initializeApp } from 'firebase/app';
 import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, reauthenticateWithPopup, signOut, deleteUser } from 'firebase/auth';
-import { getFirestore, doc, getDoc, getDocs, setDoc, collection, runTransaction, deleteDoc, serverTimestamp } from 'firebase/firestore/lite';
+import { getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, collection, query, where, orderBy, limitToLast, runTransaction, deleteDoc, serverTimestamp } from 'firebase/firestore/lite';
 
 const app = initializeApp({
   apiKey: 'AIzaSyCQ7CwbDH6o8my8Cv2ktxPEYlpIodf36Pc', authDomain: 'nico-817dc.firebaseapp.com', projectId: 'nico-817dc',
@@ -14,6 +14,9 @@ auth.languageCode = 'es';
 const db = getFirestore(app), google = new GoogleAuthProvider();
 google.setCustomParameters({ prompt: 'select_account' });
 const G = (c) => doc(db, 'grupos', c), MI = (c, u = auth.currentUser.uid) => doc(db, 'grupos', c, 'miembros', u);
+const codigo = () => { const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; return [...crypto.getRandomValues(new Uint8Array(8))].map(n => L[n % L.length]).join(''); };
+const par = (o) => [auth.currentUser.uid, o].sort(), yo = () => auth.currentUser.uid, MS = (ruta) => collection(db, ...ruta.split('/'), 'mensajes');
+const todos = async (q) => (await getDocs(q)).docs, borraTodo = async (L) => { for (const d of L) await deleteDoc(d.ref); };
 const quien = (u) => u && { uid: u.uid, nombre: u.displayName || '', correo: u.email || '' };
 
 window.Nube = {
@@ -33,12 +36,31 @@ window.Nube = {
   anterior: async () => { const s = await getDoc(doc(db, 'usuarios', auth.currentUser.uid)), a = s.exists() && s.data().anterior; return a ? JSON.parse(a) : null; },
   // Grupos: solo quien tiene el código los encuentra y solo sus miembros ven la tabla (fuente/firestore.rules)
   grupo: {
-    crear: async (nombre) => { const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', c = [...crypto.getRandomValues(new Uint8Array(8))].map(n => L[n % L.length]).join(''); await setDoc(G(c), { nombre, dueno: auth.currentUser.uid, creado: serverTimestamp() }); return c; },
+    crear: async (nombre) => { const c = codigo(); await setDoc(G(c), { nombre, dueno: auth.currentUser.uid, creado: serverTimestamp() }); return c; },
     ver: async (c) => { const s = await getDoc(G(c)); return s.exists() ? { nombre: s.data().nombre, dueno: s.data().dueno } : null; },
     publica: (c, m) => setDoc(MI(c), { ...m, t: serverTimestamp() }),
     lista: async (c) => (await getDocs(collection(db, 'grupos', c, 'miembros'))).docs.map(d => ({ ...d.data(), uid: d.id, t: 0 })),
-    saca: (c, u) => deleteDoc(MI(c, u))
+    // al salir se van también tus mensajes
+    saca: async (c, u) => { if (!u || u === yo()) await borraTodo(await todos(query(MS('grupos/' + c), where('de', '==', yo())))); await deleteDoc(MI(c, u)); }
+  },
+  amigos: {
+    // el código se crea una vez y se guarda en el avance
+    codigo: async (c, m) => { const k = c || codigo(); await setDoc(doc(db, 'codigos', k), { uid: yo(), ...m }); return k; },
+    porCodigo: async (c) => { const s = await getDoc(doc(db, 'codigos', c)); return s.exists() ? s.data() : null; },
+    publica: (p) => setDoc(doc(db, 'perfiles', yo()), { ...p, t: serverTimestamp() }),
+    perfil: async (u) => { const s = await getDoc(doc(db, 'perfiles', u)); return s.exists() ? { ...s.data(), t: 0 } : null; },
+    lista: async () => (await todos(query(collection(db, 'amistades'), where('u', 'array-contains', yo())))).map(d => ({ id: d.id, uid: d.data().u.find(x => x !== yo()), mia: d.data().de === yo(), ok: d.data().ok, quien: d.data().quien })),
+    pide: async (o, m) => { const u = par(o); await deleteDoc(doc(db, 'bloqueos', yo(), 'a', o)); await setDoc(doc(db, 'amistades', u.join('_')), { u, de: yo(), ok: false, quien: m, t: serverTimestamp() }); },
+    acepta: (id) => updateDoc(doc(db, 'amistades', id), { ok: true }),
+    // borra la conversación completa y luego la amistad
+    quita: async (id) => { await borraTodo(await todos(MS('amistades/' + id))); await deleteDoc(doc(db, 'amistades', id)); },
+    bloquea: (o) => setDoc(doc(db, 'bloqueos', yo(), 'a', o), { t: serverTimestamp() })
+  },
+  chat: { // ruta: amistades/ID o grupos/CODIGO
+    manda: (ruta, x) => addDoc(MS(ruta), { de: yo(), x, t: serverTimestamp() }),
+    trae: async (ruta, desde, n = 60) => (await todos(query(MS(ruta), ...(desde ? [where('t', '>', desde)] : []), orderBy('t'), limitToLast(n)))).map(d => ({ id: d.id, de: d.data().de, x: d.data().x, t: d.data().t.toMillis(), _t: d.data().t })),
+    borra: (ruta, id) => deleteDoc(doc(db, ...ruta.split('/'), 'mensajes', id))
   },
   // Google pide confirmar la identidad antes de borrar
-  borrar: async (grupos = []) => { const u = auth.currentUser; if (Date.now() - new Date(u.metadata.lastSignInTime) > 24e4) await reauthenticateWithPopup(u, google); for (const c of grupos) await deleteDoc(MI(c)); await deleteDoc(doc(db, 'usuarios', u.uid)); await deleteUser(u); }
+  borrar: async (grupos = [], cod = '') => { const u = auth.currentUser; if (Date.now() - new Date(u.metadata.lastSignInTime) > 24e4) await reauthenticateWithPopup(u, google); for (const c of grupos) await window.Nube.grupo.saca(c); if (cod) { for (const a of await window.Nube.amigos.lista()) await window.Nube.amigos.quita(a.id); await borraTodo(await todos(collection(db, 'bloqueos', u.uid, 'a'))); await deleteDoc(doc(db, 'codigos', cod)); await deleteDoc(doc(db, 'perfiles', u.uid)); } await deleteDoc(doc(db, 'usuarios', u.uid)); await deleteUser(u); }
 };

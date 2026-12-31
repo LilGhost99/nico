@@ -36,3 +36,5 @@ Es material de estudio. Los códigos arancelarios del curso México todavía no 
 - `js/taller.js`: enseña el pedimento parte por parte antes del simulador, y la ayuda de cada campo.
 - `avisos/*.ics`: recordatorio diario para el calendario, uno por cada media hora.
 - `fuente/firestore.rules`: reglas de Firestore. Se pegan a mano en la consola de Firebase; subirlas al repo no las activa.
+- `js/barco.js`: el barco de los exámenes. Un contenedor por examen aprobado, en orden de carga.
+- Amigos, perfiles y chat: `js/app.js` y `fuente/nube.js`. No hay tiempo real: el chat abierto pregunta cada 3.5 s, y cada 12 s si nadie escribe, para no gastar la cuota gratis.
