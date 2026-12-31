@@ -24,31 +24,42 @@ const entra = async (c) => {
 };
 const lee = (v) => v.mapValue ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, lee(x)])) : v.integerValue !== undefined ? +v.integerValue : v.stringValue ?? v.booleanValue ?? v.doubleValue ?? null;
 
+// Minutos que faltan para la próxima hora elegida. Si la de hoy ya pasó o ya se atendió, cuenta para mañana.
+export const faltan = (h, min) => h > min ? h - min : h - min + 1440;
+
 export const corre = async (c, ahora = new Date()) => {
   const H = { Authorization: 'Bearer ' + await entra(c), 'Content-Type': 'application/json' }, base = `https://firestore.googleapis.com/v1/projects/${c.project_id}/databases/(default)/documents`;
-  const r = await fetch(base + ':runQuery', { method: 'POST', headers: H, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'usuarios' }], where: { fieldFilter: { field: { fieldPath: 'avisa' }, op: 'EQUAL', value: { booleanValue: true } } }, select: { fields: [{ fieldPath: 'avance' }, { fieldPath: 'avisos' }] } } }) });
-  if (!r.ok) throw new Error('No se pudo leer Firestore: ' + r.status);
-  const n = { telefonos: 0, enviados: 0, quitados: 0, fallas: 0 };
-  // mascara: solo se toca ese dato, nunca el avance
-  const marca = async (doc, id, dato) => { const ruta = 'avisos.`' + id + '`', m = new URLSearchParams({ 'updateMask.fieldPaths': dato ? ruta + '.u' : ruta, 'currentDocument.exists': 'true' }); const q = await fetch(`https://firestore.googleapis.com/v1/${doc}?${m}`, { method: 'PATCH', headers: H, body: JSON.stringify({ fields: dato ? { avisos: { mapValue: { fields: { [id]: { mapValue: { fields: { u: { stringValue: dato } } } } } } } } : {} }) }); if (!q.ok) n.fallas++; };
-  for (const { document: d } of await r.json()) {
-    if (!d) continue; let S; try { S = JSON.parse(d.fields.avance.stringValue); } catch { continue; }
-    for (const [id, a] of Object.entries(d.fields.avisos ? lee(d.fields.avisos) : {})) {
-      if (!/^[\w-]{10,60}$/.test(id)) continue; n.telefonos++;
-      const L = local(a?.z, ahora), m = toca(a, L) && mensaje(S, L.hoy, id); if (!m) continue;
-      try {
+  const n = { personas: 0, telefonos: 0, enviados: 0, quitados: 0, fallas: 0 }, POR = 300, inicio = Date.now();
+  // Solo se leen las personas a las que ya les toca, de 300 en 300
+  const pide = async () => { const r = await fetch(base + ':runQuery', { method: 'POST', headers: H, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'usuarios' }], where: { fieldFilter: { field: { fieldPath: 'proximo' }, op: 'LESS_THAN_OR_EQUAL', value: { timestampValue: ahora.toISOString() } } }, orderBy: [{ field: { fieldPath: 'proximo' } }], limit: POR, select: { fields: [{ fieldPath: 'avance' }, { fieldPath: 'avisos' }] } } }) }); if (!r.ok) throw new Error('No se pudo leer Firestore: ' + r.status); return (await r.json()).map(x => x.document).filter(Boolean); };
+  const atiende = async (d) => {
+    n.personas++; let S = null; try { S = JSON.parse(d.fields.avance.stringValue); } catch {}
+    const A = Object.entries(d.fields?.avisos ? lee(d.fields.avisos) : {}).filter(([id]) => /^[\w-]{10,60}$/.test(id)), marcas = {}, borra = []; let pronto = Infinity;
+    for (const [id, a] of A) {
+      n.telefonos++; if (!Number.isInteger(a?.h)) continue;
+      const L = local(a.z, ahora), m = toca(a, L) && mensaje(S, L.hoy, id); let espera = faltan(a.h, L.min);
+      if (m) try {
         const q = await fetch(`https://fcm.googleapis.com/v1/projects/${c.project_id}/messages:send`, { method: 'POST', headers: H, body: JSON.stringify({ message: { fid: id, webpush: { headers: { TTL: '10800', Urgency: 'high' }, data: m } } }) });
-        if (q.ok) { n.enviados++; await marca(d.name, id, L.hoy); }
-        else if (q.status === 404) { n.quitados++; await marca(d.name, id); } // desinstaló Nico o quitó el permiso
-        else { n.fallas++; console.log('Falla al enviar:', q.status, (await q.json().catch(() => ({}))).error?.status || ''); }
-      } catch { n.fallas++; }
+        if (q.ok) { n.enviados++; marcas[id] = { mapValue: { fields: { u: { stringValue: L.hoy } } } }; }
+        else if (q.status === 404) { n.quitados++; borra.push(id); continue; } // desinstaló Nico o quitó el permiso
+        else { n.fallas++; espera = 25; console.log('Falla al enviar:', q.status, (await q.json().catch(() => ({}))).error?.status || ''); }
+      } catch { n.fallas++; espera = 25; }
+      pronto = Math.min(pronto, espera);
     }
+    // La máscara deja intacto el avance: solo cambian la próxima revisión y las marcas de enviado
+    const M = new URLSearchParams([['updateMask.fieldPaths', 'proximo'], ...Object.keys(marcas).map(id => ['updateMask.fieldPaths', 'avisos.`' + id + '`.u']), ...borra.map(id => ['updateMask.fieldPaths', 'avisos.`' + id + '`']), ['currentDocument.exists', 'true']]);
+    const fields = { ...(pronto < Infinity && { proximo: { timestampValue: new Date(+ahora + pronto * 6e4).toISOString() } }), ...(Object.keys(marcas).length && { avisos: { mapValue: { fields: marcas } } }) };
+    const q = await fetch(`https://firestore.googleapis.com/v1/${d.name}?${M}`, { method: 'PATCH', headers: H, body: JSON.stringify({ fields }) }).catch(() => null); if (!q?.ok) n.fallas++; return !!q?.ok;
+  };
+  for (;;) {
+    const L = await pide(), cola = [...L]; let bien = 0;
+    await Promise.all(Array.from({ length: 20 }, async () => { while (cola.length) if (await atiende(cola.shift())) bien++; })); // 20 a la vez
+    if (L.length < POR || !bien || Date.now() - inicio > 6e5) return n; // lo que falte sale en la siguiente vuelta
   }
-  return n;
 };
 
 if (process.argv[1]?.endsWith('avisos.mjs')) {
   if (!process.env.FIREBASE_CUENTA) console.log('Falta el secreto FIREBASE_CUENTA. No se mandó nada.');
   else { let c; try { c = JSON.parse(process.env.FIREBASE_CUENTA); } catch { console.log('FIREBASE_CUENTA no es el archivo completo. Cópialo otra vez, de la primera llave { a la última }.'); process.exit(1); }
-    const n = await corre(c); console.log(`Teléfonos con avisos: ${n.telefonos}. Enviados: ${n.enviados}. Quitados: ${n.quitados}. Fallas: ${n.fallas}.`); if (n.fallas) process.exit(1); }
+    const n = await corre(c); console.log(`Personas revisadas: ${n.personas}. Teléfonos: ${n.telefonos}. Enviados: ${n.enviados}. Quitados: ${n.quitados}. Fallas: ${n.fallas}.`); if (n.fallas) process.exit(1); }
 }

@@ -70,9 +70,10 @@ window.Nube = {
     trae: async (ruta, desde, n = 60) => (await todos(query(MS(ruta), ...(desde ? [where('t', '>', desde)] : []), orderBy('t'), limitToLast(n)))).map(d => ({ id: d.id, de: d.data().de, x: d.data().x, t: d.data().t.toMillis(), _t: d.data().t })),
     borra: (ruta, id) => deleteDoc(doc(db, ...ruta.split('/'), 'mensajes', id))
   },
+  // proximo: cuándo toca revisar a esta persona. Así el envío lee solo a quien le toca, no a todos
   // Avisos de racha: { h: minutos desde medianoche, z: zona horaria } por teléfono. Los manda .github/avisos.mjs
   avisos: {
-    pone: async (h, antes) => { const id = await registra(), r = doc(db, 'usuarios', yo()); await setDoc(r, { avisa: true, avisos: { [id]: { h, z: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Mexico_City' } } }, { merge: true }); if (antes && antes !== id) await updateDoc(r, new FieldPath('avisos', antes), deleteField()); return id; },
+    pone: async (h, antes) => { const id = await registra(), r = doc(db, 'usuarios', yo()); await setDoc(r, { proximo: serverTimestamp(), avisos: { [id]: { h, z: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Mexico_City' } } }, { merge: true }); if (antes && antes !== id) await updateDoc(r, new FieldPath('avisos', antes), deleteField()); return id; },
     quita: async (id) => { if (id) await updateDoc(doc(db, 'usuarios', yo()), new FieldPath('avisos', id), deleteField()); try { await unregister(getMessaging(app)); } catch {} }
   },
   // Google pide confirmar la identidad antes de borrar

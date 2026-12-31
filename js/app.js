@@ -553,10 +553,10 @@ const sinc = async () => {
     } catch (e) { estado = navigator.onLine ? 'No se pudo guardar en tu cuenta. Tu avance sigue en este teléfono.' : 'Sin internet. Se guardará en tu cuenta cuando vuelva.'; pinta(); throw e; }
   })();
   try { await ocupada; } catch { return false; } finally { ocupada = null; }
-  publica(); pubPerfil(); cuidaAviso(); setTimeout(invitado, 600); if (S.cod) traeAmigos().then(() => stage.hidden && $('#sheet').hidden && pintaAmigos());
+  publica(); pubPerfil(); cuidaAviso(); setTimeout(invitado, 600); if (S.cod && Date.now() - AM.t > 3e5) traeAmigos().then(() => stage.hidden && $('#sheet').hidden && pintaAmigos());
   return true;
 };
-const pronto = () => { if (yo) { clearTimeout(reloj); reloj = setTimeout(sinc, 5000); } };
+const pronto = () => { if (yo) { clearTimeout(reloj); reloj = setTimeout(() => R && !R.over && Date.now() - ultNube < 3e5 ? pronto() : sinc(), 5000); } }; // a media lección espera: guarda al terminar, al salir de la app o cada 5 minutos
 const FALLA = { 'auth/popup-blocked': 'Tu navegador bloqueó la ventana de Google. Permítela e intenta otra vez.', 'auth/network-request-failed': 'No hay conexión con Google. Revisa tu internet.', 'auth/unauthorized-domain': 'Esta dirección no está autorizada en Firebase.', 'auth/operation-not-allowed': 'Falta activar Google en Firebase.', 'auth/user-mismatch': 'Elige la misma cuenta con la que entraste.' };
 const falla = (e) => /popup-closed|cancelled-popup|user-cancelled/.test(e.code) ? '' : FALLA[e.code] || 'No se pudo entrar. Si abriste Nico desde la pantalla de inicio, prueba en Safari o Chrome.';
 let trabada = false; // Google falló por algo técnico, no porque la persona cerró la ventana
@@ -787,12 +787,13 @@ const mini = () => { const p = perfil(); return { apodo: (p.apodo || 'Alguien').
 const miPerfil = () => { const m = miRenglon(); return { ...mini(), dice: (S.perfil?.dice || '').slice(0, 60), xp: S.xp, racha: S.streak, mejor: S.best, semana: m.semana, puntos: m.puntos, dias: m.dias, carga: { ...Object.fromEntries(CLAVES.map(c => [c, cargaDe(c).map(x => x.n).join()])), prod: `${S.prod || ''}:${mote()}` }, desde: String(S.perfil?.desde || '').slice(0, 10) }; };
 // el perfil para amigos existe hasta que la persona entra a Amigos; desde ahí se mantiene al día
 const pubPerfil = async () => { if (!yo || DEV || !S.cod) return; const p = miPerfil(), j = JSON.stringify(p); if (AM.pub === j) return; try { await (await cargaNube()).amigos.publica(p); AM.pub = j; } catch {} };
+const PF = {}; // perfiles leídos hace menos de 10 minutos, para no gastar la cuota de Firebase
 const traeAmigos = async (fuerza) => {
   if (!yo || (!fuerza && Date.now() - AM.t < 3e4)) return; const N = await cargaNube(), uid = yo.uid;
   try {
     const m = mini(), j = JSON.stringify(m); if (!S.cod || AM.cod !== j) { const c = await N.amigos.codigo(S.cod, m); AM.cod = j; if (S.cod !== c) { S.cod = c; save(); } }
     await pubPerfil(); const L = await N.amigos.lista();
-    await Promise.all(L.filter(a => a.ok).map(async a => { try { a.p = await N.amigos.perfil(a.uid); } catch {} await ultimo('amistades/' + a.id); }));
+    await Promise.all(L.filter(a => a.ok).map(async a => { const g = PF[a.uid]; if (g && Date.now() - g.t < 6e5) a.p = g.p; else try { a.p = await N.amigos.perfil(a.uid); PF[a.uid] = { p: a.p, t: Date.now() }; } catch {} await ultimo('amistades/' + a.id); }));
     if (yo?.uid === uid) AM = { ...AM, L, t: Date.now(), mal: '' };
   } catch (e) { AM.mal = noGrupo(e); }
   await Promise.all((S.grupos || []).map(g => ultimo('grupos/' + g.c))); avisoChat();
@@ -869,7 +870,7 @@ const chat = (ruta, nombre, gente) => {
   $('#cf').onsubmit = async (e) => { e.preventDefault(); const i = $('#cm'), t = i.value.trim(); if (!t) return; i.value = ''; if (!await manda(t.startsWith('::') ? (' ' + t).slice(0, 500) : t) && i.isConnected && !i.value) i.value = t; };
   $$('[data-cara]').forEach(b => b.onclick = () => { A.brinca(b); manda('::' + b.dataset.cara); }); trae();
 };
-setInterval(() => { if (yo && S.cod && !document.hidden && stage.hidden) traeAmigos(true).then(() => { if (!$('#sheet').hidden) return; pintaAmigos(); }); }, 18e4);
+setInterval(() => { if (yo && S.cod && !document.hidden && stage.hidden) traeAmigos(true).then(() => { if (!$('#sheet').hidden) return; pintaAmigos(); }); }, 36e4);
 
 /* ---------- avisos de racha: notificaciones de verdad, una por día y solo si no has practicado ---------- */
 const AVISO = 'nico:aviso', avisoYa = () => { try { return JSON.parse(lee(AVISO)); } catch { return null; } }, horaT = (m) => `${(m / 60 | 0) % 12 || 12}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'a. m.' : 'p. m.'}`;
@@ -884,7 +885,7 @@ const avisar = () => {
     try {
       const p = await Notification.requestPermission(); // el permiso va primero: iPhone solo lo muestra justo al tocar
       if (p !== 'granted') { b.disabled = false; return di('Sin tu permiso no te puedo avisar.'); }
-      di('Activando…'); const id = await (await cargaNube()).avisos.pone(h, ya?.id); pon(AVISO, JSON.stringify({ h, id, d: key() }));
+      di('Activando…'); const id = await (await cargaNube()).avisos.pone(h, ya?.id); pon(AVISO, JSON.stringify({ h, id, d: key(), v: 2 }));
       if (!ya) (await navigator.serviceWorker.ready).showNotification('Así se ven los avisos de Nico', { body: `Te escribo a las ${horaT(h)} si ese día no has practicado.`, icon: 'icons/icon-192.png', tag: 'racha', lang: 'es' });
       if (tab === 'yo' && stage.hidden) render(); if ($('#aa')) { b.disabled = false; di(`Listo, tu aviso es a las ${horaT(h)}`); }
     } catch (e) { b.disabled = false; di(navigator.onLine ? 'No se pudieron activar. Inténtalo otra vez en un momento.' : 'Necesitas internet para activarlos.'); }
@@ -893,7 +894,7 @@ const avisar = () => {
 };
 const quitaAviso = async () => { const ya = avisoYa(); if (!ya) return true; try { await (await cargaNube()).avisos.quita(ya.id); pon(AVISO); return true; } catch { return false; } };
 // El identificador del teléfono puede cambiar: se renueva una vez al día
-const cuidaAviso = async () => { const ya = avisoYa(); if (!ya || ya.d === key() || !yo || !('Notification' in window) || Notification.permission !== 'granted') return; try { const id = await (await cargaNube()).avisos.pone(ya.h, ya.id); if (avisoYa()) pon(AVISO, JSON.stringify({ h: ya.h, id, d: key() })); } catch {} };
+const cuidaAviso = async () => { const ya = avisoYa(); if (!ya || (ya.d === key() && ya.v === 2) || !yo || !('Notification' in window) || Notification.permission !== 'granted') return; try { const id = await (await cargaNube()).avisos.pone(ya.h, ya.id); if (avisoYa()) pon(AVISO, JSON.stringify({ h: ya.h, id, d: key(), v: 2 })); } catch {} };
 
 /* ---------- modo de prueba: siete toques en la versión, al final de Perfil ---------- */
 const VERSION = document.querySelector('script[src*="app.js"]')?.src.split('v=')[1] || '?';
