@@ -4,7 +4,7 @@ App para aprender comercio exterior un poco cada día. Es un proyecto de LilGhos
 
 El nombre viene del NICO, el Número de Identificación Comercial: los dos dígitos que van después de la fracción arancelaria.
 
-- Curso México: 10 unidades, 70 lecciones y 28 productos para clasificar
+- Curso México: 12 unidades, 84 lecciones y 28 productos para clasificar
 - Curso Legislación Aduanera: 8 unidades, 56 lecciones, 47 artículos clave y casos, según la reforma del DOF 23-10-2026
 - Curso Estados Unidos, en inglés: 12 unidades y 84 lecciones
 - Repaso espaciado, casos, racha diaria y respaldo del avance
@@ -38,3 +38,10 @@ Es material de estudio. Los códigos arancelarios del curso México todavía no 
 - `fuente/firestore.rules`: reglas de Firestore. Se pegan a mano en la consola de Firebase; subirlas al repo no las activa.
 - `js/barco.js`: el barco de los exámenes. Un contenedor por examen aprobado, en orden de carga.
 - Amigos, perfiles y chat: `js/app.js` y `fuente/nube.js`. No hay tiempo real: el chat abierto pregunta cada 3.5 s, y cada 12 s si nadie escribe, para no gastar la cuota gratis.
+
+## Tu carga, el viaje y los exámenes
+
+- `js/productos.js`: los cuatro productos que se pueden elegir. Los textos de las clases llevan marcas como `{p}` y se llenan con el producto elegido. Para agregar otro, copia una entrada con todas sus marcas y su dibujo.
+- Cada unidad tiene `place` (la parada) y `por` (qué hace la carga ahí). Con eso se arma el mapa de Ruta.
+- Examen como en la escuela, examen de ubicación y retos viven en `js/app.js`, cada uno con su comentario.
+- Un reto viaja como mensaje de chat: `::reto|id|curso|semilla|unidades|aciertos|segundos`. La semilla arma las mismas preguntas en los dos teléfonos, así que los dos necesitan la misma versión de Nico. El resultado lo manda cada teléfono: no está protegido contra trampas.

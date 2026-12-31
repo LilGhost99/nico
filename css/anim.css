@@ -93,3 +93,7 @@
 .curso u{display:inline-block;margin-bottom:8px;padding:4px 12px;border-radius:16px;background:var(--neg);color:#fff;font:700 14px/20px var(--f);text-decoration:none}
 .llevas{width:100%;text-align:left}.llevas h3{margin-bottom:8px}.llevas ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.llevas li{padding:8px 16px;border-radius:20px;background:var(--lav);color:#1E2026;font-weight:700;font-size:15px}
 .card a[target],.card a[href^=http]{display:flex;align-items:center;min-height:44px}
+
+/* --- la carga que te acompaña --- */
+.cria-c{transform-origin:48px 92px}.micarga .cria-c,.trio .cria-c{animation:respira 3.2s ease-in-out infinite}@keyframes respira{50%{transform:scale(1.02,.975)}}.carta{transition:box-shadow .16s,transform .2s}.carta:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){.cria-c{animation:none!important}}

@@ -5,7 +5,7 @@
    pasos: [instrucción, [pasos en orden]]
    clas:  productos de CLAS que se clasifican en la unidad; nivel 1 = capítulo, 2 = partida, 3 = subpartida */
 window.CURSO_MX = [
-{ id:'m1', place:'Pachuca', title:'Comercio exterior desde cero', level:'Básico', goal:'Explicar qué pasa cuando una mercancía entra o sale de México.',
+{ id:'m1', place:'Pachuca', por:'Aquí empieza todo: decides qué vas a traer y aprendes cómo funciona.', title:'Comercio exterior desde cero', level:'Básico', goal:'Explicar qué pasa cuando una mercancía entra o sale de México.',
   guide:[
     ['La idea en una frase','Comercio exterior es comprar y vender mercancía entre países. Si entra a México es importación; si sale, es exportación.'],
     ['Por qué existe la aduana','La aduana revisa qué entra y qué sale, cobra las contribuciones y cuida que se cumplan las reglas. Todo lo que cruza se declara.'],
@@ -39,7 +39,7 @@ window.CURSO_MX = [
     ['Ordena las preguntas de una mercancía',['¿Qué es?','¿De dónde es?','¿Cuánto vale?','¿Cuánto paga?']]],
   clas:['aguacate','taza','tenis','miel'], nivel:1 },
 
-{ id:'m2', place:'Ciudad de México', title:'Quién es quién', level:'Básico', goal:'Saber a qué autoridad acudir y qué hace cada persona en una operación.',
+{ id:'m2', place:'Ciudad de México', por:'Aquí están las oficinas que necesitas: el SAT, Economía y las demás.', title:'Quién es quién', level:'Básico', goal:'Saber a qué autoridad acudir y qué hace cada persona en una operación.',
   guide:[
     ['Las autoridades','La ANAM opera las aduanas. El SAT cobra y fiscaliza. La Secretaría de Economía maneja aranceles, permisos y normas de comercio.'],
     ['Las que cuidan la salud y el campo','COFEPRIS ve medicinas, alimentos y cosméticos. SENASICA ve plantas, animales y sus productos.'],
@@ -73,7 +73,7 @@ window.CURSO_MX = [
     ['Ordena el cambio de un arancel',['Se aprueba el cambio','Se publica en el DOF','Entra en vigor','Se cobra en la aduana']]],
   clas:['champu','laptop','urea','muneca'], nivel:1 },
 
-{ id:'m3', place:'Querétaro', title:'La tarifa por dentro', level:'Básico', goal:'Leer un código arancelario y decir qué significa cada par de dígitos.',
+{ id:'m3', place:'Yiwu, China', por:'Una ciudad famosa por sus mercados de mayoreo. Tu proveedor te da un código y aprendes a leerlo.', title:'La tarifa por dentro', level:'Básico', goal:'Leer un código arancelario y decir qué significa cada par de dígitos.',
   guide:[
     ['Qué es la LIGIE','Es la Ley de los Impuestos Generales de Importación y de Exportación. Adentro trae la tarifa: la lista de códigos con su arancel. También la vas a oír como TIGIE.'],
     ['Cómo se lee el código','Dos dígitos: capítulo. Cuatro: partida. Seis: subpartida. Ocho: fracción arancelaria. Los dos que siguen son el NICO.'],
@@ -109,7 +109,7 @@ window.CURSO_MX = [
     ['Ordena del grupo más grande al más chico',['Tarifa completa','Sección','Capítulo','Partida','Subpartida']]],
   clas:['aguacate','playera','cafe'], nivel:2 },
 
-{ id:'m4', place:'Guadalajara', title:'Conoce tu mercancía', level:'Básico', goal:'Hacer las preguntas correctas sobre un producto antes de buscar su código.',
+{ id:'m4', place:'Fábrica en Ningbo', por:'Ves tus {p} de cerca: de qué están hech{o}s y cómo vienen.', title:'Conoce tu mercancía', level:'Básico', goal:'Hacer las preguntas correctas sobre un producto antes de buscar su código.',
   guide:[
     ['Primero el producto, luego la tarifa','El error más común es abrir la tarifa sin conocer el producto. A eso de estudiar la mercancía se le llama merceología.'],
     ['Las cinco preguntas','¿Qué es? ¿De qué está hecho? ¿Para qué sirve? ¿Cómo se presenta? ¿Qué tan procesado está? Con eso ya puedes empezar.'],
@@ -143,7 +143,7 @@ window.CURSO_MX = [
     ['Ordena de menos a más elaborado',['Algodón en rama','Hilo','Tela','Playera']]],
   clas:['camisa','silla','botella'], nivel:2 },
 
-{ id:'m5', place:'Manzanillo', title:'Las seis reglas generales', level:'Intermedio', goal:'Usar las Reglas Generales en orden para decidir entre dos códigos.',
+{ id:'m5', place:'Puerto de Ningbo', por:'Antes de cargar el barco, usas las reglas para saber qué código te toca.', title:'Las seis reglas generales', level:'Intermedio', goal:'Usar las Reglas Generales en orden para decidir entre dos códigos.',
   guide:[
     ['Van en orden','Las Reglas Generales son seis. Empiezas con la 1. Solo pasas a la siguiente si la anterior no resolvió.'],
     ['Regla 1','Manda el texto de la partida y las notas de sección o capítulo. Los títulos solo orientan.'],
@@ -179,7 +179,7 @@ window.CURSO_MX = [
     ['Ordena cómo se aplican las reglas',['Texto de partida y notas','Incompletos y mezclas','Dos o más partidas','Lo más parecido']]],
   clas:['bicicleta','tornillo','bolsa'], nivel:3 },
 
-{ id:'m6', place:'Veracruz', title:'Notas legales y mapa de capítulos', level:'Intermedio', goal:'Ubicar el capítulo correcto y revisar las notas que incluyen o excluyen tu producto.',
+{ id:'m6', place:'Océano Pacífico', por:'Son semanas en barco. Te da tiempo de leer las letras chiquitas de la tarifa.', title:'Notas legales y mapa de capítulos', level:'Intermedio', goal:'Ubicar el capítulo correcto y revisar las notas que incluyen o excluyen tu producto.',
   guide:[
     ['Las notas son ley','Antes de decidir, lee las notas de la sección y del capítulo. Muchas dicen "este capítulo no comprende…" y te mandan a otro lado.'],
     ['Un ejemplo que sorprende','Una cobija eléctrica no va con los aparatos eléctricos. La nota 1 del capítulo 85 la excluye, y termina en la partida 6301, con las mantas.'],
@@ -213,7 +213,7 @@ window.CURSO_MX = [
     ['Ordena cómo revisar un capítulo',['Notas de la sección','Notas del capítulo','Texto de la partida','Texto de la subpartida']]],
   clas:['cobija','audifonos','mesa'], nivel:3 },
 
-{ id:'m7', place:'Altamira', title:'Llegar a la fracción y defenderla', level:'Intermedio', goal:'Pasar de seis a ocho dígitos, sumar el NICO y dejar por escrito por qué.',
+{ id:'m7', place:'Frente a Manzanillo', por:'Ya se ve la costa. Cierras tu código y preparas cómo defenderlo.', title:'Llegar a la fracción y defenderla', level:'Intermedio', goal:'Pasar de seis a ocho dígitos, sumar el NICO y dejar por escrito por qué.',
   guide:[
     ['De la subpartida a la fracción','Con la subpartida lista, abres la tarifa mexicana y comparas las fracciones que cuelgan de ella. Las Reglas Generales también aplican aquí.'],
     ['Dónde consultar','La tarifa se revisa en la LIGIE publicada en el DOF y en SNICE, el portal de la Secretaría de Economía. Siempre mira la fecha de la versión.'],
@@ -248,7 +248,7 @@ window.CURSO_MX = [
     ['Ordena qué hacer si tienes duda',['Reunir ficha y fotos','Analizar reglas y notas','Presentar la consulta','Esperar respuesta','Importar']]],
   clas:['tequila','chocolate','cuchillo'], nivel:3 },
 
-{ id:'m8', place:'Lázaro Cárdenas', title:'Valor y contribuciones', level:'Intermedio', goal:'Calcular el valor en aduana y lo que se paga por importar.',
+{ id:'m8', place:'Puerto de Manzanillo', por:'Bajan tu contenedor y calculas cuánto vas a pagar.', title:'Valor y contribuciones', level:'Intermedio', goal:'Calcular el valor en aduana y lo que se paga por importar.',
   guide:[
     ['Primero el valor','El valor en aduana es la base. Normalmente es el precio pagado más los incrementables: flete, seguro y otros gastos hasta llegar a México.'],
     ['Luego las contribuciones','IGI: el arancel, según la fracción. DTA: derecho de trámite aduanero, 8 al millar (0.8%) en una importación definitiva normal. IVA: 16% sobre valor en aduana más IGI más DTA.'],
@@ -284,7 +284,7 @@ window.CURSO_MX = [
     ['Ordena los primeros métodos de valoración',['Valor de transacción','Mercancías idénticas','Mercancías similares']]],
   clas:['smartphone','llanta','aceite'], nivel:3 },
 
-{ id:'m9', place:'Tijuana', title:'Permisos, normas y cuotas', level:'Intermedio', goal:'Saber qué requisitos, además del arancel, trae tu fracción.',
+{ id:'m9', place:'Almacén del puerto', por:'Tu carga espera mientras compruebas permisos y etiquetas.', title:'Permisos, normas y cuotas', level:'Intermedio', goal:'Saber qué requisitos, además del arancel, trae tu fracción.',
   guide:[
     ['No todo es dinero','Las regulaciones y restricciones no arancelarias (RRNA) son requisitos que no son impuestos: permisos, normas, certificados, cupos y cuotas compensatorias.'],
     ['Dependen de la fracción','Por eso clasificar bien importa tanto: la fracción te dice qué NOM aplica, si pide permiso y si tiene cuota compensatoria.'],
@@ -318,7 +318,7 @@ window.CURSO_MX = [
     ['Ordena una investigación de dumping',['La industria denuncia','Economía investiga','Se publica la resolución','Se cobra la cuota']]],
   clas:['papel','lentes','salsa'], nivel:3 },
 
-{ id:'m10', place:'Nuevo Laredo', title:'Pedimento y despacho', level:'Avanzado', goal:'Seguir una importación completa, del pedimento a la salida de la aduana.',
+{ id:'m10', place:'Aduana de Manzanillo', por:'Presentas tu pedimento, pasas el semáforo y tus {p} salen rumbo a Pachuca.', title:'Pedimento y despacho', level:'Avanzado', goal:'Seguir una importación completa, del pedimento a la salida de la aduana.',
   guide:[
     ['El pedimento','Es la declaración oficial de la operación. Lleva quién importa, qué es, cuánto vale, de dónde viene, su fracción y lo que se paga.'],
     ['El régimen','Es para qué entra la mercancía: definitiva, temporal, depósito fiscal, tránsito y otros. La clave A1 es la de importación o exportación definitiva.'],
@@ -350,7 +350,81 @@ window.CURSO_MX = [
   pasos:[
     ['Ordena el despacho',['Llega la mercancía','Hacer el previo','Elaborar el pedimento','Prevalidar y pagar','Pasar el semáforo','Salir de la aduana']],
     ['Ordena lo que hizo el agente',['Clasificó la mercancía','Calculó contribuciones','Pagó el pedimento','Presentó la carga']]],
-  clas:['tequila','urea','laptop','cobija'], nivel:3 }
+  clas:['tequila','urea','laptop','cobija'], nivel:3 },
+{ id:'m11', place:'Laredo, Texas', por:'Te fue bien, así que haces un segundo pedido. Negocias quién paga el flete y quién corre el riesgo.', title:'Incoterms: quién paga y quién responde', level:'Intermedio', goal:'Decir, con un Incoterm, hasta dónde responde el vendedor y desde dónde respondes tú.',
+  guide:[
+    ['Qué contesta un Incoterm','Tres cosas: dónde te entregan la mercancía, quién paga cada tramo y en qué punto el riesgo pasa a ser tuyo.'],
+    ['Qué no contesta','No dice cuándo pasa a ser tuya la mercancía ni cómo se paga. Eso va aparte, en el contrato.'],
+    ['Siete y cuatro','Siete sirven para cualquier transporte: EXW, FCA, CPT, CIP, DAP, DPU y DDP. Cuatro son solo para barco: FAS, FOB, CFR y CIF.'],
+    ['El truco de los que empiezan con C','En CFR, CIF, CPT y CIP el vendedor paga el flete, pero el riesgo pasa a ti desde el origen. Pagar y responder no son lo mismo.']],
+  terms:[
+    ['Incoterm','regla que reparte costos y riesgos en una compraventa','Son 11 y las publica la Cámara de Comercio Internacional. La versión vigente es la de 2020.','El [incoterm] se escribe con el lugar: FOB Ningbo.','Incoterm'],
+    ['Riesgo','quién pierde si la mercancía se daña o se pierde','Pasa del vendedor al comprador en un punto exacto.','Si la carga se moja en el viaje, pierde quien tiene el [riesgo].','risk'],
+    ['Flete principal','transporte más largo, de un país a otro','Es lo que más se negocia.','En FOB el comprador paga el [flete principal].','main carriage'],
+    ['EXW','el comprador recoge en la fábrica y paga todo','El vendedor hace lo mínimo: ni siquiera tiene que cargar el camión.','Con [EXW] tú recoges en la fábrica.','Ex Works'],
+    ['FCA','el vendedor entrega al transportista del comprador','Sirve para cualquier transporte. Si la entrega es en su fábrica, el vendedor carga el camión.','Para un tráiler, el primo de FOB es [FCA].','Free Carrier'],
+    ['FOB','el vendedor entrega la mercancía a bordo del barco','Desde ahí, flete, seguro y riesgo son del comprador. Solo barco.','Con [FOB] Ningbo el vendedor sube la carga al barco y yo pago el flete.','Free On Board'],
+    ['CFR','el vendedor paga el flete marítimo, sin seguro','El riesgo pasa a bordo, en el puerto de origen.','El precio [CFR] es como el CIF, pero sin seguro.','Cost and Freight'],
+    ['CIF','el vendedor paga flete marítimo y seguro','El riesgo también pasa a bordo en el origen. El seguro es básico.','El precio [CIF] Manzanillo ya incluye el barco y un seguro básico.','Cost, Insurance and Freight'],
+    ['CPT','el vendedor paga cualquier transporte hasta el destino, sin seguro','Es como CFR, pero no solo para barco. El riesgo pasa a ti cuando la recibe el primer transportista.','Con [CPT] Pachuca el vendedor paga el tráiler, sin seguro, y el riesgo es tuyo.','Carriage Paid To'],
+    ['CIP','el vendedor paga cualquier transporte y un seguro amplio','Pide más cobertura que CIF. El riesgo pasa a ti igual que en CPT.','Elegimos [CIP] porque incluye el seguro más amplio.','Carriage and Insurance Paid To'],
+    ['DAP','el vendedor lleva la mercancía al lugar acordado, sin descargar','El riesgo es del vendedor hasta ese lugar. Los impuestos de importación los pagas tú.','En [DAP] Pachuca el vendedor responde hasta tu puerta y tú pagas la importación.','Delivered at Place'],
+    ['DDP','el vendedor entrega en destino con impuestos pagados','Es lo máximo para el vendedor, aunque bajar las cajas te toca a ti.','Con [DDP] el vendedor paga hasta los aranceles.','Delivered Duty Paid']],
+  fix:[
+    ['En FOB el riesgo pasa al comprador cuando la mercancía está ___.','a bordo del barco',['en tu bodega','en la fábrica','pagada'],'Eso quiere decir Free On Board: libre a bordo.'],
+    ['El Incoterm con menos obligaciones para el vendedor es ___.','EXW',['DDP','CIF','DAP'],'Solo pone la mercancía a tu disposición en su fábrica.'],
+    ['Si la carga viaja en tráiler, en lugar de FOB se usa ___.','FCA',['FAS','CFR','CIF'],'FOB, FAS, CFR y CIF son solo para barco.'],
+    ['En CIF el vendedor paga el seguro, pero el riesgo del viaje es del ___.','comprador',['vendedor','capitán','agente aduanal'],'El riesgo pasó desde el puerto de origen.']],
+  quiz:[
+    ['Compraste CIF Manzanillo y el barco perdió tu contenedor. ¿Quién reclama al seguro?','Tú, porque el riesgo ya era tuyo',['El vendedor, porque pagó el flete','La aduana','Nadie'],'En CIF el vendedor paga el seguro a tu favor, pero el riesgo pasa a bordo en el origen.'],
+    ['Quieres que te lo dejen en Pachuca y no pagar ni los aranceles. ¿Qué pides?','DDP',['EXW','FOB','CPT'],'Es el único donde el vendedor paga los impuestos de importación.'],
+    ['Compraste a precio CIF Manzanillo. ¿Sumas otra vez el flete marítimo al valor en aduana?','No, ya viene en el precio',['Sí, siempre','Sí, pero la mitad','Solo si es de China'],'El valor en aduana lleva el flete una vez. En CIF el precio ya lo trae.'],
+    ['¿Un Incoterm dice en qué momento la mercancía pasa a ser tuya?','No, eso va en el contrato',['Sí, siempre','Solo FOB','Solo si es barco'],'Reparte entrega, costos y riesgo. La propiedad y el pago van aparte.']],
+  pasos:[
+    ['Ordena de menos a más obligaciones para el vendedor',['EXW','FOB','CIF','DDP']],
+    ['Ordena cómo eliges un Incoterm',['Ves en qué va a viajar','Decides quién contrata el flete','Decides quién corre el riesgo','Escribes la regla y el lugar']]],
+  caso:['Dos cotizaciones','Un proveedor de Dallas te ofrece {p} en dos precios: EXW Dallas por 5,000 dólares, o DAP Pachuca por 5,900. El viaje es en tráiler. Tú nunca has contratado un camión en Estados Unidos.',[
+    ['En EXW Dallas, ¿quién consigue el camión?','Tú',['El proveedor','La aduana','El banco'],'El vendedor solo te deja la mercancía lista en su local.'],
+    ['En DAP Pachuca, ¿quién paga los impuestos de importación?','Tú',['El proveedor','El chofer','Nadie'],'DAP llega hasta el lugar, pero la importación es tuya. Si la pagara el vendedor sería DDP.'],
+    ['Sin experiencia ni contactos allá, ¿cuál te da menos problemas?','DAP Pachuca',['EXW Dallas','Da igual','Ninguna'],'Cuesta más, pero el proveedor resuelve el transporte y responde por él hasta Pachuca.'],
+    ['El proveedor te propone FOB Dallas. ¿Qué le contestas?','Que FOB es para barco, mejor FCA',['Que sí, es lo mismo','Que FOB no existe','Que solo CIF'],'Para camión, la regla equivalente es FCA. En Estados Unidos a veces dicen FOB con otro sentido, así que acláralo.']]] },
+{ id:'m12', place:'Nuevo Laredo', por:'Tu segundo pedido se hizo en Estados Unidos. Aquí compruebas el origen y entra sin arancel.', title:'T-MEC: cómo entrar sin pagar arancel', level:'Avanzado', goal:'Saber si un producto califica al T-MEC y qué necesitas para comprobarlo.',
+  guide:[
+    ['Qué te da','Si tu mercancía es originaria de México, Estados Unidos o Canadá, puede entrar con arancel preferencial, casi siempre cero. El IVA se paga igual.'],
+    ['Cuatro formas de ser originaria','A: totalmente obtenida en la región. B: usa materiales de fuera, pero cumple la regla de su código. C: hecha solo con materiales originarios. D: un caso especial con contenido regional.'],
+    ['Cómo se comprueba','Con una certificación de origen de nueve datos. La puede hacer el importador, el exportador o el productor, hasta en la factura.'],
+    ['Cuánto dura','La certificación sirve cuatro años. Si cubre varios envíos iguales, abarca hasta 12 meses. Guarda todo cinco años.']],
+  terms:[
+    ['T-MEC','tratado entre México, Estados Unidos y Canadá','En vigor desde el 1 de julio de 2020. Sustituyó al TLCAN.','El [T-MEC] lo firmaron México, Estados Unidos y Canadá.','USMCA'],
+    ['Trato preferencial','pagar menos arancel por cumplir las reglas de un tratado','Se pide en el pedimento y se comprueba. No es automático.','Pedimos [trato preferencial] y el IGI quedó en cero.','preferential treatment'],
+    ['Mercancía originaria','la que cumple las reglas para contar como de la región','No basta con que la hayan mandado desde ahí.','Cumplió la regla del tratado, así que ya cuenta como [mercancía originaria].','originating good'],
+    ['Regla de origen','condición que debe cumplir cada producto para calificar','Hay una para cada código. Por eso primero clasificas.','Busca la [regla de origen] de tu subpartida.','rule of origin'],
+    ['Totalmente obtenida','cosechada, criada o extraída por completo en la región','Es el criterio A. Aplica a cosas como fruta, minerales o animales.','El aguacate de Michoacán es mercancía [totalmente obtenida] en la región.','wholly obtained'],
+    ['Salto arancelario','cuando los materiales de fuera cambian de código al transformarse','La regla dice cuánto deben cambiar: de capítulo, de partida o de subpartida.','La madera de fuera se volvió silla y hubo [salto arancelario].','tariff shift'],
+    ['Contenido regional','porcentaje del valor que viene de la región','El tratado da dos fórmulas: una parte del precio y la otra, del costo.','La regla pide 60% de [contenido regional].','regional value content'],
+    ['De minimis','tolerancia para lo que no cumple la regla','En general, hasta 10% del valor.','Un botón chino entró en el [de minimis].','de minimis'],
+    ['Certificación de origen','documento con nueve datos que comprueba el origen','No tiene formato oficial. Puede ir en la factura.','La [certificación de origen] lleva nueve datos y una firma.','certification of origin'],
+    ['Certificador','quien firma que la mercancía es originaria','Puede ser el importador, el exportador o el productor. Responde por lo que firma.','El [certificador] fue el productor de Dallas.','certifier'],
+    ['Periodo global','tiempo que cubre varios envíos iguales con una certificación','Hasta 12 meses.','Usamos un [periodo global] de todo el año.','blanket period'],
+    ['Verificación de origen','revisión para comprobar que sí era originaria','La puede hacer la autoridad del país que importa.','En la [verificación de origen] pidieron facturas de los materiales.','origin verification']],
+  fix:[
+    ['La certificación de origen del T-MEC lleva ___ datos mínimos.','nueve',['tres','veinte','cien'],'Están en el Anexo 5-A del tratado.'],
+    ['Una certificación para varios envíos iguales cubre hasta ___ meses.','12',['3','24','60'],'Se llama periodo global.'],
+    ['Con T-MEC puedes dejar de pagar arancel, pero el ___ se paga igual.','IVA',['IGI','flete','seguro'],'La preferencia es sobre el arancel, no sobre el IVA.'],
+    ['Si la madera de fuera se convierte en silla y cambia de código, hubo salto ___.','arancelario',['de fe','regional','mortal'],'Los materiales de fuera cambiaron de clasificación.']],
+  quiz:[
+    ['Un proveedor de Texas te vende {p} de fábrica china. ¿Entran con T-MEC?','No, el origen es China',['Sí, vienen de Texas','Sí, si pagas en dólares','Sí, si vienen en tráiler'],'Cuenta dónde se hizo, no desde dónde lo mandan.'],
+    ['¿Quién puede hacer la certificación de origen?','Importador, exportador o productor',['Solo la aduana','Solo un notario','Solo el transportista'],'Artículo 5.2 del T-MEC.'],
+    ['¿Qué haces antes de buscar la regla de origen?','Clasificar la mercancía',['Pagar el IVA','Contratar el camión','Imprimir la factura'],'La regla se busca por código.'],
+    ['Tu certificación tiene un error que cambia el origen. ¿Qué toca?','Corregir y pagar lo que se deba',['Nada','Esperar a que lo noten','Cambiar de agente'],'El importador debe corregir y pagar los derechos que debe.']],
+  pasos:[
+    ['Ordena cómo pides la preferencia',['Clasificas la mercancía','Buscas su regla de origen','Compruebas que la cumple','Consigues la certificación','La declaras en el pedimento']],
+    ['Ordena los tiempos, del más corto al más largo',['Periodo global','Vida de la certificación','Guardar los papeles']]],
+  caso:['El segundo pedido','Una fábrica de Dallas hace {p} con materiales de Estados Unidos y algunas piezas de China. Te dice que cumple la regla de origen y te manda una certificación firmada.',[
+    ['¿Las piezas chinas impiden usar el T-MEC?','No, si el producto cumple su regla de origen',['Sí, siempre','Sí, si son más de una','Solo en domingo'],'El criterio B permite materiales de fuera cuando se cumple la regla de ese código.'],
+    ['¿Quién fue el certificador?','La fábrica, como productora',['Tú','La aduana','El chofer'],'El productor puede certificar.'],
+    ['La factura es de 45,000 dólares. ¿Puedes pedir la preferencia sin certificación?','No, la necesitas',['Sí, de palabra','Sí, si eres cliente frecuente','Sí, con una foto'],'Solo se perdona en importaciones chicas, de hasta 1,000 dólares, y con reglas.'],
+    ['Con todo en orden, ¿qué sigues pagando?','El IVA',['El IGI completo','El doble de DTA','Nada'],'Baja o desaparece el arancel. El IVA no.']]] },
 ];
 
 /* Taller de clasificación. o = opciones: [capítulos], [partidas], [subpartidas]; la primera es la correcta. */
@@ -389,7 +463,9 @@ window.TXT = {
 '0406':'Quesos','0407':'Huevos de ave con cáscara','0409':'Miel natural','0803':'Bananas o plátanos','0804':'Dátiles, higos, piñas, aguacates, mangos','0810':'Las demás frutas frescas','0901':'Café','0902':'Té','0904':'Pimienta y chiles secos','1507':'Aceite de soya','1509':'Aceite de oliva','1512':'Aceite de girasol','1803':'Pasta de cacao','1805':'Cacao en polvo sin azúcar','1806':'Chocolate y preparaciones con cacao','2103':'Salsas y condimentos','2104':'Sopas y caldos','2106':'Preparaciones alimenticias no expresadas en otra parte','2203':'Cerveza de malta','2204':'Vino de uvas','2208':'Aguardientes, licores y demás destilados','3102':'Abonos nitrogenados','3103':'Abonos fosfatados','3105':'Abonos con varios elementos o en envases de hasta 10 kg','3304':'Maquillaje y cuidado de la piel','3305':'Preparaciones capilares','3307':'Rasurado, desodorantes y baño','3923':'Artículos de plástico para transporte o envasado','3924':'Vajilla y artículos de casa, de plástico','3926':'Las demás manufacturas de plástico','4011':'Neumáticos nuevos de caucho','4012':'Neumáticos usados o recauchutados','4013':'Cámaras de caucho','4201':'Talabartería para animales','4202':'Maletas, bolsas, carteras y estuches','4203':'Prendas y complementos de cuero','4818':'Papel higiénico, pañuelos y servilletas','4819':'Cajas y sacos de papel o cartón','4820':'Cuadernos y papelería','6105':'Camisas de punto para hombre','6109':'T-shirts y camisetas, de punto','6110':'Suéteres y similares, de punto','6203':'Trajes, sacos y pantalones para hombre','6205':'Camisas para hombre','6206':'Camisas y blusas para mujer','6301':'Mantas','6302':'Ropa de cama, mesa y baño','6304':'Los demás artículos de tapicería','6402':'Suela y parte superior de caucho o plástico','6403':'Parte superior de cuero natural','6404':'Suela de caucho o plástico y parte superior textil','6910':'Lavabos, bañeras e inodoros','6911':'Vajilla de porcelana','6912':'Vajilla de cerámica que no es porcelana','7317':'Clavos y tachuelas','7318':'Tornillos, pernos y tuercas','7326':'Las demás manufacturas de hierro o acero','8211':'Cuchillos con hoja cortante','8213':'Tijeras','8215':'Cucharas y tenedores','8443':'Impresoras','8470':'Calculadoras y cajas registradoras','8471':'Máquinas para procesamiento de datos','8517':'Teléfonos y aparatos de comunicación','8518':'Micrófonos, altavoces y auriculares','8519':'Aparatos para grabar o reproducir sonido','8528':'Monitores y televisores','8525':'Cámaras y aparatos emisores','8711':'Motocicletas','8712':'Bicicletas sin motor','8714':'Partes de bicicletas y motocicletas','9001':'Lentes sin montar y fibra óptica','9003':'Armazones de gafas','9004':'Gafas completas','9401':'Asientos','9403':'Los demás muebles','9404':'Colchones y ropa de cama con relleno','9405':'Lámparas','9503':'Muñecas, triciclos y demás juguetes','9504':'Videojuegos y juegos de mesa','9505':'Artículos para fiestas',
 '0804.30':'Piñas','0804.40':'Aguacates','0804.50':'Guayabas y mangos','0901.11':'Sin tostar, sin descafeinar','0901.21':'Tostado, sin descafeinar','0901.22':'Tostado, descafeinado','1509.20':'Virgen extra','1509.30':'Virgen','1509.90':'Los demás','1806.10':'Cacao en polvo con azúcar','1806.31':'En tabletas o barras, rellenos','1806.32':'En tabletas o barras, sin rellenar','2103.20':'Kétchup y salsas de tomate','2103.30':'Mostaza','2103.90':'Los demás','2208.30':'Whisky','2208.40':'Ron','2208.90':'Los demás','3102.10':'Urea','3102.21':'Sulfato de amonio','3102.30':'Nitrato de amonio','3305.10':'Champúes','3305.30':'Lacas para el cabello','3305.90':'Las demás','3923.21':'Sacos y bolsas de polietileno','3923.30':'Botellas, frascos y similares','3923.50':'Tapones y tapas','4011.10':'Para automóviles de turismo','4011.20':'Para autobuses o camiones','4011.40':'Para motocicletas','4202.21':'Bolsos de mano, exterior de cuero','4202.22':'Bolsos de mano, exterior de plástico o textil','4202.31':'Artículos de bolsillo, exterior de cuero','4818.10':'Papel higiénico','4818.20':'Pañuelos y toallitas','4818.30':'Manteles y servilletas','6109.10':'De algodón','6109.90':'De las demás materias textiles','6205.20':'De algodón','6205.30':'De fibras sintéticas o artificiales','6205.90':'De las demás materias textiles','6301.10':'Mantas eléctricas','6301.20':'Mantas de lana','6301.30':'Mantas de algodón','6404.11':'Calzado de deporte, tenis, gimnasia','6404.19':'Los demás, con suela de caucho o plástico','6404.20':'Con suela de cuero','6911.10':'Para servicio de mesa o cocina','6911.90':'Los demás','7318.12':'Los demás tornillos para madera','7318.15':'Los demás tornillos y pernos','7318.16':'Tuercas','8211.91':'Cuchillos de mesa de hoja fija','8211.92':'Los demás cuchillos de hoja fija','8211.93':'Cuchillos de hoja plegable','8471.30':'Portátiles de hasta 10 kg','8471.41':'De escritorio, en una sola envoltura','8471.60':'Unidades de entrada o salida','8517.11':'Teléfonos fijos de auricular inalámbrico','8517.13':'Teléfonos inteligentes','8517.14':'Los demás teléfonos celulares','8518.10':'Micrófonos','8518.21':'Un altavoz en su caja','8518.30':'Auriculares','9004.10':'Gafas de sol','9004.90':'Las demás','9401.61':'Armazón de madera, con relleno','9401.69':'Armazón de madera, sin relleno','9401.71':'Armazón de metal, con relleno','9403.30':'De madera, para oficina','9403.50':'De madera, para dormitorio','9403.60':'Los demás muebles de madera'};
 window.SECC = [['I','Animales vivos y productos animales','01 al 05'],['II','Productos vegetales','06 al 14'],['III','Grasas y aceites','15'],['IV','Alimentos, bebidas y tabaco','16 al 24'],['V','Minerales y combustibles','25 al 27'],['VI','Industria química: medicinas, abonos, cosméticos','28 al 38'],['VII','Plástico y caucho','39 y 40'],['VIII','Pieles, cuero y bolsas','41 al 43'],['IX','Madera, corcho y cestería','44 al 46'],['X','Papel, cartón y libros','47 al 49'],['XI','Textiles y ropa','50 al 63'],['XII','Calzado, sombreros y paraguas','64 al 67'],['XIII','Piedra, cerámica y vidrio','68 al 70'],['XIV','Joyería, piedras y metales preciosos','71'],['XV','Metales comunes y herramientas','72 al 83'],['XVI','Máquinas y aparatos eléctricos','84 y 85'],['XVII','Vehículos, aviones y barcos','86 al 89'],['XVIII','Óptica, medicina, relojes y música','90 al 92'],['XIX','Armas y municiones','93'],['XX','Muebles, juguetes y diversos','94 al 96'],['XXI','Arte y antigüedades','97'],['XXII','Operaciones especiales de México','98']];
-window.FUENTES_MX = { fecha:'30 de diciembre de 2026', nota:'Es material de estudio. Los textos de la tarifa van resumidos: para una operación real revisa la LIGIE vigente y a un agente aduanal.', links:[
+window.FUENTES_MX = { fecha:'31 de diciembre de 2026', nota:'Es material de estudio. Los textos de la tarifa van resumidos: para una operación real revisa la LIGIE vigente y a un agente aduanal.', links:[
+  ['T-MEC, capítulo 5: procedimientos de origen (texto en inglés)','https://www.international.gc.ca/trade-commerce/trade-agreements-accords-commerciaux/agr-acc/cusma-aceum/text-texte/05.aspx?lang=eng'],
+  ['Incoterms 2020, guía de DHL','https://www.dhl.com/mx-es/home/global-forwarding/centro-de-ayuda/incoterms.html'],
   ['LIGIE, artículo 2: reglas generales y complementarias','https://sdv.com.mx/compendio/ley-de-los-impuestos-generales-de-importacion-y-de-exportacion/articulo-2/'],
   ['SAT: consulta de clasificación arancelaria','https://www.sat.gob.mx/gobmx/Paginas/SAT_04_039.html'],
   ['Ley Aduanera: infracciones y sanciones','https://mexico.justia.com/federales/leyes/ley-aduanera/titulo-octavo/capitulo-unico/'],

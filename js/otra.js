@@ -126,7 +126,7 @@ m6:[
 'En la cocina un jitomate es verdura y en biología es fruta. Depende de quién hable. La nota de definición te dice qué significa la palabra aquí adentro.',
 'Imagina que recorres la historia del mundo: primero animales y plantas, luego minas y químicos, luego telas y metales, y al final máquinas y juguetes. Así va la tarifa.',
 'Relaciona: 61 y 62, tu clóset. 72 al 83, la ferretería. 84, la cocina y la compu. 85, todo lo que cargas. 94, la sala de tu casa.',
-'El termo es como un alumno que todos creen que va en un salón, pero tiene el suyo. Uno piensa "acero, capítulo 73". Pero si es al vacío, hay una partida con su nombre: la 96.17.',
+'{dondeo}',
 'Es como llegar a un consultorio: ubicas el piso, lees el directorio, confirmas que sea ahí y tocas la puerta. Si el directorio te manda a otro piso, vas.',
 'Las preguntas capciosas parecen fáciles a propósito. Cuando sientas "esta está regalada", vuelve a leer la nota.'],
 m7:[
@@ -164,5 +164,25 @@ m10:[
 'Son como los papeles de una mudanza: uno dice qué cosas son y otro dice quién las lleva y a dónde. En carretera, el segundo es la carta porte.',
 'Es como guardar la garantía del refri. Ya lo usas todos los días, pero si algo pasa en tres años, la vas a buscar.',
 'Cuéntalo como una serie: primer capítulo, compras; último capítulo, guardas los papeles. Si te saltas un capítulo, la historia no se entiende.',
-'Cuando un pastel sale mal, repasas la receta: ¿faltó levadura?, ¿se pasó de tiempo? Recorre la importación igual y encuentra el paso que falló.']
+'Cuando un pastel sale mal, repasas la receta: ¿faltó levadura?, ¿se pasó de tiempo? Recorre la importación igual y encuentra el paso que falló.'],
+m11:[
+'Es como una mudanza con tu primo. Antes de empezar dicen quién paga la gasolina, quién carga y quién repone lo que se rompa. Si no lo hablan antes, se pelean. El Incoterm es hablarlo antes.',
+'Tu mamá te paga el camión a la escuela, pero si pierdes la mochila en el camino, la pérdida es tuya. Una persona paga y otra responde.',
+'Piensa en pedir comida. EXW es ir tú al restaurante. FCA es que se la den a tu repartidor. FOB es que la suban a la moto; de ahí en adelante, es asunto tuyo.',
+'Alguien te compra el boleto de avión con seguro. El boleto lo pagó él. Pero si pierden tu maleta, quien hace la reclamación eres tú.',
+'A bordo solo tiene sentido si hay barco. Nadie sube cajas "a bordo" de un tráiler. Para tráiler hay palabras equivalentes: FCA, CPT y CIP.',
+'Es como comprar un refri. DAP: te lo dejan en la puerta. DPU: te lo bajan del camión. DDP: te lo dejan en la puerta, sin bajarlo, pero con los impuestos ya pagados.',
+'Acuérdate de E, F, C, D como cuatro escalones. En cada uno el vendedor camina un poco más contigo.',
+'"Nos vemos en" no sirve si no dices dónde. Con los Incoterms igual: las tres letras y luego el lugar.',
+'Un vuelo barato sin maleta, sin asiento y sin comida a veces cuesta más que el completo. Suma todo antes de decir cuál es mejor.'],
+m12:[
+'Es como un club de vecinos: entre ellos se prestan cosas sin cobrar. A los de fuera sí les cobran. El T-MEC es el club de México, Estados Unidos y Canadá.',
+'La credencial de estudiante te da descuento, pero hay que sacarla. Si no la enseñas, pagas completo. Y si es falsa, es peor.',
+'Alguien que nació en Puebla y vive en Dallas sigue siendo de Puebla. Con las cosas igual: importa dónde nacieron, no dónde las guardaron.',
+'Compras harina, huevo y leche de otra ciudad y haces un pastel en tu casa. El pastel ya es otra cosa y lo hiciste tú. Eso es transformar lo suficiente.',
+'En un trabajo en equipo, ¿cuánto hizo tu equipo? Si hicieron la mayor parte, es suyo, aunque alguien de fuera ayudara con una hojita. Esa hojita es el de minimis.',
+'Es como firmar que un trabajo es tuyo. La hoja puede ser cualquiera. Los datos van completos y tienen que ser ciertos.',
+'No firmas de recibido antes de abrir la caja. Aquí tampoco firmas el origen antes de revisar la regla.',
+'Piensa en tres recipientes, de chico a grande: un año de envíos, cuatro de vida, cinco de archivo.',
+'Es como verificar un chisme: ¿quién lo vio?, ¿dónde?, ¿quién lo firma? Si nadie contesta, no lo repitas.']
 };
