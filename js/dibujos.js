@@ -32,8 +32,8 @@ window.D = (() => {
   };
 
   // ---- Nico, la abeja: un títere. Las piezas son imágenes en img/n/ y las caras se dibujan encima. ----
-  const N = 'img/n/', T = '#3A1420';
-  const im = (f, b) => `<image href="${N}${f}.webp" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[2]}"/>`;
+  const N = 'img/n/', Q = '?v=' + ((document.currentScript?.src || '').split('v=')[1] || ''), T = '#3A1420';
+  const im = (f, b) => `<image href="${N}${f}.webp${Q}" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[2]}"/>`;
   const esp = (h) => `<g transform="matrix(-1 0 0 1 1932 0)">${h}</g>`; // espejo para el lado derecho
   const F = [346, 380, 1240];
   // párpado del ojo izquierdo: tapa el ojo y deja la mejilla
@@ -67,11 +67,12 @@ window.D = (() => {
     triste: ['triste', 'triste', 'mal', 'junta', 'junta', [10, -34], '<path class="gota" d="M560 1010q38 54 0 74-38-20 0-74z" fill="#8FD0FF"/>']
   };
   // poses con objeto: caja de la imagen y raíz de las alas
-  const OBJ = { caja: [366, 350, 1260], calc: [366, 350, 1260], llama: [366, 350, 1260], trofeo: [216, 300, 1420], lupa: [246, 340, 1440] };
+  const OBJ = { caja: [366, 350, 1260], calc: [366, 350, 1260], llama: [366, 350, 1260], trofeo: [216, 300, 1420], lupa: [246, 340, 1440], saluda: [326, 340, 1280] };
   const cuerpo = (m) => {
     if (OBJ[m]) {
       const b = OBJ[m];
       if (m === 'lupa') return `<g class="ala" style="transform-origin:1115px 640px">${im('lupa-alaI', b)}</g>${im('lupa', b)}<g class="ala der" style="transform-origin:1125px 645px">${im('lupa-alaD', b)}</g>`;
+      if (m === 'saluda') { const w = `<g class="ala der" style="transform-origin:1335px 1040px">${im('casco-ala', b)}</g>`; return w + esp(w) + im('casco', b) + OJO.abre + esp(OJO.abre) + `<g class="mano">${im('casco-brazo', b)}</g>`; }
       const ala = `<g class="ala der" style="transform-origin:1335px 1080px">${im(m + '-ala', b)}</g>`;
       return ala + (m === 'trofeo' ? esp(ala) : '') + im(m, b) + (m === 'trofeo' ? est(300, 480, 54) + est(640, 740, 40) + est(700, 590, 34) : m === 'llama' ? '<ellipse class="lumbre" cx="725" cy="1290" rx="330" ry="330" fill="url(#nc-f)"/>' : '');
     }
@@ -82,9 +83,7 @@ window.D = (() => {
       <g transform="translate(0 ${cy})"><g transform="rotate(${cr} 801 634)">${im('cejaI', F)}</g><g transform="rotate(${-cr} 1131 634)">${im('cejaD', F)}</g></g>${ex}`;
   };
   const defs = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="nc-p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBEFA6"/><stop offset=".45" stop-color="#F8DE72"/><stop offset="1" stop-color="#F3CE62"/></linearGradient><radialGradient id="nc-b"><stop offset=".88" stop-color="#F6DC63"/><stop offset="1" stop-color="#F6DC63" stop-opacity="0"/></radialGradient><radialGradient id="nc-f"><stop offset="0" stop-color="#FFE27A" stop-opacity=".55"/><stop offset="1" stop-color="#FF9A3D" stop-opacity="0"/></radialGradient><clipPath id="nc-l"><circle cx="735" cy="883" r="153"/></clipPath></defs></svg>`;
-  // el saludo de bienvenida es un video corto convertido a imagen animada
-  const video = `<picture><source srcset="${N}casco.webp" media="(prefers-reduced-motion:reduce)"><img src="${N}saluda.webp" width="340" height="340" alt=""></picture>`;
-  const nico = (m, extra, alt) => { const b = OBJ[m] || F; return `<span class="bot don ${m} ${extra}" ${alt ? 'role="img" aria-label="Nico"' : 'aria-hidden="true"'}><i class="sombra"></i>${m === 'saluda' ? video : `<svg viewBox="${b[0]} ${b[1]} ${b[2]} ${b[2]}">${cuerpo(m)}</svg>`}</span>`; };
+  const nico = (m, extra, alt) => { const b = OBJ[m] || F; return `<span class="bot don ${m} ${extra}" ${alt ? 'role="img" aria-label="Nico"' : 'aria-hidden="true"'}><i class="sombra"></i><svg viewBox="${b[0]} ${b[1]} ${b[2]} ${b[2]}">${cuerpo(m)}</svg></span>`; };
   const bot = (m, extra = '') => nico(m, extra, 1);
   const cara = (m) => nico(m, 'carita', 0);
 
