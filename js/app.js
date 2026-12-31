@@ -96,8 +96,8 @@ const pickVoice = () => { const v = window.speechSynthesis?.getVoices() || [], f
 pickVoice(); if (window.speechSynthesis) speechSynthesis.onvoiceschanged = pickVoice;
 const say = (t, slow, lang = es() ? 'es' : 'en') => {
   if (!window.speechSynthesis) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(t); u.lang = lang === 'es' ? 'es-MX' : 'en-US'; if (voces[lang]) u.voice = voces[lang]; u.rate = slow ? .55 : lang === 'es' ? 1 : .92; ultima = u; speechSynthesis.speak(u);
+  ultima = null; speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t); u.lang = lang === 'es' ? 'es-MX' : 'en-US'; if (voces[lang]) u.voice = voces[lang]; u.rate = slow ? .55 : lang === 'es' ? 1 : .92; ultima = u; u.onend = u.onerror = () => { if (ultima === u) calla(); }; speechSynthesis.speak(u); suena(t, slow, lang);
 };
 const canSay = () => 'speechSynthesis' in window;
 let ac;
@@ -194,7 +194,7 @@ const stage = $('#stage');
 let stageY = 0, R = null; // sesión en curso
 let velo = 0;
 const start = (o) => { R = { i: 0, good: 0, bad: 0, combo: 0, total: 0, ...o, q: [...o.q] }; R.total = R.q.length; stage.hidden = false; document.body.dataset.modo = 'leccion'; stageY = scrollY; const tapa = () => { $('#view').hidden = $('#top').hidden = $('#tabs').hidden = true; }; document.body.style.overflow = 'hidden'; $$('body>header,body>main,body>nav').forEach(e => e.inert = true); stage.innerHTML = ''; next(); const a = A.crece(stage); clearTimeout(velo); a ? velo = setTimeout(tapa, 480) : tapa(); };
-const quit = () => { clearTimeout(velo); window.speechSynthesis?.cancel(); R?.stop?.(); R = null; stage.hidden = true; stage.innerHTML = ''; document.body.style.overflow = ''; $$('body>header,body>main,body>nav').forEach(e => e.inert = false); $('#view').hidden = $('#top').hidden = $('#tabs').hidden = false; render(); A.go($('#view'), [{ opacity: 0, transform: 'scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 260 }); window.scrollTo(0, stageY); };
+const quit = () => { clearTimeout(velo); calla(); R?.stop?.(); R = null; stage.hidden = true; stage.innerHTML = ''; document.body.style.overflow = ''; $$('body>header,body>main,body>nav').forEach(e => e.inert = false); $('#view').hidden = $('#top').hidden = $('#tabs').hidden = false; render(); A.go($('#view'), [{ opacity: 0, transform: 'scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 260 }); window.scrollTo(0, stageY); };
 const frame = (body, foot, pct = R.i / R.q.length) => {
   stage.onpointermove = stage.onpointerup = stage.onpointercancel = null; $$('.ghost', stage).forEach(e => e.remove());
   const val = R.clock ?? (R.combo > 2 ? 'x' + R.combo : ''), W = Math.round(pct * 100) + '%', viejo = $('.bar #close', stage);
@@ -211,10 +211,25 @@ const frame = (body, foot, pct = R.i / R.q.length) => {
     $('#leave').onclick = quit; $('#stay').onclick = () => { ask.replaceWith(old); f.className = cls; };
   };
 };
-const sayBtn = (t, slow, lang) => `<button class="say" ${lang ? `data-lang="${lang}"` : ''} data-say="${esc(t)}" ${slow ? 'data-slow="1"' : ''} aria-label="${slow ? 'Escuchar lento' : 'Escuchar'}">${slow ? 'Lento' : ic.voz + '<em aria-hidden="true">Más lento</em>'}</button>`;
-let sonando = null;
-document.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (!b) return; const lento = b.dataset.slow || b.classList.contains('mas'); say(b.dataset.say, lento, b.dataset.lang || undefined); suena(b); $$('.say.mas').forEach(x => { if (x !== b) x.classList.remove('mas'); }); if (b.closest('.words,.ing')) { b.classList.add('mas'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('mas'), 3600); } });
-const suena = (b) => { sonando?.classList.remove('suena'); sonando = b; if (!b || b.dataset.slow) return; b.classList.add('suena'); const fin = () => { b.classList.remove('suena'); }; clearTimeout(b._s); b._s = setTimeout(fin, 900 + b.dataset.say.length * 90); if (ultima) ultima.onend = fin; };
+const sayBtn = (t, slow, lang) => `<button class="say" ${lang ? `data-lang="${lang}"` : ''} data-say="${esc(t)}" ${slow ? 'data-slow="1"' : ''} aria-label="${slow ? 'Escuchar lento' : 'Escuchar'}">${slow ? 'Lento' : ic.voz}</button>`;
+// Audio: el botón que suena se vuelve "detener". Si no hay botón a la vista, sale una barra abajo con lo mismo.
+let sonando = null, tocado = null;
+const calla = () => { ultima = null; window.speechSynthesis?.cancel(); if (sonando) clearInterval(sonando.i); sonando = null; tocado = null; $('#voz')?.remove(); $$('.suena').forEach(b => marcaSay(b, false)); };
+const marcaSay = (b, on) => { b.classList.toggle('suena', on); b.setAttribute('aria-label', on ? 'Detener audio' : b.dataset.slow ? 'Escuchar lento' : 'Escuchar'); if (b.dataset.slow) b.textContent = on ? 'Parar' : 'Lento'; };
+const suena = (t, slow, lang) => {
+  if (sonando) clearInterval(sonando.i); $$('.suena').forEach(b => b !== tocado && marcaSay(b, false));
+  const s = sonando = { t, slow, lang, n: 0, b: tocado, toc: !!tocado }, mira = () => {
+    if (sonando !== s) return; if (++s.n > 4 && !speechSynthesis.speaking && !speechSynthesis.pending) return calla(); // iPhone a veces no avisa que terminó
+    if (!s.b?.isConnected) s.b = $$('[data-say]').find(b => b.dataset.say === t && !b.dataset.slow === !slow && b.offsetWidth) || null; if (s.b) marcaSay(s.b, true);
+    const q = s.b?.getBoundingClientRect(), enLec = !stage.hidden, hoja = !$('#sheet').hidden, basta = q && enLec && !hoja && !s.b.closest('.ing') && q.top > 60 && q.bottom < innerHeight - 90;
+    let v = $('#voz'); if (basta) return v?.remove(); if (s.n < 3 && !s.toc) return; // lo que dura un instante no la muestra
+    if (!v) { document.body.insertAdjacentHTML('beforeend', `<div id="voz" role="group" aria-label="Audio"><i class="barras"><b></b><b></b><b></b><b></b></i><span></span><button id="vl"></button><button id="vp" aria-label="Detener audio"><i></i></button></div>`); v = $('#voz'); A.go(v, [{ transform: 'translateY(24px) scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260 }); $('#vp').onclick = calla; }
+    v.style.bottom = (hoja ? 16 : enLec ? ($('.foot', stage)?.offsetHeight || 80) + 8 : innerHeight - $('#tabs').getBoundingClientRect().top + 12) + 'px';
+    $('span', v).textContent = t; $('#vl').textContent = slow ? 'Normal' : 'Más lento'; $('#vl').onclick = () => { const b = s.b; tocado = b && !b.dataset.slow ? b : null; say(t, !slow, lang); };
+  }; tocado = null; s.i = setInterval(mira, 250); mira();
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (!b) return; if (sonando && sonando.b === b) return calla(); tocado = b; say(b.dataset.say, b.dataset.slow, b.dataset.lang || undefined); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && sonando) calla(); });
 const ask = (x) => `<h2>${esc(x.h)}</h2>` + (x.nota ? `<p class="nota">${esc(x.nota)}</p>` : '') + (x.audio ? `<div class="listen">${sayBtn(x.audio)}${sayBtn(x.audio, 1)}</div>` : '')
   + (x.big ? `<p class="big">${x.say && canSay() ? sayBtn(x.say) : ''}<span>${esc(x.big)}</span></p>` : '')
   + (x.phrase ? `<p class="phrase">${esc(x.phrase).replace('___', '<span aria-label="espacio">______</span>')}</p>` : '');
@@ -294,7 +309,7 @@ const views = {
     frame(`<div class="clase"><div class="pizarra">${bot(x.i ? 'piensa' : 'saluda')}</div><p class="mut">${x.de > 1 ? `Clase, parte ${x.i + 1} de ${x.de}` : 'Clase'}</p><h1>${esc(h)}</h1><p>${esc(t)}</p><div class="ejem"><b>Ejemplo</b><p>${esc(ej)}</p></div>${lee1(`${h}. ${t} Ejemplo. ${ej}`)}</div>`, `<div class="${x.otra ? 'two' : ''}">${x.otra ? '<button class="btn sec" id="nole">No le entendí</button>' : ''}<button class="btn" id="go">Ya entendí</button></div>`);
     $('#go').onclick = () => { if (x.id) { S.dudas = (S.dudas || []).filter(d => d !== x.id); save(); } sigue(); };
     if ($('#nole')) $('#nole').onclick = () => {
-      window.speechSynthesis?.cancel(); $('.body').scrollTop = 0;
+      calla(); $('.body').scrollTop = 0;
       $('.clase').innerHTML = `<div class="pizarra">${bot('guino')}</div><p class="mut">Va de otra forma</p><h1>${esc(h)}</h1><p>${esc(x.otra)}</p><details class="relee"><summary>Ver la primera explicación</summary><p>${esc(t)}</p><p class="mut">Ejemplo: ${esc(ej)}</p></details>${lee1(`${h}. ${x.otra}`)}`;
       A.escalon($$('.clase>*'), 32); $('#nole').textContent = 'Todavía no';
       $('#nole').onclick = () => {
@@ -456,7 +471,7 @@ const views = {
     $('#skip').onclick = () => { r?.abort(); R.noMic = true; R.q = R.q.filter((q, j) => j <= R.i || q.k !== 'speak'); settle(null, x); };
     $('#rec').onclick = () => {
       try { r = new SR(); } catch { micDead = true; return settle(null, x); }
-      window.speechSynthesis?.cancel();
+      calla();
       r.lang = 'en-US'; r.maxAlternatives = 4; $('#rec').disabled = true; $('#rec').textContent = 'Te escucho…';
       let got = false;
       r.onresult = e => { got = true; const alt = [...e.results[0]].map(a => a.transcript), best = alt.sort((p, q) => heard(q, x.a) - heard(p, x.a))[0], sc = heard(best, x.a); tries++; if (sc >= .7) settle(true, x, `Te entendí: "${best}"`); else if (tries >= 3) settle(false, x, `Te entendí: "${best}"`); else { $('#hear').textContent = `Te entendí: "${best}". Va de nuez.`; } };
@@ -603,7 +618,7 @@ const sheet = (html) => {
   const d = s.firstChild; A.hoja(d, true); A.jala(d, closeSheet); d.focus({ preventScroll: true });
 };
 const closeSheet = () => {
-  const s = $('#sheet'), n = s._n; $('#cu')?.classList.remove('abierto'); window.speechSynthesis?.cancel(); if (s.hidden || s.inert) return;
+  const s = $('#sheet'), n = s._n; $('#cu')?.classList.remove('abierto'); calla(); if (s.hidden || s.inert) return;
   const a = s.firstChild && A.hoja(s.firstChild, false), fin = () => { if (s._n === n) { s.hidden = true; s.inert = false; s.getAnimations?.().forEach(x => x.cancel()); } };
   s.inert = true; a ? a.onfinish = fin : fin(); opener?.isConnected && opener.focus(); opener = null;
 };

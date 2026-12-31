@@ -19,10 +19,8 @@
 .abre>summary .gal i{transform:rotate(-42deg)}.abre>summary .gal i+i{transform:rotate(42deg)}
 #cu.abierto .gal i{left:3px;width:18px;transform:rotate(45deg)}#cu.abierto .gal i+i{left:3px;transform:rotate(-45deg)}
 .v1,.v2{transition:opacity .2s,transform .32s cubic-bezier(.3,1.5,.5,1);transform-origin:12px 12px}.v2{opacity:0;transform:scale(.4)}.suena .v1{opacity:0;transform:scale(.4)}.suena .v2{opacity:1;transform:none}
-.suena .v2 path{transform-box:fill-box;transform-origin:center;animation:barra .5s ease-in-out infinite alternate}.suena .v2 path:nth-child(2n){animation-delay:-.25s}.suena .v2 path:nth-child(3){animation-delay:-.4s}@keyframes barra{from{transform:scaleY(.35)}to{transform:scaleY(1.1)}}
 /* --- botón que se expande --- */
-.words .say,.ing .say{display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;z-index:1;transition:width .36s cubic-bezier(.3,1.3,.5,1)}.say em{font:600 15px/24px var(--b);white-space:nowrap;max-width:0;opacity:0;overflow:hidden;transition:max-width .36s,opacity .2s,margin .36s}
-.words .say.mas,.ing .say.mas{width:136px;margin-right:-88px}.ing .say.mas{margin-right:0}.say.mas em{max-width:80px;opacity:1;margin-left:8px}
+.say.suena{background:var(--pri);color:var(--on)}.new .say.suena{background:var(--neg);color:#fff}
 /* --- arrastrar, deshacer, corregir --- */
 .herr{display:flex;justify-content:flex-end;margin:-8px 0}.undo{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;font-weight:600;color:var(--link);border-radius:12px;transition:opacity .2s}.undo:disabled{opacity:.3;cursor:default}.undo svg{width:20px;height:20px}
 .ghost{text-align:left;box-shadow:0 24px 40px #1e202659}.hole{animation:late .8s ease-in-out infinite alternate}@keyframes late{to{opacity:.4}}
@@ -97,3 +95,8 @@
 /* --- la carga que te acompaña --- */
 .cria-c{transform-origin:48px 92px}.micarga .cria-c,.trio .cria-c{animation:respira 3.2s ease-in-out infinite}@keyframes respira{50%{transform:scale(1.02,.975)}}.carta{transition:box-shadow .16s,transform .2s}.carta:active{transform:scale(.97)}
 @media(prefers-reduced-motion:reduce){.cria-c{animation:none!important}}
+
+/* --- barra del audio --- */
+#voz{position:fixed;left:16px;right:16px;margin:auto;max-width:420px;z-index:26;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 18px;border-radius:30px;background:#15161B;color:#fff;box-shadow:0 0 0 1px #ffffff1f,0 12px 32px #0006;font-weight:700}
+#voz span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px}#vl{min-height:48px;padding:0 12px;font-weight:700;font-size:15px;white-space:nowrap;color:#C9CBFF}#vp{width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}#vp i{width:16px;height:16px;border-radius:4px;background:#15161B}
+.barras{display:flex;gap:3px;align-items:center;height:20px;flex:none}.barras b{width:3px;height:100%;border-radius:2px;background:var(--men);animation:barra .5s ease-in-out infinite alternate}.barras b:nth-child(2n){animation-delay:-.25s}.barras b:nth-child(3){animation-delay:-.4s}@keyframes barra{from{transform:scaleY(.35)}}

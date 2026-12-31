@@ -237,8 +237,6 @@ body::after{content:"";position:fixed;z-index:5;inset:auto 0 0;height:calc(116px
 [data-theme=oscuro] .por{background:var(--soft)}.uni{scroll-margin-top:calc(var(--top) + 8px)}.opt.ubi{flex-direction:column;gap:4px}
 @media(max-width:380px){#cu b{font-size:15px;gap:6px}}
 .set>.btn{width:auto;flex:none}
-/* el texto "Más lento" solo se usa en las listas; en lo demás empujaba el ícono hacia arriba */
-.say em{display:none}.words .say em,.ing .say em{display:block}
 /* --- modo de prueba --- */
 #dev{position:fixed;right:8px;top:calc(76px + env(safe-area-inset-top,0px));z-index:22;min-height:44px;padding:0 16px;border-radius:22px;background:var(--ros);color:#1E2026;font-weight:800;font-size:14px}
 .fichas .btn{width:auto;flex:none}#sheet select+.fichas{margin-top:8px}#ver{justify-self:center;min-height:48px;padding:0 24px;color:var(--mut);font-size:14px}.oculta{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

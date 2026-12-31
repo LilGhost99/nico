@@ -9,7 +9,7 @@ window.D = (() => {
     yo: i('<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17h8"/>'),
     fuego: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFC51F" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 2-5 1-9z"/><path fill="#FF6B2C" d="M12 13c2 2 2.600 3 2.600 4.500a2.600 2.600 0 0 1-5.200 0C9.400 16 11 15 12 13z"/></svg>',
     xp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFC51F" d="m12 2 3 6.500 7 .8-5.200 4.800 1.400 7L12 17.600 5.800 21l1.400-7L2 9.300l7-.8z"/></svg>',
-    voz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="v1"><path d="M4 9.5v5h4l5 4.5V5L8 9.5z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></g><g class="v2"><path d="M5 8v8"/><path d="M9.700 5v14"/><path d="M14.300 8v8"/><path d="M19 5v14"/></g></svg>',
+    voz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="v1"><path d="M4 9.5v5h4l5 4.5V5L8 9.5z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></g><g class="v2"><rect x="6.500" y="6.500" width="11" height="11" rx="2.500" fill="currentColor"/></g></svg>',
     mic: i('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
     x: i('<path d="M5 5l14 14M19 5 5 19"/>'),
     candado: i('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
