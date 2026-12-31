@@ -2,6 +2,43 @@
    Mismo formato que curso-mx.js. En lugar de productos, cada unidad trae un caso:
    caso: [título, historia, [[pregunta, correcta, [incorrectas], por qué], ...]] */
 window.CURSO_LEY = [
+{ id:'l0', place:'Pachuca', title:'Desde cero: cómo leer una ley', level:'Básico', goal:'Encontrar una regla en la ley y decir a quién le toca, qué pide y en cuánto tiempo.',
+  guide:[
+    ['Qué es una ley','Una regla obligatoria que aprueba el Congreso y se publica en el Diario Oficial de la Federación.'],
+    ['Cómo está organizada','En artículos con número. Los largos traen fracciones con número romano. "Artículo 151, fracción IV" es una dirección.'],
+    ['Qué es la aduana','La oficina que revisa lo que entra y sale del país, cobra impuestos y cuida que no pase algo prohibido.'],
+    ['Cómo leer cualquier artículo','Busca tres cosas: a quién le toca, qué tiene que hacer y qué pasa si no lo hace. Y fíjate en el plazo.']],
+  terms:[
+    ['Ley','regla obligatoria que aprueba el Congreso','Te toca cumplirla aunque no la conozcas.','La [Ley] se publica en el Diario Oficial.','law'],
+    ['Artículo','cada parte numerada de una ley','Es como la dirección donde vive una regla.','El [Artículo] 29 habla del abandono.','article'],
+    ['Fracción','punto con número romano dentro de un artículo','No la confundas con la fracción arancelaria, que es el código de un producto.','Busca la [Fracción] IV de ese artículo.','section'],
+    ['Vigencia','tiempo en que una ley se aplica','Una ley publicada hoy puede empezar a aplicarse meses después.','La reforma entra en [Vigencia] el 1 de enero.','effective period'],
+    ['Aduana','oficina que revisa lo que entra y sale del país','Hay en fronteras, puertos, aeropuertos y también en el interior.','Los termos pasan por la [Aduana] de Manzanillo.','customs'],
+    ['Importar','meter mercancía de otro país','Si la compras fuera y la traes a México, importas.','Lupe va a [Importar] mil termos de China.','to import'],
+    ['Exportar','mandar mercancía a otro país','Lo que sale de México se exporta.','Una empresa de Jalisco quiere [Exportar] tequila.','to export'],
+    ['Arancel','impuesto por importar o exportar','Casi siempre es un porcentaje del valor.','El [Arancel] depende de qué producto sea.','tariff'],
+    ['Autoridad','oficina de gobierno que puede exigirte algo','Solo puede hacer lo que una ley le permite.','La [Autoridad] revisó las cajas en el puerto.','authority'],
+    ['Obligación','lo que la ley te pide hacer','Si no la cumples, hay una consecuencia.','Declarar lo que traes es una [Obligación].','obligation'],
+    ['Plazo','tiempo que tienes para hacer algo','Si se te pasa, puedes perder aunque tengas razón.','El [Plazo] para defenderse es de diez días hábiles.','deadline'],
+    ['Día hábil','día que sí cuenta para un trámite','No cuentan sábados, domingos ni festivos.','El lunes normal es un [Día hábil] y el domingo no.','business day']],
+  fix:[
+    ['Las leyes se publican en el ___.','Diario Oficial de la Federación',['periódico de la escuela','recibo de luz','padrón'],'Se le dice DOF. Ahí se vuelven oficiales.'],
+    ['Los puntos con número romano dentro de un artículo se llaman ___.','fracciones',['capítulos','facturas','aranceles'],'Por eso se dice "artículo 151, fracción IV".'],
+    ['Comprar algo en China y traerlo a México es ___.','importar',['exportar','embargar','declarar'],'Entra al país: es importación.'],
+    ['Un domingo no es día ___.','hábil',['natural','largo','fiscal'],'Sábados, domingos y festivos no cuentan.']],
+  quiz:[
+    ['Lupe no sabía que existía una ley. ¿Le aplica?','Sí, aunque no la conociera',['No, porque no sabía','Solo si es abogada','Solo la segunda vez'],'No conocer la ley no te libra de cumplirla.'],
+    ['Te dicen "artículo 9". ¿Qué haces?','Busco la parte de la ley con ese número',['Voy a la página 9','Cuento nueve renglones','Llamo al 9'],'El número es del artículo, no de la página.'],
+    ['Sale una ley en el DOF que dice "en vigor el 1 de enero". Hoy es 15 de diciembre. ¿Ya aplica?','No, todavía no está vigente',['Sí, desde que se publicó','Sí, si es corta','Nunca'],'Publicada y vigente no son lo mismo.'],
+    ['Tienes 5 días hábiles y el primero es un lunes. ¿Cuál es el último, sin festivos?','El viernes de esa semana',['El sábado','El domingo','El lunes siguiente'],'Lunes, martes, miércoles, jueves y viernes.']],
+  pasos:[
+    ['Ordena cómo buscas una respuesta en la ley',['Digo el tema con mis palabras','Busco el artículo','Leo a quién le toca','Reviso si hay excepción']],
+    ['Ordena cómo nace una ley',['La aprueba el Congreso','Se publica en el DOF','Entra en vigor','Se tiene que cumplir']]],
+  caso:['Los termos de doña Lupe','Lupe vende en el tianguis de Pachuca. Quiere comprar mil termos en China, que llegan en barco a Manzanillo. Le dijeron que "nomás se pagan y ya".',[
+    ['¿Lupe va a importar o a exportar?','Importar, porque los mete a México',['Exportar, porque vienen de fuera','Ninguna','Las dos'],'Entran al país.'],
+    ['¿Por qué oficina tienen que pasar los termos?','Por la aduana',['Por el banco','Por la escuela','Por ninguna'],'Todo lo que cruza se declara ahí.'],
+    ['¿Es cierto que "nomás se pagan y ya"?','No, también hay trámites y reglas que cumplir',['Sí, es todo','Sí, si son pocos','Sí, si paga en efectivo'],'Hay que declarar, pagar contribuciones y cumplir los requisitos del producto.'],
+    ['Le dicen "tienes hasta el viernes". ¿Cómo se llama eso?','Un plazo',['Un arancel','Una fracción','Un artículo'],'Anótalo siempre. Es lo que más se olvida.']]] },
 { id:'l1', place:'Ensenada', title:'La ley y a quién le toca', level:'Básico', goal:'Decir qué leyes rigen la aduana y a quién obligan.',
   guide:[
     ['De arriba hacia abajo','Primero la Constitución, luego los tratados y las leyes, después el Reglamento y al final las Reglas Generales. Lo de abajo detalla lo de arriba, no lo contradice.'],
