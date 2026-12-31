@@ -23,8 +23,10 @@ window.Nube = {
   sincroniza: (unir) => runTransaction(db, async (t) => {
     const u = auth.currentUser, r = doc(db, 'usuarios', u.uid), s = await t.get(r);
     let nube = null; try { nube = s.exists() ? JSON.parse(s.data().avance) : null; } catch {}
+    // era 2: todos empezaron de cero. Lo de antes se guarda aparte por si alguien lo quiere de vuelta.
+    let anterior = s.exists() ? s.data().anterior || '' : ''; if (nube && nube.era !== 2) { anterior = s.data().avance; nube = null; }
     const junto = unir(nube), avance = JSON.stringify(junto);
-    if (!s.exists() || s.data().avance !== avance) t.set(r, { nombre: u.displayName || '', correo: u.email || '', avance, actualizado: serverTimestamp() });
+    if (!s.exists() || s.data().avance !== avance) t.set(r, { nombre: u.displayName || '', correo: u.email || '', avance, ...(anterior && { anterior }), actualizado: serverTimestamp() });
     return junto;
   }),
   // Google pide confirmar la identidad antes de borrar

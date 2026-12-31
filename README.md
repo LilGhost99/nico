@@ -13,6 +13,6 @@ Es HTML, CSS y JavaScript, sin instalación. El contenido está en `js/curso-mx.
 
 La mascota es un títere: las piezas están en `img/n/` y las poses en `js/dibujos.js` (`CARAS` y `OBJ`).
 
-Al publicar cambios, sube `V` en `sw.js` y los `?v=` de `index.html` al mismo número. La clave `cruce:v1` guarda el avance de los usuarios: no la cambies.
+Al publicar cambios, sube `V` en `sw.js` y los `?v=` de `index.html` al mismo número. La clave `nico:v2` guarda el avance de los usuarios: no la cambies.
 
 Es material de estudio. Los códigos arancelarios del curso México todavía no se revisan uno por uno contra la tarifa vigente.

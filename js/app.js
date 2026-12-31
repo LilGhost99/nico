@@ -45,8 +45,8 @@ const RETOS = [
 ];
 
 /* ---------- guardado ---------- */
-const KEY = 'cruce:v1'; // nombre anterior de la app; no cambiarlo, aquí vive el avance de todos
-const fresh = () => ({ xp: 0, days: {}, streak: 0, best: 0, last: '', shields: 1, done: {}, skips: { mx: 0, us: 0 }, curso: 'mx', intro: 0, words: {}, miss: [], goal: 30, sfx: true, tap: true, modo: 'auto', mic: true, reto: '', casos: 0, sprint: 0 });
+const KEY = 'nico:v2'; // aquí vive el avance; no cambiarlo. El 'cruce:v1' de antes se dejó intacto cuando todo empezó de cero
+const fresh = () => ({ xp: 0, days: {}, streak: 0, best: 0, last: '', shields: 1, done: {}, skips: { mx: 0, us: 0 }, curso: 'mx', intro: 0, words: {}, miss: [], goal: 30, sfx: true, tap: true, modo: 'auto', mic: true, reto: '', casos: 0, sprint: 0, perfil: null, era: 2 });
 let S = fresh();
 const load = (o) => { S = { ...fresh(), ...o }; if (typeof S.skip === 'number') { S.skips = { mx: 0, us: S.skip }; delete S.skip; } usar(CURSOS[S.curso] ? S.curso : 'mx'); };
 try { load(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { load({}); }
@@ -444,7 +444,8 @@ const intro = (ui, n, q) => { const u = CURSO[ui], [i, t, d] = STOPS[n]; return 
 const play = (ui, n) => { const q = lesson(ui, n); q.unshift(intro(ui, n, q)); return start({ q, exam: n === 6, xp: n === 6 ? 25 : 10, title: n === 6 ? `${CURSO[ui].place}: examen aprobado` : 'Lección completa', win: p => { S.done[lid(ui, n)] = Math.max(1, p, S.done[lid(ui, n)] || 0); if (n === 6) abierta = null; nueva = 1; } }); };
 const jump = (ui) => start({ q: exam([...Array(ui).keys()], 15), exam: true, xp: 25, title: `Saltaste a ${CURSO[ui].title}`, text: 'Lo anterior sigue abierto por si quieres repasarlo.', win: () => { S.skips[S.curso] = Math.max(S.skips[S.curso], ui); } });
 
-/* ---------- cuenta (opcional): el avance también vive en la nube ---------- */
+/* ---------- cuenta: el avance también vive en la nube ---------- */
+const SESION = 'nico:sesion2';
 const DUENO = 'nico:uid'; // de qué cuenta es el avance de este teléfono
 const lee = (k) => { try { return localStorage.getItem(k); } catch { return null; } }, pon = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
 let yo = null, nubeLista = null, reloj = 0, ocupada = null, estado = '', ultNube = 0;
@@ -458,6 +459,7 @@ const unir = (a, b) => {
   o.xp = Math.max(a.xp, b.xp, Object.values(o.days).reduce((s, n) => s + n, 0));
   for (const k of ['best', 'casos', 'sprint', 'clas', 'imp', 'intro']) o[k] = Math.max(a[k] || 0, b[k] || 0);
   const [p, q] = (a.last || '') >= (b.last || '') ? [a, b] : [b, a]; // p practicó más reciente
+  o.perfil = (a.perfil?.t || 0) >= (b.perfil?.t || 0) ? a.perfil || b.perfil : b.perfil;
   o.last = p.last; o.shields = p.last === q.last ? Math.max(p.shields, q.shields) : p.shields;
   let n = 0; for (let d = o.last; d && o.days[d]; n++) d = plus(-1, new Date(d + 'T12:00'));
   o.streak = p.last === q.last ? Math.max(p.streak, q.streak, p.streak || q.streak ? n : 0) : p.streak ? Math.max(p.streak, n) : 0;
@@ -471,7 +473,7 @@ const sinc = async () => {
   estado = 'Guardando…'; pinta();
   ocupada = (async () => {
     try {
-      const N = await cargaNube(), antes = JSON.stringify(S), j = await N.sincroniza(n => unir(otra ? null : S, n) || { ...fresh(), intro: 1 });
+      const N = await cargaNube(), antes = JSON.stringify(S), j = await N.sincroniza(n => unir(otra ? null : S, n) || fresh());
       if (!yo || yo.uid !== uid) return;
       const cambio = antes !== JSON.stringify(j);
       load(otra ? j : unir(S, j)); guarda(); pon(DUENO, uid); ultNube = Date.now(); estado = 'Guardado en tu cuenta.';
@@ -484,17 +486,30 @@ const sinc = async () => {
 const pronto = () => { if (yo) { clearTimeout(reloj); reloj = setTimeout(sinc, 5000); } };
 const FALLA = { 'auth/popup-blocked': 'Tu navegador bloqueó la ventana de Google. Permítela e intenta otra vez.', 'auth/network-request-failed': 'No hay conexión con Google. Revisa tu internet.', 'auth/unauthorized-domain': 'Esta dirección no está autorizada en Firebase.', 'auth/operation-not-allowed': 'Falta activar Google en Firebase.', 'auth/user-mismatch': 'Elige la misma cuenta con la que entraste.' };
 const falla = (e) => /popup-closed|cancelled-popup|user-cancelled/.test(e.code) ? '' : FALLA[e.code] || 'No se pudo entrar. Si abriste Nico desde la pantalla de inicio, prueba en Safari o Chrome.';
-const entrar = async (di) => { try { di('Abriendo Google…'); const N = window.Nube || await cargaNube(); yo = await N.entrar(); pon('nico:sesion', '1'); di('Guardando tu avance…'); if (!await sinc()) { di(estado); return false; } return true; } catch (e) { console.warn(e.code || e); di(falla(e)); return false; } };
+let trabada = false; // Google falló por algo técnico, no porque la persona cerró la ventana
+const entrar = async (di) => {
+  if (/Instagram|FBAN|FBAV|TikTok|musical_ly|Line\//.test(navigator.userAgent)) { di('Google no deja entrar desde esta app. Abre el enlace en Safari o Chrome.'); return false; }
+  try { di('Abriendo Google…'); const N = window.Nube || await cargaNube(); yo = await N.entrar(); pon(SESION, '1'); di('Buscando tu avance…'); if (!await sinc()) { di(estado); return !!S.intro; } return true; }
+  catch (e) { console.warn(e.code || e); trabada = !!falla(e) && navigator.onLine; di(falla(e)); return false; }
+};
 const cuenta = () => yo ? `<h2>Tu cuenta</h2><p>${esc(yo.nombre || 'Hola')}<br><span class="mut">${esc(yo.correo)}</span></p><p class="mut" role="status" id="ce">${esc(estado)}</p><button class="btn sec" id="cs">Cerrar sesión</button><button class="liga" id="cb">Borrar mi cuenta</button>`
-  : '<h2>Guarda tu avance</h2><p>Entra con Google y no lo pierdes aunque cambies de teléfono. Es opcional.</p><button class="btn" id="cg">Entrar con Google</button><p class="mut" role="status" id="ce"></p><a class="liga" href="aviso.html">Qué datos guardamos</a>';
+  : `<h2>Tu cuenta</h2><p>${lee(SESION) ? 'Conectando con tu cuenta. Tu avance se guarda en este teléfono mientras tanto.' : 'Entra con Google para no perder tu avance.'}</p>${lee(SESION) ? '' : '<button class="btn" id="cg">Entrar con Google</button>'}<p class="mut" role="status" id="ce"></p>`;
 const pinta = () => {
   const c = $('#cuenta'); if (!c) return; c.innerHTML = cuenta(); const di = t => { if ($('#ce')) $('#ce').textContent = t; };
-  if ($('#cg')) { cargaNube().catch(() => {}); $('#cg').onclick = async () => { if (await entrar(di)) pinta(); }; }
-  if ($('#cs')) $('#cs').onclick = async () => { if (!await sinc()) return di('Conéctate a internet antes de cerrar sesión, para no perder lo último.'); await Nube.salir(); yo = null; pon('nico:sesion'); pinta(); $('#ce').textContent = 'Sesión cerrada. Tu avance sigue en este teléfono.'; };
-  if ($('#cb')) $('#cb').onclick = () => { sheet('<div><h2>¿Borrar tu cuenta?</h2><p>Se borran tu nombre, tu correo y el avance guardado en la nube. No se puede deshacer.</p><p>Lo que está en este teléfono se queda.</p></div><p role="status" id="bm" class="mut"></p><button class="btn" id="bs">Borrar mi cuenta</button><button class="btn sec" id="bn">Cancelar</button>'); $('#bn').onclick = closeSheet; $('#bs').onclick = async () => { clearTimeout(reloj); $('#bs').disabled = true; $('#bm').textContent = 'Borrando…'; try { await Nube.borrar(); yo = null; pon(DUENO); pon('nico:sesion'); closeSheet(); pinta(); $('#ce').textContent = 'Tu cuenta se borró.'; } catch (e) { $('#bs').disabled = false; $('#bm').textContent = falla(e) || 'No se borró nada.'; } }; };
+  if ($('#cg')) $('#cg').onclick = async () => { if (await entrar(di)) pinta(); };
+  if ($('#cs')) $('#cs').onclick = async () => { if (!await sinc()) return di('Conéctate a internet antes de cerrar sesión, para no perder lo último.'); await Nube.salir(); yo = null; pon(SESION); puerta(); };
+  if ($('#cb')) $('#cb').onclick = () => { sheet('<div><h2>¿Borrar tu cuenta?</h2><p>Se borran tu perfil, tu correo y todo tu avance, en la nube y en este teléfono. No se puede deshacer.</p></div><p role="status" id="bm" class="mut"></p><button class="btn" id="bs">Borrar mi cuenta</button><button class="btn sec" id="bn">Cancelar</button>'); $('#bn').onclick = closeSheet; $('#bs').onclick = async () => { clearTimeout(reloj); $('#bs').disabled = true; $('#bm').textContent = 'Borrando…'; try { await Nube.borrar(); yo = null; pon(DUENO); pon(SESION); pon('cruce:v1'); load(fresh()); guarda(); closeSheet(); puerta(); } catch (e) { $('#bs').disabled = false; $('#bm').textContent = falla(e) || 'No se borró nada.'; } }; };
 };
-// Si ya había sesión en este teléfono, la recupera sin estorbar el arranque.
-const recupera = () => { if (lee('nico:sesion')) cargaNube().then(N => N.alCambiar(u => { const era = yo?.uid; yo = u; if (!u) { pon('nico:sesion'); pinta(); } else if (era !== u.uid && !ocupada) sinc(); })).catch(() => {}); };
+// Si ya había sesión en este teléfono, la recupera sin estorbar el arranque (también sin internet).
+const recupera = () => { if (lee(SESION)) cargaNube().then(N => N.alCambiar(u => { const era = yo?.uid; yo = u; if (!u) { if (lee(SESION)) { pon(SESION); if (!R) puerta(); } } else if (era !== u.uid && !ocupada) sinc(); })).catch(() => {}); };
+// Entrada: sin cuenta no se pasa. Solo si Google falla por algo técnico se puede seguir por esta vez.
+const puerta = () => {
+  trabada = false; closeSheet(); tapa();
+  stage.innerHTML = `<div class="bar"></div><div class="body"><div class="hola"><div class="cielo">${bot('saluda')}</div><h1>Hola, soy Nico</h1><p>Te enseño comercio exterior desde cero, con lecciones cortas. Entra para guardar tu avance y hacer tu perfil.</p></div></div><div class="foot"><div><button class="btn" id="pg">Entrar con Google</button><p class="mut" id="pm" role="status"></p><a class="liga" href="aviso.html">Qué datos guardamos</a></div></div>`;
+  const pasa = () => { if (S.intro) { abierta = null; tab = 'ruta'; quit(); window.scrollTo(0, 0); } else bienvenida(); };
+  $('#pg').onclick = async () => { const b = $('#pg'); b.disabled = true; const ok = await entrar(t => { if ($('#pm')) $('#pm').textContent = t; }); if (ok) return pasa(); b.disabled = false; if (trabada && !$('#pi')) { $('#pm').insertAdjacentHTML('afterend', '<button class="btn sec" id="pi">Seguir sin cuenta por ahora</button>'); $('#pi').onclick = pasa; } };
+};
+const tapa = () => { if (R) quit(); stage.hidden = false; stageY = 0; document.body.dataset.modo = 'leccion'; $('#view').hidden = $('#top').hidden = $('#tabs').hidden = true; };
 addEventListener('online', () => { if (yo) sinc(); else recupera(); });
 
 /* ---------- hojas ---------- */
@@ -502,38 +517,57 @@ let opener;
 const sheet = (html) => { opener = document.activeElement; const s = $('#sheet'); s.innerHTML = `<div role="dialog" aria-modal="true" tabindex="-1">${html}</div>`; s.hidden = false; s.onclick = e => { if (e.target === s) closeSheet(); };  s.firstChild.focus(); };
 const closeSheet = () => { $('#cu')?.classList.remove('abierto'); $('#sheet').hidden = true; window.speechSynthesis?.cancel(); opener?.isConnected && opener.focus(); };
 const guide = (ui) => { const u = CURSO[ui]; sheet(mx() ? `<div><p class="mut">Apuntes</p><h2>${esc(u.title)}</h2></div>` + u.guide.map(g => `<section><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p></section>`).join('') + '<button class="btn" id="ok">Listo</button>' : `<div><p class="mut">Apuntes. Primero léelo en inglés.</p><h2>${esc(u.en)}</h2></div>` + u.guide.map(g => `<section><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p><div class="hear">${sayBtn(g[1])}<details><summary>Ver en español</summary><p>${esc(g[2])}</p></details></div></section>`).join('') + '<button class="btn" id="ok">Listo</button>'); $('#ok').onclick = closeSheet; };
-const PARTES = [['ruta', 'Ruta', 'Tus lecciones en orden. Cada unidad tiene siete y termina con un examen.'], ['repaso', 'Repaso', 'Lo que ya viste regresa antes de que se te olvide.'], ['casos', 'Casos', 'Práctica libre: clasifica productos y calcula lo que se paga.'], ['palabras', 'Consulta', 'Los conceptos del curso con buscador. En México, también el mapa de la tarifa.'], ['yo', 'Avance', 'Tu racha, tus exámenes, ajustes y respaldo.']];
+const PARTES = [['ruta', 'Ruta', 'Tus lecciones en orden. Cada unidad tiene siete y termina con un examen.'], ['repaso', 'Repaso', 'Lo que ya viste regresa antes de que se te olvide.'], ['casos', 'Casos', 'Práctica libre: clasifica productos y calcula lo que se paga.'], ['palabras', 'Consulta', 'Los conceptos del curso con buscador. En México, también el mapa de la tarifa.'], ['yo', 'Perfil', 'Tu racha, tus logros, tu cuenta y ajustes.']];
 const partes = () => `<ul class="partes">${PARTES.map(p => `<li><span class="ic">${ic[p[0]]}</span><div><b>${p[1]}</b><p>${p[2]}</p></div></li>`).join('')}</ul>`;
-const ayuda = () => { sheet(`<div><h2>Cómo se usa Nico</h2><p>Haz una lección al día. Con eso avanzas y mantienes tu racha.</p></div>${partes()}<section><h3>Si te equivocas</h3><p>Lo corriges ahí mismo y no pierdes nada. Ese tema regresa en Repaso. Solo el examen es de un intento por pregunta, y lo puedes repetir.</p></section><section><h3>Si ya sabes un tema</h3><p>Toca "Saltar aquí" en una unidad más adelante y haz su examen de entrada.</p></section><section><h3>¿Por qué Nico?</h3><p>Por el NICO, el Número de Identificación Comercial. Son los dos dígitos que van después de la fracción arancelaria.</p></section><button class="btn" id="ok">Entendido</button>`); $('#ok').onclick = closeSheet; };
+const ayuda = () => { sheet(`<div><h2>Cómo se usa Nico</h2><p>Haz una lección al día. Con eso avanzas y mantienes tu racha.</p></div>${partes()}<section><h3>Si te equivocas</h3><p>Lo corriges ahí mismo y no pierdes nada. Ese tema regresa en Repaso. Solo el examen es de un intento por pregunta, y lo puedes repetir.</p></section><section><h3>Si ya sabes un tema</h3><p>Toca "Saltar aquí" en una unidad más adelante y haz su examen de entrada.</p></section><section><h3>Atajos</h3><p>Mantén presionado cualquier botón del menú de abajo para ir directo a lo que buscas.</p></section><section><h3>¿Por qué Nico?</h3><p>Por el NICO, el Número de Identificación Comercial. Son los dos dígitos que van después de la fracción arancelaria.</p></section><button class="btn" id="ok">Entendido</button>`); $('#ok').onclick = closeSheet; };
 const hechas = (c) => { const L = CURSOS[c].units; return [L.reduce((n, u) => n + [0, 1, 2, 3, 4, 5, 6].filter(i => S.done[u.id + '-' + i]).length, 0), L.length * 7]; };
 const cursoCard = (c, on) => { const [a, b] = hechas(c); return `<button class="curso ${on ? 'on' : ''}" data-c="${c}" aria-pressed="${!!on}">${flag[c]}<span><b>${CURSOS[c].n}</b><strong>${CURSOS[c].sub}</strong><small>${CURSOS[c].d}</small>${a ? `<em>${a} de ${b} lecciones</em>` : ''}</span></button>`; };
 const elegir = () => { $('#cu').classList.add('abierto'); sheet(`<div><h2>Elige tu curso</h2><p>Puedes cambiar cuando quieras. Tu avance en cada uno se guarda aparte.</p></div><div class="opts">${['mx', 'us'].map(c => cursoCard(c, S.curso === c)).join('')}</div>`); $$('#sheet .curso').forEach(b => b.onclick = () => { usar(b.dataset.c); abierta = null; save(); closeSheet(); tab = 'ruta'; render(true); }); };
 
+/* ---------- perfil ---------- */
+const POSES = ['feliz', 'guino', 'saluda', 'lupa', 'trofeo', 'llama', 'calc', 'duerme'], TONOS = ['lav', 'ama', 'ros', 'men', 'nar', 'cielo'];
+const NOMBRES = { feliz: 'saludando', guino: 'guiñando', ok: 'contento', saluda: 'con casco', lupa: 'con lupa', trofeo: 'con trofeo', llama: 'con llama', calc: 'con calculadora', duerme: 'dormido', lav: 'lavanda', ama: 'amarillo', ros: 'rosa', men: 'menta', nar: 'naranja', cielo: 'azul' };
+const perfil = () => ({ apodo: (yo?.nombre || '').split(' ')[0].slice(0, 20), dice: '', pose: 'feliz', color: 'cielo', ...S.perfil });
+const avatar = (p = perfil(), c = '') => `<span class="ava ${c} t-${TONOS.includes(p.color) ? p.color : 'cielo'}" aria-hidden="true">${D.cara(POSES.includes(p.pose) ? p.pose : 'feliz')}</span>`;
+const formPerfil = () => { const p = perfil(); return `<div class="ficha"><div id="pv">${avatar(p, 'gde')}</div><label for="pa">¿Cómo te llamamos?</label><input id="pa" maxlength="20" autocomplete="nickname" value="${esc(p.apodo)}" placeholder="Tu nombre o apodo"><label for="pd">Sobre ti <span class="mut">(opcional)</span></label><input id="pd" maxlength="60" autocomplete="off" value="${esc(p.dice)}" placeholder="Estudio comercio internacional">
+  <p class="eti" id="e1">Tu Nico</p><div class="poses" role="group" aria-labelledby="e1">${POSES.map(x => `<button data-p="${x}" aria-label="Nico ${NOMBRES[x]}" aria-pressed="${x === p.pose}">${D.cara(x)}</button>`).join('')}</div><p class="eti" id="e2">Color</p><div class="tonos" role="group" aria-labelledby="e2">${TONOS.map(x => `<button data-k="${x}" class="t-${x}" aria-label="${NOMBRES[x]}" aria-pressed="${x === p.color}"></button>`).join('')}</div></div>`; };
+// conecta el formulario y devuelve una función que guarda
+const usaPerfil = () => {
+  const p = perfil(), marca = (s, k, v) => $$(s).forEach(b => b.setAttribute('aria-pressed', b.dataset[k] === v)), ve = () => { $('#pv').innerHTML = avatar(p, 'gde'); A.brinca($('#pv .ava')); };
+  $$('.poses button').forEach(b => b.onclick = () => { p.pose = b.dataset.p; marca('.poses button', 'p', p.pose); ve(); });
+  $$('.tonos button').forEach(b => b.onclick = () => { p.color = b.dataset.k; marca('.tonos button', 'k', p.color); ve(); });
+  return () => { const n = $('#pa').value.trim().replace(/\s+/g, ' '); if (!n) { A.sacude($('#pa')); $('#pa').focus(); return false; } S.perfil = { apodo: n, dice: $('#pd').value.trim(), pose: p.pose, color: p.color, desde: S.perfil?.desde || key(), t: Date.now() }; save(); return true; };
+};
+const editar = () => { sheet(`<h2>Tu perfil</h2>${formPerfil()}<button class="btn" id="pk">Guardar</button>`); const g = usaPerfil(); $('#pk').onclick = () => { if (g()) { closeSheet(); render(); } }; };
+const NIVEL = [[0, 'Aprendiz'], [100, 'Auxiliar'], [300, 'Clasificador'], [700, 'Especialista'], [1500, 'Experto en tarifa'], [3000, 'Leyenda del puerto']];
+const LOGROS = () => { const d = Object.keys(S.done), ex = d.filter(k => k.endsWith('-6')).length, firmes = Object.values(S.words).filter(w => w.b >= 3).length; return [['ruta', 'Primer paso', 'Haz 1 lección', d.length, 1], ['fuego', 'Constante', 'Racha de 7 días', S.best, 7], ['ok', 'Aprobado', 'Pasa 1 examen', ex, 1], ['etiqueta', 'Ojo de lupa', 'Clasifica 10 productos', S.clas || 0, 10], ['foco', 'Buena memoria', '30 conceptos firmes', firmes, 30], ['pesos', 'Buenas cuentas', 'Resuelve 5 cálculos', (S.imp || 0) + S.casos, 5]]; };
+
 /* ---------- bienvenida ---------- */
 const bienvenida = () => {
-  let p = 0, c = S.xp && Object.keys(S.done).some(k => k[0] === 'u') && S.intro ? S.curso : 'mx', g = S.goal;
+  let p = 0, c = S.intro ? S.curso : 'mx', g = S.goal, guardaP;
   const pag = [
-    () => [`<div class="cielo">${bot('saluda')}</div><h1>Hola, soy Nico</h1><p>Te enseño comercio exterior desde cero, con lecciones cortas para entender cómo entra y sale la mercancía de un país: qué código le toca, cuánto paga y qué papeles lleva.</p><p>No necesitas saber nada antes.</p>`, 'Siguiente'],
+    ...(S.intro ? [() => [`<div class="cielo">${bot('saluda')}</div><h1>Hola, soy Nico</h1><p>Te enseño comercio exterior desde cero, con lecciones cortas para entender cómo entra y sale la mercancía de un país: qué código le toca, cuánto paga y qué papeles lleva.</p>`, 'Siguiente']] : []),
+    () => [`<h1>Haz tu perfil</h1><p>Lo puedes cambiar cuando quieras.</p>${formPerfil()}`, 'Siguiente'],
     () => [`<h1>¿Qué quieres aprender?</h1><p>Si vas empezando, elige México. Lo puedes cambiar después.</p><div class="opts">${['mx', 'us'].map(x => cursoCard(x, c === x)).join('')}</div>`, 'Siguiente'],
     () => [`<h1>Así está organizada</h1>${partes()}`, 'Siguiente'],
     () => [`<h1>¿Cuánto quieres practicar al día?</h1><p>Una lección da de 10 a 15 puntos y dura unos cinco minutos.</p><div class="opts">${[[15, 'Tranquilo', '1 lección al día'], [30, 'Constante', '2 lecciones al día'], [50, 'Intenso', '4 lecciones al día']].map(([v, t, d]) => `<button class="opt meta" data-g="${v}" aria-pressed="${g === v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`, 'Empezar']
   ];
   const pinta = (dir = 0) => {
     const [h, b] = pag[p]();
-    stage.innerHTML = `<div class="bar">${p ? `<button id="atras" aria-label="Atrás">${ic.volver}</button>` : '<i></i>'}<div class="puntos" role="img" aria-label="Paso ${p + 1} de ${pag.length}">${pag.map((_, i) => `<i class="${i <= p ? 'on' : ''}"></i>`).join('')}</div><i></i></div><div class="body"><div class="hola">${h}</div></div><div class="foot"><div><button class="btn" id="sig">${b}</button>${p === 0 && !yo ? '<button class="btn sec" id="ya">Ya tengo cuenta</button><p class="mut" id="yam" role="status"></p>' : ''}</div></div>`;
-    if ($('#ya')) { cargaNube().catch(() => {}); $('#ya').onclick = async () => { const di = t => { if ($('#yam')) $('#yam').textContent = t; }; if (!await entrar(di)) return; if (S.xp) { S.intro = 1; abierta = null; save(); quit(); window.scrollTo(0, 0); } else di('Listo, entraste. Todavía no hay avance guardado: toca Siguiente.'); }; }
+    stage.innerHTML = `<div class="bar">${p ? `<button id="atras" aria-label="Atrás">${ic.volver}</button>` : '<i></i>'}<div class="puntos" role="img" aria-label="Paso ${p + 1} de ${pag.length}">${pag.map((_, i) => `<i class="${i <= p ? 'on' : ''}"></i>`).join('')}</div><i></i></div><div class="body"><div class="hola">${h}</div></div><div class="foot"><div><button class="btn" id="sig">${b}</button></div></div>`;
+    guardaP = $('.ficha', stage) && usaPerfil();
     if ($('#atras')) $('#atras').onclick = () => { p--; pinta(-1); };
     if (dir) A.desliza($('.hola'), dir, 72); A.escalon($$('.hola .opts>*,.hola .partes li'), 56);
     $$('.curso', stage).forEach(x => x.onclick = () => { c = x.dataset.c; $$('.curso', stage).forEach(y => { y.classList.toggle('on', y === x); y.setAttribute('aria-pressed', y === x); }); });
     $$('.meta', stage).forEach(x => x.onclick = () => { g = +x.dataset.g; $$('.meta', stage).forEach(y => y.setAttribute('aria-pressed', y === x)); });
-    $('#sig').onclick = () => { if (++p < pag.length) return pinta(1); S.intro = 1; S.goal = g; usar(c); save(); abierta = null; quit(); window.scrollTo(0, 0); };
+    $('#sig').onclick = () => { if (guardaP && !guardaP()) return; if (++p < pag.length) return pinta(1); S.intro = 1; S.goal = g; usar(c); save(); abierta = null; quit(); window.scrollTo(0, 0); pista(); };
   };
-  stage.hidden = false; stageY = 0; document.body.dataset.modo = 'leccion'; $('#view').hidden = $('#top').hidden = $('#tabs').hidden = true; pinta();
+  tapa(); pinta();
 };
 
 /* ---------- pantallas ---------- */
 let tab = 'ruta';
-const TABS = [['ruta', 'Ruta'], ['repaso', 'Repaso'], ['casos', 'Casos'], ['palabras', 'Consulta'], ['yo', 'Avance']];
+const TABS = [['ruta', 'Ruta'], ['repaso', 'Repaso'], ['casos', 'Casos'], ['palabras', 'Consulta'], ['yo', 'Perfil']];
 let abierta = null, vista = 'conceptos';
 const screens = {
   ruta() {
@@ -590,21 +624,22 @@ const screens = {
   yo() {
     const W = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return [d, S.days[key(d)] || 0]; }), max = Math.max(S.goal, ...W.map(w => w[1]));
     const known = Object.entries(S.words).filter(([i, w]) => byId[i] && w.b >= 3).length;
-    return `<div class="cap">${bot(S.streak ? 'llama' : 'feliz', 'asoma-cap')}<h1>Tu avance</h1><p>Racha y puntos cuentan para los dos cursos. Lo demás es del curso ${CURSOS[S.curso].n}.</p></div><div class="pane"><div class="tres"><div><i>${ic.fuego}</i><b>${S.streak}</b><span>${S.streak === 1 ? 'día' : 'días'} de racha</span></div><div><i>${ic.foco}</i><b>${known}</b><span>${mx() ? 'conceptos' : 'palabras'} firmes</span></div><div><i>${ic.xp}</i><b class="${S.xp > 999 ? 'md' : ''}">${S.xp}</b><span>puntos</span></div></div>
+    const pf = perfil(), ni = NIVEL.filter(n => S.xp >= n[0]).length - 1, sig = NIVEL[ni + 1], pc = sig ? 100 * (S.xp - NIVEL[ni][0]) / (sig[0] - NIVEL[ni][0]) : 100;
+    return `<div class="cap yo-cap">${avatar(pf, 'gde')}<div><h1>${esc(pf.apodo || 'Tu perfil')}</h1><p>${esc(pf.dice || 'Aprendiendo comercio exterior')}</p><button class="btn chico" id="ed">Editar perfil</button></div></div><div class="pane"><section class="nivel"><div><b>${NIVEL[ni][1]}</b><span>${sig ? `Faltan ${sig[0] - S.xp} puntos para ${sig[1]}` : 'Nivel más alto'}</span></div><div class="meter gorda"><i style="width:${pc}%"></i></div></section><div class="tres"><div><i>${ic.fuego}</i><b>${S.streak}</b><span>${S.streak === 1 ? 'día' : 'días'} de racha</span></div><div><i>${ic.foco}</i><b>${known}</b><span>${mx() ? 'conceptos' : 'palabras'} firmes</span></div><div><i>${ic.xp}</i><b class="${S.xp > 999 ? 'md' : ''}">${S.xp}</b><span>puntos</span></div></div>
       <div class="pct"><b>${Math.round(100 * hechas(S.curso)[0] / hechas(S.curso)[1])}<small>%</small></b><p>del curso ${CURSOS[S.curso].n}<br><span class="mut">${hechas(S.curso).join(' de ')} lecciones</span></p></div>
-      <div class="card" id="cuenta"></div>
+      <h2>Logros</h2><ul class="logros">${LOGROS().map(([i, t, d, v, m]) => `<li class="${v >= m ? 'si' : ''}"><i>${ic[i]}</i><b>${t}</b><span>${v >= m ? 'Conseguido' : `${d}. ${Math.min(v, m)} de ${m}`}</span></li>`).join('')}</ul>
       <p>Tu mejor racha: ${S.best} ${S.best === 1 ? 'día' : 'días'}. Comodines: ${S.shields}. Cada uno salva un día que faltes; ganas otro cada 7 días seguidos.</p>
       <div class="semana"><h2>Esta semana</h2><div class="week">${W.map(([d, v]) => `<div class="${v ? 'si' : ''}"><u><p style="height:${v ? Math.max(24, 100 * v / max) : 0}%"><span>${v || ''}</span></p></u><span>${'dlmmjvs'[d.getDay()].toUpperCase()}</span></div>`).join('')}</div></div>
       <h2>Exámenes aprobados</h2><p>${CURSO.filter((u, i) => S.done[lid(i, 6)]).length} de ${CURSO.length} unidades. Cada examen sube un contenedor a tu barco.</p>
       <div class="barco-mio barcoh"><ul>${CURSO.map((u, i) => `<li class="${S.done[lid(i, 6)] ? 'cont k' + i % 5 : ''}">${esc(u.place.split(',')[0])}</li>`).join('')}</ul><svg viewBox="0 0 400 72" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--casco)" d="M0 0h400l-32 60H36z"/><path fill="#D11A3A" d="M28 46h347l-7 14H36z"/><path fill="var(--mar)" d="M0 56q25-10 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0v16H0z"/></svg></div>
-      <div class="card"><h2>Ajustes</h2>
+      <div class="card" id="cuenta"></div>
+      <div class="card" id="aj"><h2>Ajustes</h2>
         <div class="set"><label for="goal">Meta diaria</label><select id="goal">${[[15, 'Leve, 15'], [30, 'Normal, 30'], [50, 'Fuerte, 50'], [80, 'Con todo, 80']].map(([v, n]) => `<option value="${v}" ${S.goal === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
         <div class="set"><label for="modo">Tema</label><select id="modo">${[['auto', 'Como el teléfono'], ['claro', 'Claro'], ['oscuro', 'Oscuro']].map(([v, n]) => `<option value="${v}" ${S.modo === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
         <div class="set"><label for="tap">Decir la palabra al tocarla</label><input type="checkbox" id="tap" ${S.tap ? 'checked' : ''}></div>
         <div class="set"><label for="sfx">Sonidos</label><input type="checkbox" id="sfx" ${S.sfx ? 'checked' : ''}></div>
         ${SR ? `<div class="set"><label for="mic">Ejercicios de hablar</label><input type="checkbox" id="mic" ${S.mic ? 'checked' : ''}></div>` : ''}</div>
       <div class="card"><h2>Ayuda</h2><button class="btn sec" id="ay">Cómo se usa Nico</button><button class="btn sec" id="ot">Ver la bienvenida otra vez</button></div>
-      <div class="card"><h2>Respaldo</h2><p>Si no quieres usar una cuenta, copia este código para pasar tu avance a otro teléfono o por si borras el navegador.</p><button class="btn sec" id="copy">Copiar mi código</button><label for="code">Pegar un código</label><textarea id="code" rows="2" autocomplete="off"></textarea><button class="btn sec" id="load">Recuperar avance</button><p id="msg" role="status"></p></div>
       <div class="card"><h2>Datos y fuentes</h2><p>Curso de ${CURSOS[S.curso].n}, revisado el ${CURSOS[S.curso].fuentes.fecha}. ${esc(CURSOS[S.curso].fuentes.nota)}</p>${CURSOS[S.curso].fuentes.links.map(l => `<a href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join('')}</div></div>`;
   }
 };
@@ -688,30 +723,70 @@ const wire = {
     $('#q').oninput = $('#fu').onchange = $('#fs').onchange = $('#fo').onchange = draw; draw();
   },
   yo() {
-    pinta(); $('#ay').onclick = ayuda; $('#ot').onclick = bienvenida;
+    pinta(); $('#ed').onclick = editar; $('#ay').onclick = ayuda; $('#ot').onclick = bienvenida;
     $('#goal').onchange = e => { S.goal = +e.target.value; save(); top(); };
     $('#tap').onchange = e => { S.tap = e.target.checked; save(); };
     $('#modo').onchange = e => { S.modo = e.target.value; save(); luz(); };
     $('#sfx').onchange = e => { S.sfx = e.target.checked; save(); };
     if ($('#mic')) $('#mic').onchange = e => { S.mic = e.target.checked; micDead = false; save(); };
-    const msg = t => $('#msg').textContent = t;
-    $('#copy').onclick = async () => { const c = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); try { await navigator.clipboard.writeText(c); msg('Código copiado. Guárdalo en tus notas.'); } catch { $('#code').value = c; $('#code').select(); msg('Cópialo de aquí arriba.'); } };
-    $('#load').onclick = () => { try { const n = JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim())))); if (typeof n.xp !== 'number' || typeof n.words !== 'object' || typeof n.done !== 'object') throw 0; const todas = new Set([...wordsOf.mx, ...wordsOf.us].map(w => w.id)); n.words = Object.fromEntries(Object.entries(n.words).filter(([i]) => todas.has(i))); load({ ...n, intro: 1 }); save(); render(); $('#msg').textContent = 'Avance recuperado.'; } catch { msg('Ese código no sirve. Revisa que esté completo.'); } };
   }
 };
 let visto = null; // lo último que mostró la barra, para contar desde ahí
 const top = () => {
-  $('#top').innerHTML = `<div><span class="ava" aria-hidden="true">${D.cara('vuela')}</span><button id="cu" aria-label="Cambiar de curso. Ahora: ${CURSOS[S.curso].n}"><b>${flag[S.curso]}${CURSOS[S.curso].n}${ic.abajo}</b><small>${CURSOS[S.curso].sub}</small></button><span title="Racha">${ic.fuego}<b></b></span><span title="Puntos">${ic.xp}<b></b></span><button id="ay0" aria-label="Ayuda">${ic.ayuda}</button></div>`;
-  $('#cu').onclick = elegir; $('#ay0').onclick = ayuda;
+  $('#top').innerHTML = `<div><button id="yo0" aria-label="Tu perfil">${avatar()}</button><strong id="tit" aria-hidden="true"></strong><button id="cu" aria-label="Cambiar de curso. Ahora: ${CURSOS[S.curso].n}"><b>${flag[S.curso]}${CURSOS[S.curso].n}${ic.abajo}</b><small>${CURSOS[S.curso].sub}</small></button><span title="Racha">${ic.fuego}<b></b></span><span title="Puntos">${ic.xp}<b></b></span><button id="ay0" aria-label="Ayuda">${ic.ayuda}</button></div>`;
+  $('#cu').onclick = elegir; $('#ay0').onclick = ayuda; $('#yo0').onclick = () => { if (tab !== 'yo') { tab = 'yo'; render(true); A.desliza($('#view'), 1); } else window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const v = visto || [S.streak, S.xp]; $$('#top span[title]').forEach((e, i) => { const n = [S.streak, S.xp][i]; A.cuenta($('b', e), v[i], n); if (n > v[i]) e.classList.add('sube'); }); visto = [S.streak, S.xp];
 };
 const indica = () => { const n = $('#tabs'), i = $('.ind', n), k = TABS.findIndex(t => t[0] === tab); if (!i) return; const w = n.clientWidth - 16, act = Math.max(112, w * .34), rest = (w - act) / (TABS.length - 1); $$('button', n).forEach((b, x) => { b.style.width = (x === k ? act : rest) + 'px'; }); i.style.width = act + 'px'; i.style.transform = `translateX(${k * rest}px)`; };
 addEventListener('resize', indica);
 const pestanas = () => {
   const n = $('#tabs');
-  if (!n.children.length) { n.innerHTML = '<i class="ind"></i>' + TABS.map(([k, t]) => `<button data-t="${k}" aria-label="${t}"><span>${ic[k]}</span><em>${t}</em></button>`).join(''); $$('button', n).forEach(b => b.onclick = () => { const a = TABS.findIndex(t => t[0] === tab), z = TABS.findIndex(t => t[0] === b.dataset.t); if (a === z) return window.scrollTo({ top: 0, behavior: A.calm.matches ? 'auto' : 'smooth' }); tab = b.dataset.t; render(true); A.desliza($('#view'), z > a ? 1 : -1); }); }
+  if (!n.children.length) { n.innerHTML = '<i class="ind"></i>' + TABS.map(([k, t]) => `<button data-t="${k}" aria-label="${t}"><span>${ic[k]}</span><em>${t}</em></button>`).join(''); $$('button', n).forEach(b => b.onclick = () => { if (soltado) return soltado = false; const a = TABS.findIndex(t => t[0] === tab), z = TABS.findIndex(t => t[0] === b.dataset.t); if (a === z) return window.scrollTo({ top: 0, behavior: A.calm.matches ? 'auto' : 'smooth' }); tab = b.dataset.t; render(true); A.desliza($('#view'), z > a ? 1 : -1); }); sosten(n); }
   $$('button', n).forEach(b => b.dataset.t === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); indica();
 };
+/* ---------- atajos: mantener presionado un botón del menú ---------- */
+let soltado = false;
+const va = (t, f) => () => { tab = t; render(true); f && f(); };
+const clic = (s) => () => $(s)?.click();
+const ATAJOS = {
+  ruta: () => { const h = here(); return [['ir', h ? `Continuar: ${STOPS[h[1]][1]}` : 'Repasar', va('ruta', clic('#cont'))], S.reto !== key() + S.curso && ['foco', 'Reto del día', va('ruta', clic('#reto'))], h && ['palabras', 'Apuntes de la unidad', va('ruta', () => guide(h[0]))]]; },
+  repaso: () => { const v = Object.keys(S.words).filter(i => byId[i]).length, m = S.miss.filter(i => byId[i]).length; return [v && ['repaso', 'Repaso del día', va('repaso', clic('#r1'))], m && ['error', `Mis errores (${m})`, va('repaso', clic('#r2'))], v > 3 && ['reloj', 'Contrarreloj', va('repaso', clic('#r3'))], !v && ['ir', 'Haz tu primera lección', va('ruta', clic('#cont'))]]; },
+  casos: () => mx() ? [['etiqueta', 'Clasificar un producto', va('casos', clic('#cl'))], ['pesos', 'Calcular lo que se paga', va('casos', clic('#imp'))]] : [['pesos', 'Nuevo caso', va('casos', clic('#caso'))]],
+  palabras: () => [['palabras', mx() ? 'Buscar un concepto' : 'Buscar una palabra', () => { vista = 'conceptos'; va('palabras', () => $('#q')?.focus())(); }], mx() && ['ruta', 'Mapa de la tarifa', () => { vista = 'mapa'; va('palabras')(); }]],
+  yo: () => [['yo', 'Editar perfil', va('yo', editar)], ['repaso', 'Cambiar de curso', elegir], ['foco', 'Ajustes', va('yo', () => $('#aj').scrollIntoView({ behavior: A.calm.matches ? 'auto' : 'smooth', block: 'center' }))]]
+};
+const cierraAtajos = () => { const m = $('#ataj'); if (!m) return; m.classList.add('va'); $$('#tabs .soy').forEach(b => b.classList.remove('soy')); setTimeout(() => m.remove(), A.calm.matches ? 0 : 180); };
+const abreAtajos = (b, foco) => {
+  $('#ataj')?.remove(); $('#pista')?.remove(); const L = ATAJOS[b.dataset.t]().filter(Boolean), n = $('#tabs').getBoundingClientRect(), x = b.getBoundingClientRect();
+  document.body.insertAdjacentHTML('beforeend', `<div id="ataj"><div role="menu" aria-label="Atajos de ${b.getAttribute('aria-label')}" style="left:${n.left}px;width:${n.width}px;bottom:${innerHeight - n.top + 12}px;transform-origin:${x.left - n.left + x.width / 2}px 100%">${L.map(([i, t]) => `<button role="menuitem"><i>${ic[i]}</i>${esc(t)}</button>`).join('')}</div></div>`);
+  b.classList.add('soy'); try { navigator.vibrate?.(12); } catch {}
+  const m = $('#ataj'), B = $$('button', m), usa = i => { cierraAtajos(); L[i][2](); };
+  B.forEach((o, i) => o.onclick = () => usa(i)); m.onpointerdown = e => { if (e.target === m) cierraAtajos(); };
+  m.onkeydown = e => { const k = B.indexOf(document.activeElement); if (e.key === 'Escape') { cierraAtajos(); b.focus(); } if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); B[(k + (e.key === 'ArrowDown' ? 1 : -1) + B.length) % B.length].focus(); } };
+  if (foco) B[0]?.focus();
+  return { marca: (X, Y) => { const o = document.elementFromPoint(X, Y)?.closest?.('#ataj button'); B.forEach(q => { if (q === o && !q.classList.contains('en')) try { navigator.vibrate?.(6); } catch {} q.classList.toggle('en', q === o); }); return B.indexOf(o); }, usa };
+};
+const sosten = (n) => {
+  let t = 0, x0 = 0, y0 = 0, menu = null;
+  n.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b || e.button) return; soltado = false; menu = null; x0 = e.clientX; y0 = e.clientY; clearTimeout(t); t = setTimeout(() => { menu = abreAtajos(b); soltado = true; }, 420); });
+  addEventListener('pointermove', e => { if (menu) menu.marca(e.clientX, e.clientY); else if (Math.hypot(e.clientX - x0, e.clientY - y0) > 12) clearTimeout(t); }, { passive: true });
+  addEventListener('pointerup', e => { clearTimeout(t); if (menu) { const i = menu.marca(e.clientX, e.clientY), m = menu; menu = null; if (i >= 0) m.usa(i); setTimeout(() => { soltado = false; }, 60); } });
+  addEventListener('pointercancel', () => { clearTimeout(t); if (menu) { menu = null; soltado = false; } });
+  n.addEventListener('contextmenu', e => { e.preventDefault(); const b = e.target.closest('button'); if (b && !$('#ataj') && !(e.pointerType === 'touch')) abreAtajos(b, true); });
+};
+// Aviso único para que descubran los atajos
+const pista = () => { if (lee('nico:pista')) return; pon('nico:pista', '1'); document.body.insertAdjacentHTML('beforeend', '<p id="pista" role="status">Mantén presionado el menú para ver atajos</p>'); setTimeout(() => $('#pista')?.remove(), 7000); };
+
+/* ---------- título que se encoge al bajar ---------- */
+const titulo = () => {
+  const h = $('#view .ht h1,#view .cap h1'), t = $('#tit'); if (!h || !t || $('#top').hidden) return;
+  if (!t.textContent) t.textContent = tab === 'ruta' ? h.textContent : tab === 'yo' ? h.textContent : TABS.find(x => x[0] === tab)[1];
+  const r = h.getBoundingClientRect(), b = $('#top').getBoundingClientRect().bottom, c = Math.max(0, Math.min(1, (b + 8 - r.top) / Math.min(48, r.height)));
+  document.documentElement.style.setProperty('--c', c.toFixed(3)); $('#top').classList.toggle('mini', c > .6);
+};
+let cuadro = 0;
+addEventListener('scroll', () => { cuadro ||= requestAnimationFrame(() => { cuadro = 0; titulo(); }); }, { passive: true });
+
 // Tema y luz del puerto según la hora
 const night = matchMedia('(prefers-color-scheme: dark)');
 const luz = () => { const h = new Date().getHours(), d = document.documentElement.dataset; d.theme = S.modo === 'auto' ? (night.matches ? 'oscuro' : 'claro') : S.modo; d.luz = h >= 5 && h < 8 ? 'amanecer' : h >= 8 && h < 17 ? 'dia' : h >= 17 && h < 20 ? 'tarde' : 'noche'; };
@@ -723,12 +798,21 @@ const render = (jumpTop) => {
   $('#view').innerHTML = screens[tab](); wire[tab](); 
   $$('.week p,.hoy .meter i').forEach((e, i) => A.go(e, [{ transform: e.matches('.week p') ? 'scaleY(0)' : 'scaleX(0)', transformOrigin: 'left bottom' }, { transform: 'none', transformOrigin: 'left bottom' }], { duration: 520, delay: i * 40, fill: 'backwards' }));
   if (jumpTop) window.scrollTo(0, 0);
+  titulo();
 };
 document.addEventListener('visibilitychange', () => { if (yo && (document.hidden ? S.t > ultNube : Date.now() - ultNube > 6e4)) sinc(); if (!document.hidden && stage.hidden && $('#sheet').hidden && tab === 'ruta') render(); });
 render();
-if (!S.intro) bienvenida();
+if (!lee(SESION)) puerta(); else if (!S.intro) bienvenida();
 recupera();
+/* ---------- precarga: se quita el loader cuando ya está todo listo ---------- */
+(async () => {
+  const listas = window.__nico = D.archivos.map(f => { const i = new Image(); i.src = f; return i; });
+  const todo = Promise.all([...listas.map(i => i.decode().catch(() => {})), ...[500, 700, 800].map(w => document.fonts.load(w + ' 16px Urbanist').catch(() => {})), cargaNube().catch(() => {})]);
+  const espera = (ms) => new Promise(r => setTimeout(r, ms));
+  await Promise.race([todo, espera(6000)]); await espera(Math.max(0, 900 - performance.now()));
+  const c = $('#carga'); if (!c) return; c.classList.add('fuera'); setTimeout(() => c.remove(), A.calm.matches ? 0 : 420);
+})();
 try { sessionStorage.removeItem('cruce:rescate'); } catch {}
-window.__cruce = { get S() { return S; }, get R() { return R; }, get WORDS() { return WORDS; }, get CURSO() { return CURSO; }, lesson, unir, sinc };
+window.__cruce = { get S() { return S; }, get R() { return R; }, get WORDS() { return WORDS; }, get CURSO() { return CURSO; }, lesson, unir, sinc, puerta };
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 }
