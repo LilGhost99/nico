@@ -3,7 +3,7 @@
    Estos datos no son secretos: lo que protege la información son las reglas de Firestore. */
 import { initializeApp } from 'firebase/app';
 import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, reauthenticateWithPopup, signOut, deleteUser } from 'firebase/auth';
-import { getFirestore, doc, getDoc, runTransaction, deleteDoc, serverTimestamp } from 'firebase/firestore/lite';
+import { getFirestore, doc, getDoc, getDocs, setDoc, collection, runTransaction, deleteDoc, serverTimestamp } from 'firebase/firestore/lite';
 
 const app = initializeApp({
   apiKey: 'AIzaSyCQ7CwbDH6o8my8Cv2ktxPEYlpIodf36Pc', authDomain: 'nico-817dc.firebaseapp.com', projectId: 'nico-817dc',
@@ -13,6 +13,7 @@ const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, brow
 auth.languageCode = 'es';
 const db = getFirestore(app), google = new GoogleAuthProvider();
 google.setCustomParameters({ prompt: 'select_account' });
+const G = (c) => doc(db, 'grupos', c), MI = (c, u = auth.currentUser.uid) => doc(db, 'grupos', c, 'miembros', u);
 const quien = (u) => u && { uid: u.uid, nombre: u.displayName || '', correo: u.email || '' };
 
 window.Nube = {
@@ -30,6 +31,14 @@ window.Nube = {
     return junto;
   }),
   anterior: async () => { const s = await getDoc(doc(db, 'usuarios', auth.currentUser.uid)), a = s.exists() && s.data().anterior; return a ? JSON.parse(a) : null; },
+  // Grupos: solo quien tiene el código los encuentra y solo sus miembros ven la tabla (fuente/firestore.rules)
+  grupo: {
+    crear: async (nombre) => { const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', c = [...crypto.getRandomValues(new Uint8Array(8))].map(n => L[n % L.length]).join(''); await setDoc(G(c), { nombre, dueno: auth.currentUser.uid, creado: serverTimestamp() }); return c; },
+    ver: async (c) => { const s = await getDoc(G(c)); return s.exists() ? { nombre: s.data().nombre, dueno: s.data().dueno } : null; },
+    publica: (c, m) => setDoc(MI(c), { ...m, t: serverTimestamp() }),
+    lista: async (c) => (await getDocs(collection(db, 'grupos', c, 'miembros'))).docs.map(d => ({ ...d.data(), uid: d.id, t: 0 })),
+    saca: (c, u) => deleteDoc(MI(c, u))
+  },
   // Google pide confirmar la identidad antes de borrar
-  borrar: async () => { const u = auth.currentUser; if (Date.now() - new Date(u.metadata.lastSignInTime) > 24e4) await reauthenticateWithPopup(u, google); await deleteDoc(doc(db, 'usuarios', u.uid)); await deleteUser(u); }
+  borrar: async (grupos = []) => { const u = auth.currentUser; if (Date.now() - new Date(u.metadata.lastSignInTime) > 24e4) await reauthenticateWithPopup(u, google); for (const c of grupos) await deleteDoc(MI(c)); await deleteDoc(doc(db, 'usuarios', u.uid)); await deleteUser(u); }
 };

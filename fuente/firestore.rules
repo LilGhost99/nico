@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Cada quien lee y escribe solo lo suyo
+    match /usuarios/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Grupos: hay que tener el código; no se pueden listar
+    match /grupos/{g} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null
+        && g.matches('^[A-Z2-9]+$') && g.size() == 8
+        && request.resource.data.keys().hasOnly(['nombre', 'dueno', 'creado'])
+        && request.resource.data.dueno == request.auth.uid
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() > 0
+        && request.resource.data.nombre.size() <= 30;
+
+      // La tabla solo la ven los miembros, y cada quien escribe solo su renglón
+      match /miembros/{m} {
+        allow read: if request.auth != null
+          && exists(/databases/$(database)/documents/grupos/$(g)/miembros/$(request.auth.uid));
+        allow create, update: if request.auth != null
+          && request.auth.uid == m
+          && exists(/databases/$(database)/documents/grupos/$(g))
+          && request.resource.data.keys().hasOnly(['apodo', 'foto', 'color', 'semana', 'puntos', 'racha', 'dias', 't'])
+          && request.resource.data.apodo is string && request.resource.data.apodo.size() <= 20
+          && request.resource.data.foto is string && request.resource.data.foto.size() <= 20
+          && request.resource.data.color is string && request.resource.data.color.size() <= 10
+          && request.resource.data.semana is string && request.resource.data.semana.size() == 10
+          && request.resource.data.puntos is int && request.resource.data.puntos >= 0
+          && request.resource.data.racha is int
+          && request.resource.data.dias is list && request.resource.data.dias.size() <= 40;
+        allow delete: if request.auth != null
+          && (request.auth.uid == m
+            || get(/databases/$(database)/documents/grupos/$(g)).data.dueno == request.auth.uid);
+      }
+    }
+  }
+}

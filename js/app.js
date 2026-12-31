@@ -157,7 +157,7 @@ const enSay = (t) => { if (S.tap) say(t.replace(/[.,?]$/, '')); };
 // Primero la clase, luego los ejercicios: una pantalla al empezar y otra a media lección.
 const conClase = (ui, n, q) => {
   const C = CLASES[CURSO[ui].id]?.[n]; if (!C) return q;
-  const p = C.map((s, i) => ({ k: 'clase', s, i, de: C.length })), mitad = q.map((x, i) => x.k === 'card' ? i : -1).filter(i => i >= 0)[2];
+  const base = CLASES[CURSO[ui].id].slice(0, n).flat().length, p = C.map((s, i) => ({ k: 'clase', s, i, de: C.length, id: `${CURSO[ui].id}:${n}:${i}`, otra: OTRA[CURSO[ui].id]?.[base + i] })), mitad = q.map((x, i) => x.k === 'card' ? i : -1).filter(i => i >= 0)[2];
   if (p[1] && mitad) q.splice(mitad, 0, p[1]); return [p[0], ...q];
 };
 const lesson = (ui, n) => {
@@ -219,7 +219,7 @@ const next = () => {
   if (R.i >= R.q.length) return finish();
   const x = R.q[R.i];
   R.lock = R.slip = false; R.reveal = null;
-  views[x.k](x); if (x.k === 'intro' || x.k === 'clase') return;
+  views[x.k](x); if (x.k === 'intro' || x.k === 'clase' || x.k === 'pedfin') return;
   { if (x.audio) say(x.audio); else if (x.say && x.k === 'pick' && x.big) say(x.say); else if (x.k === 'card' && !es()) say(x.w.en); }
   $('.body').scrollTop = 0;
 };
@@ -245,7 +245,7 @@ const settle = (ok, x, note = '') => {
   if (ok === null) { R.q.splice(R.i, 1); R.total--; return next(); }
   if (ok) { if (!R.slip) { R.good += !x.retry; R.combo++; } } else if (!R.slip) count(x);
   if (ok && !R.slip && x.w && !x.retry) grade(x.w, true);
-  if (!ok && !R.exam) R.q.push({ ...x, retry: true });
+  if (!ok && !R.exam && !x.una) R.q.push({ ...x, retry: true });
   if (ok && !R.slip && R.fixing && x.w) S.miss = S.miss.filter(m => m !== x.w);
   save(); ding(ok);
   if (ok && !R.sprint) { const m = $('.bar .meter'), p = (R.i + 1) / R.q.length, yo = R; m.dataset.a = p; A.premio(stage, $('.opt.ok,.line .good:last-child,#ans') || $('.foot'), m, () => { const i = $('.bar .meter i'); if (R === yo && i && parseFloat(i.style.width) < p * 100) i.style.width = Math.round(p * 100) + '%'; }); }
@@ -254,7 +254,7 @@ const settle = (ok, x, note = '') => {
   f.className = 'foot ' + (ok ? 'ok' : 'no');
   f.setAttribute('role', 'status');
   const show = x.k === 'type' || (x.k === 'build' && !x.parts) || x.k === 'speak' || !ok;
-  f.firstChild.innerHTML = `<div class="dice"><div><h3>${ok && R.slip ? 'Ahora sí' : ok ? take(['¡Eso!', 'Muy bien', 'Correcto', 'Así es'], 1)[0] : 'La respuesta es:'}</h3>${show && x.a ? (x.parts ? `<ol>${x.parts.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : `<p><b>${esc(x.a)}</b></p>`) : ''}${note ? `<p>${esc(note)}</p>` : ''}${x.why ? `<p>${esc(x.why)}</p>` : ''}</div>${D.cara(!ok ? 'triste' : R.combo > 0 && R.combo % 5 === 0 ? 'wow' : 'ok')}</div><button class="btn" id="go">Continuar</button>`;
+  f.firstChild.innerHTML = `<div class="dice"><div><h3>${ok && R.slip ? 'Ahora sí' : ok ? take(['¡Eso!', 'Muy bien', 'Correcto', 'Así es'], 1)[0] : x.una ? 'Así se llena' : 'La respuesta es:'}</h3>${show && x.a ? (x.parts ? `<ol>${x.parts.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : `<p><b>${esc(x.a)}</b></p>`) : ''}${note ? `<p>${esc(note)}</p>` : ''}${x.why ? `<p>${esc(x.why)}</p>` : ''}</div>${D.cara(!ok ? 'triste' : R.combo > 0 && R.combo % 5 === 0 ? 'wow' : 'ok')}</div><button class="btn" id="go">Continuar</button>`;
   if (ok) { $$('.opt.ok').forEach(e => A.brinca(e)); $$('.line .good').forEach((e, i) => A.brinca(e, i * 40)); A.go($('.prod .ilus'), [{ transform: 'none' }, { transform: 'translateY(-18px) scale(1.12) rotate(6deg)' }, { transform: 'none' }], { duration: 460 }); } else $$('.opts .opt.no,#ans').forEach(A.sacude);
   $('#go').onclick = () => { R.i++; next(); };
   $('#go').focus({ preventScroll: true });
@@ -282,8 +282,46 @@ const views = {
     $('#go').onclick = () => { R.i++; R.cards = (R.cards || 0) + 1; next(); };
   },
   clase(x) {
-    const [h, t, ej] = x.s;
-    frame(`<div class="clase"><div class="pizarra">${bot(x.i ? 'piensa' : 'saluda')}</div><p class="mut">${x.de > 1 ? `Clase, parte ${x.i + 1} de ${x.de}` : 'Clase'}</p><h1>${esc(h)}</h1><p>${esc(t)}</p><div class="ejem"><b>Ejemplo</b><p>${esc(ej)}</p></div>${canSay() ? `<div class="oye">${sayBtn(`${h}. ${t} Ejemplo. ${ej}`)}<span>Escuchar la clase</span></div>` : ''}</div>`, '<button class="btn" id="go">Ya entendí</button>');
+    const [h, t, ej] = x.s, lee1 = (s) => canSay() ? `<div class="oye">${sayBtn(s)}<span>Escuchar la clase</span></div>` : '', sigue = () => { R.i++; R.cards = (R.cards || 0) + 1; next(); };
+    frame(`<div class="clase"><div class="pizarra">${bot(x.i ? 'piensa' : 'saluda')}</div><p class="mut">${x.de > 1 ? `Clase, parte ${x.i + 1} de ${x.de}` : 'Clase'}</p><h1>${esc(h)}</h1><p>${esc(t)}</p><div class="ejem"><b>Ejemplo</b><p>${esc(ej)}</p></div>${lee1(`${h}. ${t} Ejemplo. ${ej}`)}</div>`, `<div class="${x.otra ? 'two' : ''}">${x.otra ? '<button class="btn sec" id="nole">No le entendí</button>' : ''}<button class="btn" id="go">Ya entendí</button></div>`);
+    $('#go').onclick = () => { if (x.id) { S.dudas = (S.dudas || []).filter(d => d !== x.id); save(); } sigue(); };
+    if ($('#nole')) $('#nole').onclick = () => {
+      window.speechSynthesis?.cancel(); $('.body').scrollTop = 0;
+      $('.clase').innerHTML = `<div class="pizarra">${bot('guino')}</div><p class="mut">Va de otra forma</p><h1>${esc(h)}</h1><p>${esc(x.otra)}</p><details class="relee"><summary>Ver la primera explicación</summary><p>${esc(t)}</p><p class="mut">Ejemplo: ${esc(ej)}</p></details>${lee1(`${h}. ${x.otra}`)}`;
+      A.escalon($$('.clase>*'), 32); $('#nole').textContent = 'Todavía no';
+      $('#nole').onclick = () => {
+        S.dudas = [x.id, ...(S.dudas || []).filter(d => d !== x.id)].slice(0, 40); save();
+        $('.foot').firstChild.innerHTML = '<h3>La guardé para después</h3><p role="status">La encuentras en Repaso, en "Clases por releer". Sigue con los ejercicios: muchas veces ahí queda claro.</p><button class="btn" id="go">Seguir</button>'; $('#go').onclick = sigue; $('#go').focus({ preventScroll: true });
+      };
+    };
+  },
+  ped(x) {
+    const P = x.P, c = x.sec, V = P.V, campo = (k) => `<label class="cam" data-c="${k.id}"><span><b>${k.l}</b><small>${esc(k.que)}</small></span>${k.o ? `<select><option value="">Elige</option>${k.o.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('')}</select>` : '<input type="text" inputmode="decimal" autocomplete="off" placeholder="0">'}<em></em></label>`;
+    const llenos = P.secs.slice(0, x.n).flatMap(s => s.f).filter(k => V[k.id] !== undefined);
+    frame(`<div class="ped"><p class="mut">Pedimento, sección ${x.n + 1} de ${P.secs.length}</p><h2 class="ph">${c.t}</h2><p>${c.d}</p>
+      <div class="docs"><div role="group" aria-label="Documentos">${P.docs.map((d, i) => `<button data-d="${i}" aria-expanded="false">${esc(d[0])}</button>`).join('')}${x.n ? `<button data-d="ya" aria-expanded="false">Lo que ya llené</button>` : ''}</div><div class="doc" hidden></div></div>
+      <div class="cams">${c.f.map(campo).join('')}</div></div>`, '<button class="btn" id="chk" disabled>Revisar</button>');
+    const caja = $('.doc'), L = $$('.cam').map((e, i) => ({ e, k: c.f[i], i: $('select,input', e) })), val = (o) => o.k.o ? o.i.value : parseFloat(o.i.value.replace(/[^0-9.]/g, ''));
+    $$('.docs [data-d]').forEach(b => b.onclick = () => {
+      const ab = b.getAttribute('aria-expanded') === 'true'; $$('.docs [data-d]').forEach(q => q.setAttribute('aria-expanded', q === b && !ab)); caja.hidden = ab; if (ab) return;
+      const F = b.dataset.d === 'ya' ? llenos.map(k => [k.l, k.o ? k.o.find(o => o[0] === k.a)[1] : k.a.toLocaleString('en-US', { maximumFractionDigits: 4 })]) : P.docs[b.dataset.d][1];
+      caja.innerHTML = `<dl class="facts">${F.map(f => `<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>`; A.go(caja, [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 180 });
+    });
+    const cierra = (o) => { o.e.className = 'cam bien'; $('em', o.e).textContent = ''; o.i.disabled = true; V[o.k.id] = o.k.a; };
+    R.reveal = () => L.forEach(o => { if (!o.i.disabled) { o.i.value = o.k.o ? o.k.a : o.k.a.toLocaleString('en-US', { maximumFractionDigits: 4 }); cierra(o); } });
+    arm(() => L.every(o => o.i.disabled || (o.k.o ? o.i.value : !isNaN(val(o)))), () => {
+      const mal = L.filter(o => !o.i.disabled && !PEDIMENTO.bien(o.k, val(o)));
+      L.filter(o => !mal.includes(o)).forEach(cierra);
+      if (!mal.length) return settle(true, x);
+      mal.forEach(o => { o.e.className = 'cam mal'; $('em', o.e).textContent = o.k.mal(val(o)); A.sacude(o.e); });
+      miss(x, mal.length === 1 ? `Un dato no cuadra: ${esc(mal[0].k.l)}. Abajo del campo te digo por qué.` : `${mal.length} datos no cuadran. Abajo de cada uno te digo por qué.`);
+      mal[0].e.scrollIntoView({ block: 'center', behavior: A.calm.matches ? 'auto' : 'smooth' });
+    });
+    L.forEach(o => o.i.oninput = o.i.onchange = () => { o.e.classList.remove('mal'); upd(); });
+  },
+  pedfin(x) {
+    const P = x.P;
+    frame(`<div class="ped"><p class="mut">Así quedó</p><h2 class="ph">Tu pedimento</h2><div class="hoja-ped">${P.secs.map(s => `<section><h3>${s.t}</h3><dl>${s.f.map(k => `<div><dt>${k.l}</dt><dd>${k.num ? k.a.toLocaleString('en-US', { maximumFractionDigits: 4 }) : esc(k.a)}</dd></div>`).join('')}</dl></section>`).join('')}</div><small class="mut">${PEDIMENTO.NOTA}</small></div>`, '<button class="btn" id="go">Terminar</button>');
     $('#go').onclick = () => { R.i++; R.cards = (R.cards || 0) + 1; next(); };
   },
   clas(x) {
@@ -478,7 +516,7 @@ const unir = (a, b) => {
   o.days = mayor(a.days, b.days); o.done = mayor(a.done, b.done); o.skips = mayor(a.skips, b.skips);
   o.words = { ...a.words }; for (const k in b.words) { const w = o.words[k], v = b.words[k]; if (!w || (v.d || '') > (w.d || '') || (v.d === w.d && v.b > w.b)) o.words[k] = v; }
   o.xp = Math.max(a.xp, b.xp, Object.values(o.days).reduce((s, n) => s + n, 0));
-  for (const k of ['best', 'casos', 'sprint', 'clas', 'imp', 'arts', 'leyes', 'intro']) o[k] = Math.max(a[k] || 0, b[k] || 0);
+  for (const k of ['best', 'casos', 'sprint', 'clas', 'imp', 'arts', 'leyes', 'peds', 'intro']) o[k] = Math.max(a[k] || 0, b[k] || 0);
   const [p, q] = (a.last || '') >= (b.last || '') ? [a, b] : [b, a]; // p practicó más reciente
   o.perfil = (a.perfil?.t || 0) >= (b.perfil?.t || 0) ? a.perfil || b.perfil : b.perfil;
   o.last = p.last; o.shields = p.last === q.last ? Math.max(p.shields, q.shields) : p.shields;
@@ -502,6 +540,7 @@ const sinc = async () => {
     } catch (e) { estado = navigator.onLine ? 'No se pudo guardar en tu cuenta. Tu avance sigue en este teléfono.' : 'Sin internet. Se guardará en tu cuenta cuando vuelva.'; pinta(); throw e; }
   })();
   try { await ocupada; } catch { return false; } finally { ocupada = null; }
+  publica(); setTimeout(invitado, 600);
   return true;
 };
 const pronto = () => { if (yo) { clearTimeout(reloj); reloj = setTimeout(sinc, 5000); } };
@@ -528,7 +567,7 @@ const pinta = () => {
   if ($('#cg')) $('#cg').onclick = async () => { if (await entrar(di)) pinta(); };
   if ($('#cr')) $('#cr').onclick = () => recuperar(di);
   if ($('#cs')) $('#cs').onclick = async () => { if (!await sinc()) return di('Conéctate a internet antes de cerrar sesión, para no perder lo último.'); await Nube.salir(); yo = null; pon(SESION); puerta(); };
-  if ($('#cb')) $('#cb').onclick = () => { sheet('<div><h2>¿Borrar tu cuenta?</h2><p>Se borran tu perfil, tu correo y todo tu avance, en la nube y en este teléfono. No se puede deshacer.</p></div><p role="status" id="bm" class="mut"></p><button class="btn" id="bs">Borrar mi cuenta</button><button class="btn sec" id="bn">Cancelar</button>'); $('#bn').onclick = closeSheet; $('#bs').onclick = async () => { clearTimeout(reloj); $('#bs').disabled = true; $('#bm').textContent = 'Borrando…'; try { await Nube.borrar(); yo = null; pon(DUENO); pon(SESION); pon('cruce:v1'); load(fresh()); guarda(); closeSheet(); puerta(); } catch (e) { $('#bs').disabled = false; $('#bm').textContent = falla(e) || 'No se borró nada.'; } }; };
+  if ($('#cb')) $('#cb').onclick = () => { sheet('<div><h2>¿Borrar tu cuenta?</h2><p>Se borran tu perfil, tu correo y todo tu avance, en la nube y en este teléfono. No se puede deshacer.</p></div><p role="status" id="bm" class="mut"></p><button class="btn" id="bs">Borrar mi cuenta</button><button class="btn sec" id="bn">Cancelar</button>'); $('#bn').onclick = closeSheet; $('#bs').onclick = async () => { clearTimeout(reloj); $('#bs').disabled = true; $('#bm').textContent = 'Borrando…'; try { await Nube.borrar((S.grupos || []).map(g => g.c)); yo = null; pon(DUENO); pon(SESION); pon('cruce:v1'); load(fresh()); guarda(); closeSheet(); puerta(); } catch (e) { $('#bs').disabled = false; $('#bm').textContent = falla(e) || 'No se borró nada.'; } }; };
 };
 // Si ya había sesión en este teléfono, la recupera sin estorbar el arranque (también sin internet).
 const recupera = () => { if (lee(SESION)) cargaNube().then(N => N.alCambiar(u => { const era = yo?.uid; yo = u; if (!u) { if (lee(SESION)) { pon(SESION); if (!R) puerta(); } } else if (era !== u.uid && !ocupada) sinc(); })).catch(() => {}); };
@@ -558,7 +597,7 @@ const closeSheet = () => {
 const guide = (ui) => { const u = CURSO[ui]; sheet(es() ? `<div><p class="mut">Apuntes</p><h2>${esc(u.title)}</h2></div>` + u.guide.map(g => `<section><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p></section>`).join('') + (CLASES[u.id] ? `<details class="relee"><summary>Volver a leer la clase completa</summary>${CLASES[u.id].flat().map(s => `<section><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p><p class="mut">Ejemplo: ${esc(s[2])}</p></section>`).join('')}</details>` : '') + '<button class="btn" id="ok">Listo</button>' : `<div><p class="mut">Apuntes. Primero léelo en inglés.</p><h2>${esc(u.en)}</h2></div>` + u.guide.map(g => `<section><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p><div class="hear">${sayBtn(g[1])}<details><summary>Ver en español</summary><p>${esc(g[2])}</p></details></div></section>`).join('') + '<button class="btn" id="ok">Listo</button>'); $('#ok').onclick = closeSheet; };
 const PARTES = [['ruta', 'Ruta', 'Tus lecciones en orden. Cada unidad tiene siete y termina con un examen.'], ['repaso', 'Repaso', 'Lo que ya viste regresa antes de que se te olvide.'], ['casos', 'Casos', 'Práctica libre: clasifica productos y calcula lo que se paga.'], ['palabras', 'Consulta', 'Los conceptos del curso con buscador. En México, también el mapa de la tarifa.'], ['yo', 'Perfil', 'Tu racha, tus logros, tu cuenta y ajustes.']];
 const partes = () => `<ul class="partes">${PARTES.map(p => `<li><span class="ic">${ic[p[0]]}</span><div><b>${p[1]}</b><p>${p[2]}</p></div></li>`).join('')}</ul>`;
-const ayuda = () => { sheet(`<div><h2>Cómo se usa Nico</h2><p>Haz una lección al día. Con eso avanzas y mantienes tu racha.</p></div>${partes()}<section><h3>Si te equivocas</h3><p>Lo corriges ahí mismo y no pierdes nada. Ese tema regresa en Repaso. Solo el examen es de un intento por pregunta, y lo puedes repetir.</p></section><section><h3>Si ya sabes un tema</h3><p>Toca "Saltar aquí" en una unidad más adelante y haz su examen de entrada.</p></section><section><h3>Atajos</h3><p>Mantén presionado cualquier botón del menú de abajo para ir directo a lo que buscas.</p></section><section><h3>¿Por qué Nico?</h3><p>Por el NICO, el Número de Identificación Comercial. Son los dos dígitos que van después de la fracción arancelaria.</p></section><button class="btn" id="ok">Entendido</button>`); $('#ok').onclick = closeSheet; };
+const ayuda = () => { sheet(`<div><h2>Cómo se usa Nico</h2><p>Haz una lección al día. Con eso avanzas y mantienes tu racha.</p></div>${partes()}<section><h3>Si te equivocas</h3><p>Lo corriges ahí mismo y no pierdes nada. Ese tema regresa en Repaso. Solo el examen es de un intento por pregunta, y lo puedes repetir.</p></section><section><h3>Si ya sabes un tema</h3><p>Toca "Saltar aquí" en una unidad más adelante y haz su examen de entrada.</p></section><section><h3>Atajos</h3><p>Mantén presionado cualquier botón del menú de abajo para ir directo a lo que buscas.</p></section><button class="btn sec" id="to">Ver el recorrido</button><section><h3>¿Por qué Nico?</h3><p>Por el NICO, el Número de Identificación Comercial. Son los dos dígitos que van después de la fracción arancelaria.</p></section><button class="btn" id="ok">Entendido</button>`); $('#ok').onclick = closeSheet; $('#to').onclick = recorrido; };
 const hechas = (c) => { const L = CURSOS[c].units; return [L.reduce((n, u) => n + [0, 1, 2, 3, 4, 5, 6].filter(i => S.done[u.id + '-' + i]).length, 0), L.length * 7]; };
 const cursoCard = (c, on, guia) => { const [a, b] = hechas(c); return `<button class="curso ${on ? 'on' : ''}" data-c="${c}" aria-pressed="${!!on}">${flag[c]}<span>${guia && c === 'mx' ? '<u>Empieza aquí</u>' : ''}<b>${CURSOS[c].n}</b><strong>${CURSOS[c].sub}</strong><small>${CURSOS[c].d}</small>${a ? `<em>${a} de ${b} lecciones</em>` : ''}</span></button>`; };
 const elegir = () => { $('#cu').classList.add('abierto'); sheet(`<div><h2>Elige tu curso</h2><p>Puedes cambiar cuando quieras. Tu avance en cada uno se guarda aparte.</p></div><div class="opts">${CLAVES.map(c => cursoCard(c, S.curso === c)).join('')}</div>`); $$('#sheet .curso').forEach(b => b.onclick = () => { usar(b.dataset.c); abierta = null; save(); closeSheet(); tab = 'ruta'; render(true); }); };
@@ -581,7 +620,7 @@ const usaPerfil = () => {
 };
 const editar = () => { sheet(`<h2>Tu perfil</h2>${formPerfil()}<button class="btn" id="pk">Guardar</button>`); const g = usaPerfil(); $('#pk').onclick = () => { if (g()) { closeSheet(); render(); } }; };
 const NIVEL = [[0, 'Aprendiz'], [100, 'Auxiliar'], [300, 'Clasificador'], [700, 'Especialista'], [1500, 'Experto en tarifa'], [3000, 'Leyenda del puerto']];
-const LOGROS = () => { const d = Object.keys(S.done), ex = d.filter(k => k.endsWith('-6')).length, firmes = Object.values(S.words).filter(w => w.b >= 3).length; return [['ruta', 'Primer paso', 'Haz 1 lección', d.length, 1], ['fuego', 'Constante', 'Racha de 7 días', S.best, 7], ['ok', 'Aprobado', 'Pasa 1 examen', ex, 1], ['etiqueta', 'Ojo de lupa', 'Clasifica 10 productos', S.clas || 0, 10], ['foco', 'Buena memoria', '30 conceptos firmes', firmes, 30], ['pesos', 'Buenas cuentas', 'Resuelve 5 cálculos', (S.imp || 0) + S.casos, 5], ['palabras', 'Con la ley en la mano', 'Practica artículos 5 veces', S.arts || 0, 5], ['chat', 'Buen criterio', 'Resuelve 5 casos', S.leyes || 0, 5]]; };
+const LOGROS = () => { const d = Object.keys(S.done), ex = d.filter(k => k.endsWith('-6')).length, firmes = Object.values(S.words).filter(w => w.b >= 3).length; return [['ruta', 'Primer paso', 'Haz 1 lección', d.length, 1], ['fuego', 'Constante', 'Racha de 7 días', S.best, 7], ['ok', 'Aprobado', 'Pasa 1 examen', ex, 1], ['etiqueta', 'Ojo de lupa', 'Clasifica 10 productos', S.clas || 0, 10], ['foco', 'Buena memoria', '30 conceptos firmes', firmes, 30], ['pesos', 'Buenas cuentas', 'Resuelve 5 cálculos', (S.imp || 0) + S.casos, 5], ['palabras', 'Con la ley en la mano', 'Practica artículos 5 veces', S.arts || 0, 5], ['chat', 'Buen criterio', 'Resuelve 5 casos', S.leyes || 0, 5], ['sello', 'Todo en orden', 'Llena 3 pedimentos', S.peds || 0, 3]]; };
 
 /* ---------- bienvenida ---------- */
 const bienvenida = () => {
@@ -590,7 +629,7 @@ const bienvenida = () => {
     ...(S.intro ? [() => [`<div class="cielo">${bot('saluda')}</div><h1>Hola, soy Nico</h1><p>Te enseño comercio exterior desde cero, con lecciones cortas para entender cómo entra y sale la mercancía de un país: qué código le toca, cuánto paga y qué papeles lleva.</p>`, 'Siguiente']] : []),
     () => [`<h1>Haz tu perfil</h1><p>Lo puedes cambiar cuando quieras.</p>${formPerfil()}`, 'Siguiente'],
     () => [`<h1>¿Qué quieres aprender?</h1><p>Lo puedes cambiar cuando quieras.</p><div class="opts">${CLAVES.map(x => cursoCard(x, c === x, 1)).join('')}</div>`, 'Siguiente'],
-    () => [`<h1>Así está organizada</h1>${partes()}`, 'Siguiente'],
+    () => [`<h1>Una fácil para calentar</h1><p>Compras mil termos en China y los traes a México. ¿Qué estás haciendo?</p><div class="opts"><button class="opt cal">Importar</button><button class="opt cal">Exportar</button></div><p id="cx" role="status"></p>`, 'Siguiente'],
     () => [`<h1>¿Cuánto quieres practicar al día?</h1><p>Una lección da de 10 a 15 puntos y dura unos cinco minutos.</p><div class="opts">${[[15, 'Tranquilo', '1 lección al día'], [30, 'Constante', '2 lecciones al día'], [50, 'Intenso', '4 lecciones al día']].map(([v, t, d]) => `<button class="opt meta" data-g="${v}" aria-pressed="${g === v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`, 'Empezar']
   ];
   const pinta = (dir = 0) => {
@@ -600,10 +639,67 @@ const bienvenida = () => {
     if ($('#atras')) $('#atras').onclick = () => { p--; pinta(-1); };
     if (dir) A.desliza($('.hola'), dir, 72); A.escalon($$('.hola .opts>*,.hola .partes li'), 56);
     $$('.curso', stage).forEach(x => x.onclick = () => { c = x.dataset.c; $$('.curso', stage).forEach(y => { y.classList.toggle('on', y === x); y.setAttribute('aria-pressed', y === x); }); });
+    $$('.cal', stage).forEach((x, i) => x.onclick = () => { if ($('.cal.ok', stage)) return; if (i) { x.classList.add('no'); A.sacude(x); $('#cx').textContent = 'Casi. Exportar es sacar. Aquí la mercancía entra: prueba la otra.'; } else { x.classList.add('ok'); A.brinca(x); ding(true); A.lluvia(stage, 14); $('#cx').textContent = '¡Eso! Entra al país, así que es importar. Ya sabes tu primer concepto.'; } });
     $$('.meta', stage).forEach(x => x.onclick = () => { g = +x.dataset.g; $$('.meta', stage).forEach(y => y.setAttribute('aria-pressed', y === x)); });
-    $('#sig').onclick = () => { if (guardaP && !guardaP()) return; if (++p < pag.length) return pinta(1); S.intro = 1; S.goal = g; usar(c); save(); abierta = null; quit(); window.scrollTo(0, 0); pista(); };
+    $('#sig').onclick = () => { if (guardaP && !guardaP()) return; if (++p < pag.length) return pinta(1); S.intro = 1; S.goal = g; usar(c); save(); abierta = null; quit(); window.scrollTo(0, 0); if (lee('nico:tour')) { pista(); invitado(); } else recorrido(); };
   };
   tapa(); pinta();
+};
+
+/* ---------- grupos: tabla de la semana y racha juntos ---------- */
+const GR = {}; // lo último que se leyó de cada grupo
+const lunes = () => plus(-((new Date().getDay() + 6) % 7));
+const miRenglon = () => { const p = perfil(), l = lunes(); return { apodo: (p.apodo || 'Alguien').slice(0, 20), foto: p.foto, color: p.color, semana: l, puntos: Object.entries(S.days).reduce((s, [d, n]) => s + (d >= l ? n : 0), 0), racha: S.streak, dias: Object.keys(S.days).filter(d => S.days[d]).sort().slice(-35) }; };
+const publica = async (fuerza) => { if (!yo) return; const m = miRenglon(), j = JSON.stringify(m); for (const g of S.grupos || []) if (fuerza || GR[g.c]?.pub !== j) { try { await (await cargaNube()).grupo.publica(g.c, m); (GR[g.c] ||= {}).pub = j; } catch {} } };
+const noGrupo = (e) => /permission/.test(e?.code || e?.message || '') ? 'Los grupos todavía no están activados. Ya casi.' : 'No se pudo. Revisa tu internet e intenta otra vez.';
+const juntos = (L) => { if (L.length < 2) return 0; const D = L.map(m => new Set(m.dias)), todos = d => D.every(x => x.has(d)); let n = 0, i = todos(key()) ? 0 : -1; while (todos(plus(i))) { n++; i--; } return n; };
+const tabla = (L) => L.map(m => ({ ...m, pts: m.semana === lunes() ? m.puntos : 0, hoy: (m.dias || []).includes(key()) })).sort((a, b) => b.pts - a.pts || (a.apodo > b.apodo ? 1 : -1));
+const traeGrupo = async (g) => {
+  const N = (await cargaNube()).grupo; await publica();
+  try { const [v, L] = await Promise.all([N.ver(g.c), N.lista(g.c)]); Object.assign(GR[g.c] ||= {}, { L, dueno: v?.dueno, t: Date.now(), mal: '' }); } catch (e) { (GR[g.c] ||= {}).mal = noGrupo(e); }
+};
+const pintaGrupos = () => {
+  const c = $('#grupos'); if (!c) return; const mios = S.grupos || [];
+  c.innerHTML = `<h2>Reto en grupo</h2>${mios.map((g, i) => { const d = GR[g.c] || {}, L = tabla(d.L || []), j = juntos(d.L || []); return `<div class="card grupo" data-i="${i}"><div><h3>${esc(g.n)}</h3><p>${d.mal ? esc(d.mal) : !d.L ? 'Buscando a tu grupo…' : L.length < 2 ? 'Invita a alguien para empezar.' : j ? `Llevan ${j} ${j === 1 ? 'día' : 'días'} practicando juntos.` : 'Racha juntos: cuenta los días en que todos practican.'}</p></div>
+    ${L.length ? `<ol>${L.map((m, k) => `<li class="${m.uid === yo?.uid ? 'yo' : ''}"><b>${k + 1}</b>${avatar({ foto: m.foto, color: m.color, apodo: String(m.apodo) })}<span>${esc(String(m.apodo))}<small>${m.hoy ? 'Ya practicó hoy' : 'Hoy todavía no'}</small></span><em>${+m.pts || 0}</em>${d.dueno === yo?.uid && m.uid !== yo?.uid ? `<button data-saca="${esc(m.uid)}" aria-label="Quitar a ${esc(String(m.apodo))}">${ic.x}</button>` : ''}</li>`).join('')}</ol><small class="mut">Puntos de esta semana. El lunes empieza de cero.</small>` : ''}<div class="two"><button class="btn chico" data-inv>Invitar</button><button class="btn sec chico" data-sal>Salir</button></div></div>`; }).join('')}
+    ${mios.length ? '' : '<p>Compite con tus amigos o tu salón: tabla de puntos de la semana y una racha que se cuida entre todos.</p>'}${mios.length < 5 ? `<div class="two"><button class="btn ${mios.length ? 'sec' : ''} chico" id="gn">Crear grupo</button><button class="btn sec chico" id="gu">Tengo un código</button></div>` : ''}<p role="status" id="gm" class="mut"></p>`;
+  const di = (t) => { if ($('#gm')) $('#gm').textContent = t; };
+  $('#gn') && ($('#gn').onclick = () => yo ? nuevoGrupo() : di('Entra con Google para hacer un grupo.')); $('#gu') && ($('#gu').onclick = () => yo ? conCodigo() : di('Entra con Google para unirte.'));
+  $$('.grupo').forEach(e => { const g = mios[e.dataset.i]; $('[data-inv]', e).onclick = () => invita(g, di); $('[data-sal]', e).onclick = () => salGrupo(g); $$('[data-saca]', e).forEach(b => b.onclick = () => quita(g, b.dataset.saca)); });
+};
+const grupos = async () => { pintaGrupos(); if (!yo) return; await Promise.all((S.grupos || []).filter(g => !(Date.now() - GR[g.c]?.t < 3e4)).map(traeGrupo)); pintaGrupos(); };
+const enlace = (c) => location.origin + location.pathname.replace(/index\.html$/, '') + '?grupo=' + c;
+const invita = async (g, di) => { const t = `Únete a mi grupo "${g.n}" en Nico, la app para aprender comercio exterior: ${enlace(g.c)} Si ya la tienes en tu pantalla de inicio, ve a Perfil, "Tengo un código" y pon ${g.c}`; try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); di('Invitación copiada. Pégala en un mensaje.'); } } catch (e) { if (e.name !== 'AbortError') di(`Comparte este código: ${g.c}`); } };
+const VEN = 'En el grupo se ve tu apodo, tu dibujo, tus puntos, tu racha y qué días practicas. Tu correo no.';
+const pregunta = (h, p, l, max, b, f, v = '') => { sheet(`<div><h2>${h}</h2><p>${p}</p></div><label for="gx">${l}</label><input type="text" id="gx" maxlength="${max}" autocomplete="off" value="${esc(v)}"><p role="status" id="gz" class="mut"></p><button class="btn" id="gb">${b}</button>`); $('#gb').onclick = async () => { const t = $('#gx').value.trim(); if (!t) { A.sacude($('#gx')); return; } $('#gb').disabled = true; $('#gz').textContent = 'Un momento…'; try { const m = await f(t); if (m) { $('#gz').textContent = m; $('#gb').disabled = false; } } catch (e) { if ($('#gz')) { $('#gz').textContent = noGrupo(e); $('#gb').disabled = false; } } }; };
+const entraGrupo = async (c, n) => { const N = (await cargaNube()).grupo; await N.publica(c, miRenglon()); S.grupos = [...(S.grupos || []).filter(g => g.c !== c), { c, n }]; save(); sinc(); closeSheet(); tab = 'yo'; render(true); $('#grupos').scrollIntoView({ block: 'start' }); };
+const nuevoGrupo = () => pregunta('Crear un grupo', VEN, 'Nombre del grupo', 30, 'Crear', async (n) => { const N = (await cargaNube()).grupo; await entraGrupo(await N.crear(n), n); });
+const conCodigo = (c = '') => pregunta('Unirte a un grupo', VEN, 'Código de 8 letras y números', 12, 'Unirme', async (t) => { const k = t.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (k.length !== 8) return 'El código tiene 8 letras y números.'; if ((S.grupos || []).length >= 5 && !S.grupos.some(g => g.c === k)) return 'Puedes estar en 5 grupos. Sal de uno para entrar a otro.'; const v = await (await cargaNube()).grupo.ver(k); if (!v) return 'No encontramos ese código. Revísalo con quien te invitó.'; await entraGrupo(k, String(v.nombre)); }, c);
+const seguro = (h, p, b, f) => { sheet(`<div><h2>${h}</h2><p>${p}</p></div><p role="status" id="gz" class="mut"></p><button class="btn" id="gb">${b}</button><button class="btn sec" id="gc">Cancelar</button>`); $('#gc').onclick = closeSheet; $('#gb').onclick = async () => { $('#gb').disabled = true; try { await f(); closeSheet(); } catch (e) { $('#gz').textContent = noGrupo(e); $('#gb').disabled = false; } }; };
+const salGrupo = (g) => seguro('¿Salir del grupo?', `Se borra tu renglón de "${esc(g.n)}". Tu avance no cambia.`, 'Salir', async () => { await (await cargaNube()).grupo.saca(g.c); S.grupos = S.grupos.filter(x => x.c !== g.c); delete GR[g.c]; save(); sinc(); pintaGrupos(); });
+const quita = (g, u) => seguro('¿Quitar a esta persona?', 'Sale de la tabla. Si todavía tiene el código, puede volver a entrar.', 'Quitar', async () => { await (await cargaNube()).grupo.saca(g.c, u); await traeGrupo(g); pintaGrupos(); });
+// invitación por enlace: se guarda y se ofrece cuando ya entró
+try { const u = new URL(location.href), c = u.searchParams.get('grupo'); if (c) { pon('nico:invita', c.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8)); u.searchParams.delete('grupo'); history.replaceState(null, '', u); } } catch {}
+const invitado = () => { const c = lee('nico:invita'); if (!c || !yo || !S.intro || !stage.hidden || !$('#sheet').hidden || $('#tour')) return; pon('nico:invita'); if (!(S.grupos || []).some(g => g.c === c)) conCodigo(c); };
+
+/* ---------- recordatorio: un evento diario en el calendario del teléfono ---------- */
+const recordar = () => {
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), H = [...Array(36)].map((_, i) => [6 + (i >> 1), i % 2 * 30]), n2 = n => String(n).padStart(2, '0');
+  sheet(`<div><h2>Recordatorio diario</h2><p>Se agrega a tu calendario y te avisa todos los días a la hora que elijas.</p></div><label for="rh">¿A qué hora?</label><select id="rh">${H.map(([h, m]) => `<option value="${n2(h)}${n2(m)}" ${h === 20 && !m ? 'selected' : ''}>${h % 12 || 12}:${n2(m)} ${h < 12 ? 'a. m.' : 'p. m.'}</option>`).join('')}</select><a class="btn" id="ra">Agregar a mi calendario</a>${ios ? '' : '<a class="liga" id="rb">Uso otro calendario, no el de Google</a>'}<p class="mut">Avisa aunque ya hayas practicado. Para cambiar la hora o quitarlo, borra el evento "Practica con Nico" en tu calendario.</p>`);
+  const pone = () => { const v = $('#rh').value, d = key().replace(/-/g, ''), f = `avisos/${v}.ics`, fin = v.slice(0, 2) + n2(+v.slice(2) + 10); $('#ra').href = ios ? f : 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: 'Practica con Nico', dates: `${d}T${v}00/${d}T${fin}00`, recur: 'RRULE:FREQ=DAILY', details: 'Una lección dura unos cinco minutos. https://lilghost99.github.io/nico/' }); if (!ios) { $('#ra').target = '_blank'; $('#ra').rel = 'noopener'; $('#rb').href = f; } };
+  pone(); $('#rh').onchange = pone;
+};
+
+/* ---------- recorrido: cuatro cosas señaladas en la app de verdad ---------- */
+const recorrido = () => {
+  $('#tour')?.remove(); closeSheet(); tab = 'ruta'; render(true); pon('nico:tour', '1');
+  const P = [['#cont', 'Tu siguiente lección', 'Este botón siempre te lleva a lo que sigue. Si solo haces una cosa al día, que sea esta.'], ['#tabs [data-t=repaso]', 'Repaso', 'Lo que aprendes regresa aquí justo antes de que se te olvide.'], ['#tabs [data-t=casos]', 'Casos', 'Práctica libre: llena un pedimento, clasifica o resuelve un caso.'], ['#cu', 'Tus cursos', 'Aquí cambias entre México, Legislación Aduanera y Estados Unidos.']];
+  document.body.insertAdjacentHTML('beforeend', '<div id="tour" role="dialog" aria-modal="true" aria-label="Recorrido"><button class="foco" aria-hidden="true" tabindex="-1"></button><div class="globo"></div></div>');
+  const T = $('#tour'), F = $('.foco', T), g = $('.globo', T); let i = 0;
+  const fin = () => { T.remove(); removeEventListener('resize', pone); window.scrollTo(0, 0); pista(); setTimeout(invitado, 400); };
+  const pone = () => { const e = $(P[i][0]); if (!e) return fin(); const r = e.getBoundingClientRect(), m = 6; Object.assign(F.style, { left: r.left - m + 'px', top: r.top - m + 'px', width: r.width + m * 2 + 'px', height: r.height + m * 2 + 'px' }); const abajo = r.top > innerHeight / 2; g.style.top = abajo ? '' : r.bottom + 24 + 'px'; g.style.bottom = abajo ? innerHeight - r.top + 24 + 'px' : ''; };
+  const ve = () => { if (i >= P.length) return fin(); g.innerHTML = `<div class="dice"><div><small>${i + 1} de ${P.length}</small><h3>${P[i][1]}</h3><p>${P[i][2]}</p></div>${D.cara(i ? 'ok' : 'wow')}</div><div class="two"><button class="btn sec chico" id="tx">Saltar</button><button class="btn chico" id="ts">${i === P.length - 1 ? 'Listo' : 'Siguiente'}</button></div>`; $('#tx').onclick = fin; $('#ts').onclick = F.onclick = () => { i++; ve(); }; pone(); A.go(g, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 220 }); $('#ts').focus({ preventScroll: true }); };
+  T.onkeydown = e => { if (e.key === 'Escape') fin(); }; addEventListener('resize', pone); ve();
 };
 
 /* ---------- pantallas ---------- */
@@ -641,17 +737,19 @@ const screens = {
     const d = due().length, seen = Object.keys(S.words).filter(i => byId[i]).length, mal = S.miss.filter(i => byId[i]).length, row = (id, i, b, s, n, off) => `<button class="row ${id === 'r1' ? 'main' : ''}" id="${id}" ${off ? 'disabled style="opacity:.55"' : ''}><span class="ic">${ic[i]}</span><span><b>${b}</b><small class="mut">${s}</small></span><em>${n}</em></button>`;
     return `<div class="cap">${bot('guino', 'asoma-cap')}<h1>${d ? `Te ${d === 1 ? 'toca' : 'tocan'} ${d} hoy` : seen ? 'Vas al corriente' : 'Aquí vas a repasar'}</h1>
       <p>${seen ? 'Aquí regresa lo que ya aprendiste, justo cuando se te está por olvidar: al día siguiente, a los 3, 7, 14 y 30 días.' : 'Haz tu primera lección en Ruta. Lo que aprendas aparece aquí para que no se te olvide.'}</p></div><div class="pane"><div class="stack">
-      ${row('r1', 'repaso', 'Repaso del día', 'Lo que ya casi se te olvida', d || '', !seen)}${row('r2', 'error', 'Mis errores', 'Hasta que salgan bien', mal || '', !mal)}
+      ${row('r1', 'repaso', 'Repaso del día', 'Lo que ya casi se te olvida', d || '', !seen)}${row('r2', 'error', 'Mis errores', 'Hasta que salgan bien', mal || '', !mal)}${dudas().length ? row('r6', 'palabras', 'Clases por releer', 'Las que marcaste con "No le entendí"', dudas().length) : ''}
       ${row('r3', 'reloj', 'Contrarreloj', 'Todas las que puedas en 60 segundos', S.sprint || '', seen < 4)}${es() ? '' : row('r4', 'voz', 'Puro oído', 'Escucha y escribe', '', seen < 4 || !canSay())}
       ${SR && !es() ? row('r5', 'mic', 'Pronunciación', 'Di frases y revisa si se te entiende', '', seen < 4 || !canMic()) : ''}</div></div>`;
   },
   casos() {
     if (mx()) return `<div class="cap">${bot('lupa', 'asoma-cap')}<h1>Casos prácticos</h1><p>Práctica libre con productos y números. No necesitas ir en orden y puedes repetir las veces que quieras.</p></div><div class="pane">
+      <button class="caso" id="pd"><span class="ic">${ic.sello}</span><span><b>Llena un pedimento</b><small>Con factura, transporte y tipo de cambio, como en la vida real.</small></span><em>${S.peds || 0}</em></button>
       <button class="caso" id="cl"><span class="ic">${ic.etiqueta}</span><span><b>Clasifica un producto</b><small>Encuentra capítulo, partida y subpartida de un producto real.</small></span><em>${S.clas || 0}</em></button>
       <button class="caso" id="imp"><span class="ic">${ic.pesos}</span><span><b>Calcula lo que se paga</b><small>Valor en aduana, IGI, DTA e IVA de una importación.</small></span><em>${S.imp || 0}</em></button>
       <div class="card"><h3>Cómo clasificar</h3><ol><li>Conoce el producto: qué es, de qué está hecho, para qué sirve.</li><li>Elige el capítulo y revisa sus notas.</li><li>Elige la partida que mejor lo describe.</li><li>Elige la subpartida comparando el mismo nivel.</li><li>En la vida real, sigues con la fracción y el NICO en la tarifa.</li></ol></div>
       <div class="card"><h3>Cómo calcular</h3><dl class="facts"><div><dt>Valor en aduana</dt><dd>precio + flete + seguro</dd></div><div><dt>IGI</dt><dd>valor × tasa</dd></div><div><dt>DTA</dt><dd>valor × 0.008</dd></div><div><dt>IVA</dt><dd>(valor + IGI + DTA) × 16%</dd></div></dl><small class="mut">Simplificado: no incluye prevalidación, cuotas compensatorias ni otros gastos. El DTA tiene un mínimo fijo.</small></div></div>`;
     if (ley()) return `<div class="cap">${bot('lupa', 'asoma-cap')}<h1>Practica la ley</h1><p>Memoriza artículos y resuelve casos de cualquier unidad, en el orden que quieras.</p></div><div class="pane">
+      <button class="caso" id="pd"><span class="ic">${ic.sello}</span><span><b>Llena un pedimento</b><small>Con factura, transporte y tipo de cambio, como en la vida real.</small></span><em>${S.peds || 0}</em></button>
       <button class="caso" id="ar"><span class="ic">${ic.palabras}</span><span><b>¿Qué artículo es?</b><small>Diez preguntas para aprenderte los artículos clave.</small></span><em>${S.arts || 0}</em></button>
       <button class="caso" id="cs1"><span class="ic">${ic.chat}</span><span><b>Resuelve un caso</b><small>Una situación real y cuatro preguntas.</small></span><em>${S.leyes || 0}</em></button>
       <div class="card"><h3>Cómo resolver un caso</h3><ol><li>Separa los hechos: quién, qué mercancía, cuánto y cuándo.</li><li>Ubica el tema: despacho, valor, régimen o revisión.</li><li>Busca el artículo y su plazo.</li><li>Aplica la regla y revisa si hay excepción.</li></ol></div>
@@ -673,6 +771,7 @@ const screens = {
     const pf = perfil(), ni = NIVEL.filter(n => S.xp >= n[0]).length - 1, sig = NIVEL[ni + 1], pc = sig ? 100 * (S.xp - NIVEL[ni][0]) / (sig[0] - NIVEL[ni][0]) : 100;
     return `<div class="cap yo-cap">${avatar(pf, 'gde')}<div><h1>${esc(pf.apodo || 'Tu perfil')}</h1><p>${esc(pf.dice || 'Aprendiendo comercio exterior')}</p><button class="btn chico" id="ed">Editar perfil</button></div></div><div class="pane"><section class="nivel"><div><b>${NIVEL[ni][1]}</b><span>${sig ? `Faltan ${sig[0] - S.xp} puntos para ${sig[1]}` : 'Nivel más alto'}</span></div><div class="meter gorda"><i style="width:${pc}%"></i></div></section><div class="tres"><div><i>${ic.fuego}</i><b>${S.streak}</b><span>${S.streak === 1 ? 'día' : 'días'} de racha</span></div><div><i>${ic.foco}</i><b>${known}</b><span>${es() ? 'conceptos' : 'palabras'} firmes</span></div><div><i>${ic.xp}</i><b class="${S.xp > 999 ? 'md' : ''}">${S.xp}</b><span>puntos</span></div></div>
       <div class="pct"><b>${Math.round(100 * hechas(S.curso)[0] / hechas(S.curso)[1])}<small>%</small></b><p>del curso ${CURSOS[S.curso].n}<br><span class="mut">${hechas(S.curso).join(' de ')} lecciones</span></p></div>
+      <section id="grupos"></section>
       <h2>Logros</h2><ul class="logros">${LOGROS().map(([i, t, d, v, m]) => `<li class="${v >= m ? 'si' : ''}"><i>${ic[i]}</i><b>${t}</b><span>${v >= m ? 'Conseguido' : `${d}. ${Math.min(v, m)} de ${m}`}</span></li>`).join('')}</ul>
       <p>Tu mejor racha: ${S.best} ${S.best === 1 ? 'día' : 'días'}. Comodines: ${S.shields}. Cada uno salva un día que faltes; ganas otro cada 7 días seguidos.</p>
       <div class="semana"><h2>Esta semana</h2><div class="week">${W.map(([d, v]) => `<div class="${v ? 'si' : ''}"><u><p style="height:${v ? Math.max(24, 100 * v / max) : 0}%"><span>${v || ''}</span></p></u><span>${'dlmmjvs'[d.getDay()].toUpperCase()}</span></div>`).join('')}</div></div>
@@ -681,7 +780,7 @@ const screens = {
       <div class="card" id="cuenta"></div>
       <div class="card" id="aj"><h2>Ajustes</h2>
         <div class="set"><label for="goal">Meta diaria</label><select id="goal">${[[15, 'Leve, 15'], [30, 'Normal, 30'], [50, 'Fuerte, 50'], [80, 'Con todo, 80']].map(([v, n]) => `<option value="${v}" ${S.goal === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-        <div class="set"><label for="modo">Tema</label><select id="modo">${[['auto', 'Como el teléfono'], ['claro', 'Claro'], ['oscuro', 'Oscuro']].map(([v, n]) => `<option value="${v}" ${S.modo === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+        <div class="set"><span>Recordatorio</span><button class="btn sec chico" id="rc">Elegir hora</button></div><div class="set"><label for="modo">Tema</label><select id="modo">${[['auto', 'Como el teléfono'], ['claro', 'Claro'], ['oscuro', 'Oscuro']].map(([v, n]) => `<option value="${v}" ${S.modo === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
         <div class="set"><label for="tap">Decir la palabra al tocarla</label><input type="checkbox" id="tap" ${S.tap ? 'checked' : ''}></div>
         <div class="set"><label for="sfx">Sonidos</label><input type="checkbox" id="sfx" ${S.sfx ? 'checked' : ''}></div>
         ${SR ? `<div class="set"><label for="mic">Ejercicios de hablar</label><input type="checkbox" id="mic" ${S.mic ? 'checked' : ''}></div>` : ''}</div>
@@ -725,6 +824,14 @@ const importar = () => {
     xp: 15, title: 'Cálculo resuelto', text: `Por ${$m(v)} de mercancía se pagan ${$m(tot)} de contribuciones.`, win: () => { S.imp = (S.imp || 0) + 1; } });
 };
 
+// Dudas del curso actual: se relee la clase y se contesta algo de ese tema
+const dudas = () => (S.dudas || []).filter(d => CURSO.some(u => u.id === d.split(':')[0]));
+const releer = () => start({ q: dudas().slice(0, 4).flatMap(d => { const [id, n, i] = d.split(':'), ui = CURSO.findIndex(u => u.id === id), u = CURSO[ui], c = lesson(ui, +n).find(x => x.id === d); return c ? [{ ...c, de: 1 }, +n < 3 ? M.t2d(byId[`${id}:${+n * 4 + i * 2}`]) : mk.quiz(take(u.quiz, 1)[0])] : []; }), title: 'Dudas repasadas' });
+const pedimento = () => {
+  const P = PEDIMENTO.nueva(S.ultPed); P.V = {}; S.ultPed = P.id;
+  start({ q: [{ k: 'clase', s: ['Vas a llenar un pedimento', S.peds ? `Doña Lupe importa: ${low(P.prod)}. Lee los documentos y llena las cuatro secciones.` : 'Es la declaración de una importación. Arriba tienes los documentos, como en la vida real. Abajo, los campos. Tócalos, busca el dato y llénalo. Si algo está mal, te digo por qué.', S.peds ? 'Ojo: los documentos traen datos que se parecen, pero no son los que van.' : `Doña Lupe importa: ${low(P.prod)}. Ten a la mano una calculadora.`], i: 0, de: 1 }, ...P.secs.map((sec, n) => ({ k: 'ped', una: 1, P, sec, n, why: `Sección "${sec.t}" completa.` })), { k: 'pedfin', P }],
+    xp: 20, title: 'Pedimento completo', text: P.tmec ? 'Con T-MEC comprobado solo se pagó IVA.' : P.triang ? 'Notaste que te lo vende un país y se hizo en otro.' : 'Ya sabes de dónde sale cada dato.', win: () => { S.peds = (S.peds || 0) + 1; } });
+};
 const articulos = () => start({ q: take(ARTS, 10).map(mk.arts), xp: 15, title: 'Artículos practicados', win: () => { S.arts = (S.arts || 0) + 1; } });
 const unCaso = () => { const u = take(CURSO_LEY.filter(x => x.id !== S.ultCaso), 1)[0]; S.ultCaso = u.id; start({ q: u.caso[2].map((q, i) => mk.caso(u, i)), xp: 15, title: 'Caso resuelto', win: () => { S.leyes = (S.leyes || 0) + 1; } }); };
 
@@ -745,6 +852,7 @@ const wire = {
     const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
     on('#r1', () => { let ids = due(); if (!ids.length) ids = seen.sort((a, b) => S.words[a].b - S.words[b].b); start({ q: review(take(ids.slice(0, 20), 12)), title: 'Repaso hecho' }); });
     on('#r2', () => start({ q: review(S.miss.filter(i => byId[i]).slice(0, 10)), fixing: true, title: 'Errores corregidos' }));
+    on('#r6', releer);
     on('#r4', () => start({ q: take(seen, 10).map((i, n) => n % 2 ? mk.dict(byId[i]) : mk.listen(byId[i])), title: 'Buen oído' }));
     on('#r5', () => start({ q: take(seen, 6).map(i => mk.speak(byId[i])), title: 'Se te entiende' }));
     on('#r3', () => {
@@ -754,7 +862,7 @@ const wire = {
       start({ q: more(), more, sprint: true, clock: 60, stop: () => clearInterval(t), title: 'Se acabó el tiempo', text: 'Tu marca queda guardada en Repaso.', win: () => { S.sprint = Math.max(S.sprint, R.good); } });
     });
   },
-  casos() { if (ley()) { $('#ar').onclick = articulos; $('#cs1').onclick = unCaso; } else if (mx()) { $('#cl').onclick = clasificar; $('#imp').onclick = importar; } else $('#caso').onclick = newCase; },
+  casos() { if ($('#pd')) $('#pd').onclick = pedimento; if (ley()) { $('#ar').onclick = articulos; $('#cs1').onclick = unCaso; } else if (mx()) { $('#cl').onclick = clasificar; $('#imp').onclick = importar; } else $('#caso').onclick = newCase; },
   palabras() {
     $$('[data-v]').forEach(b => b.onclick = () => { if (vista === b.dataset.v) return; const d = b.dataset.v === 'mapa' ? 1 : -1; vista = b.dataset.v; render(); const g = $('.seg'); if (!A.calm.matches) { g.classList.toggle('der', d < 0); void g.offsetWidth; g.classList.toggle('der', d > 0); } $$('.pane>:not(.seg)').forEach(e => A.desliza(e, d)); });
     if (!$('#q')) return;
@@ -772,7 +880,7 @@ const wire = {
     $('#q').oninput = $('#fu').onchange = $('#fs').onchange = $('#fo').onchange = draw; draw();
   },
   yo() {
-    pinta(); $('#ed').onclick = editar; $('#ay').onclick = ayuda; $('#ot').onclick = bienvenida;
+    pinta(); grupos(); $('#rc').onclick = recordar; $('#ed').onclick = editar; $('#ay').onclick = ayuda; $('#ot').onclick = bienvenida;
     $('#goal').onchange = e => { S.goal = +e.target.value; save(); top(); };
     $('#tap').onchange = e => { S.tap = e.target.checked; save(); };
     $('#modo').onchange = e => { S.modo = e.target.value; save(); luz(); };
@@ -800,9 +908,9 @@ const clic = (s) => () => $(s)?.click();
 const ATAJOS = {
   ruta: () => { const h = here(); return [['ir', h ? `Continuar: ${STOPS[h[1]][1]}` : 'Repasar', va('ruta', clic('#cont'))], S.reto !== key() + S.curso && ['foco', 'Reto del día', va('ruta', clic('#reto'))], h && ['palabras', 'Apuntes de la unidad', va('ruta', () => guide(h[0]))]]; },
   repaso: () => { const v = Object.keys(S.words).filter(i => byId[i]).length, m = S.miss.filter(i => byId[i]).length; return [v && ['repaso', 'Repaso del día', va('repaso', clic('#r1'))], m && ['error', `Mis errores (${m})`, va('repaso', clic('#r2'))], v > 3 && ['reloj', 'Contrarreloj', va('repaso', clic('#r3'))], !v && ['ir', 'Haz tu primera lección', va('ruta', clic('#cont'))]]; },
-  casos: () => ley() ? [['palabras', '¿Qué artículo es?', va('casos', clic('#ar'))], ['chat', 'Resolver un caso', va('casos', clic('#cs1'))]] : mx() ? [['etiqueta', 'Clasificar un producto', va('casos', clic('#cl'))], ['pesos', 'Calcular lo que se paga', va('casos', clic('#imp'))]] : [['pesos', 'Nuevo caso', va('casos', clic('#caso'))]],
+  casos: () => ley() ? [['sello', 'Llenar un pedimento', va('casos', clic('#pd'))], ['palabras', '¿Qué artículo es?', va('casos', clic('#ar'))], ['chat', 'Resolver un caso', va('casos', clic('#cs1'))]] : mx() ? [['sello', 'Llenar un pedimento', va('casos', clic('#pd'))], ['etiqueta', 'Clasificar un producto', va('casos', clic('#cl'))], ['pesos', 'Calcular lo que se paga', va('casos', clic('#imp'))]] : [['pesos', 'Nuevo caso', va('casos', clic('#caso'))]],
   palabras: () => [['palabras', es() ? 'Buscar un concepto' : 'Buscar una palabra', () => { vista = 'conceptos'; va('palabras', () => $('#q')?.focus())(); }], es() && ['ruta', ley() ? 'Artículos clave' : 'Mapa de la tarifa', () => { vista = 'mapa'; va('palabras')(); }]],
-  yo: () => [['yo', 'Editar perfil', va('yo', editar)], ['repaso', 'Cambiar de curso', elegir], ['foco', 'Ajustes', va('yo', () => $('#aj').scrollIntoView({ behavior: A.calm.matches ? 'auto' : 'smooth', block: 'center' }))]]
+  yo: () => [['yo', 'Editar perfil', va('yo', editar)], ['fuego', 'Reto en grupo', va('yo', () => $('#grupos').scrollIntoView({ block: 'start' }))], ['repaso', 'Cambiar de curso', elegir], ['foco', 'Ajustes', va('yo', () => $('#aj').scrollIntoView({ behavior: A.calm.matches ? 'auto' : 'smooth', block: 'center' }))]]
 };
 const cierraAtajos = () => { const m = $('#ataj'); if (!m || m.classList.contains('va')) return; m.classList.add('va'); $$('#tabs .soy').forEach(b => b.classList.remove('soy')); setTimeout(() => m.remove(), A.calm.matches ? 0 : 180); };
 const abreAtajos = (b, foco) => {

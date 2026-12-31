@@ -29,3 +29,9 @@ Es material de estudio. Los códigos arancelarios del curso México todavía no 
 - Frecuencia: cambiar de pestaña no se anima y pasar de ejercicio dura 180 ms.
 - Final: lo que aprendiste, y más fiesta en examen o lección perfecta.
 - Todo se apaga con "reducir movimiento".
+
+## Práctica, grupos y recordatorio
+- `js/otra.js`: segunda explicación de cada clase ("No le entendí"). Mismo orden que `js/clases.js`; si cambia una, cambia la otra.
+- `js/pedimento.js`: simulador de pedimento. Claves del Anexo 22 de las RGCE 2026. Está simplificado.
+- `avisos/*.ics`: recordatorio diario para el calendario, uno por cada media hora.
+- `fuente/firestore.rules`: reglas de Firestore. Se pegan a mano en la consola de Firebase; subirlas al repo no las activa.
