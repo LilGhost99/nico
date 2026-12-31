@@ -3,7 +3,7 @@
    Estos datos no son secretos: lo que protege la información son las reglas de Firestore. */
 import { initializeApp } from 'firebase/app';
 import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, reauthenticateWithPopup, signOut, deleteUser } from 'firebase/auth';
-import { getFirestore, doc, runTransaction, deleteDoc, serverTimestamp } from 'firebase/firestore/lite';
+import { getFirestore, doc, getDoc, runTransaction, deleteDoc, serverTimestamp } from 'firebase/firestore/lite';
 
 const app = initializeApp({
   apiKey: 'AIzaSyCQ7CwbDH6o8my8Cv2ktxPEYlpIodf36Pc', authDomain: 'nico-817dc.firebaseapp.com', projectId: 'nico-817dc',
@@ -29,6 +29,7 @@ window.Nube = {
     if (!s.exists() || s.data().avance !== avance) t.set(r, { nombre: u.displayName || '', correo: u.email || '', avance, ...(anterior && { anterior }), actualizado: serverTimestamp() });
     return junto;
   }),
+  anterior: async () => { const s = await getDoc(doc(db, 'usuarios', auth.currentUser.uid)), a = s.exists() && s.data().anterior; return a ? JSON.parse(a) : null; },
   // Google pide confirmar la identidad antes de borrar
   borrar: async () => { const u = auth.currentUser; if (Date.now() - new Date(u.metadata.lastSignInTime) > 24e4) await reauthenticateWithPopup(u, google); await deleteDoc(doc(db, 'usuarios', u.uid)); await deleteUser(u); }
 };

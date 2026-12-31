@@ -1,0 +1,284 @@
+/* Curso de Legislación Aduanera. Todo sale del texto de la Ley Aduanera con última reforma DOF 23-10-2026 (en vigor el 1 de enero de 2027).
+   Mismo formato que curso-mx.js. En lugar de productos, cada unidad trae un caso:
+   caso: [título, historia, [[pregunta, correcta, [incorrectas], por qué], ...]] */
+window.CURSO_LEY = [
+{ id:'l1', place:'Ensenada', title:'La ley y a quién le toca', level:'Básico', goal:'Decir qué leyes rigen la aduana y a quién obligan.',
+  guide:[
+    ['De arriba hacia abajo','Primero la Constitución, luego los tratados y las leyes, después el Reglamento y al final las Reglas Generales. Lo de abajo detalla lo de arriba, no lo contradice.'],
+    ['Qué regula la Ley Aduanera','La entrada y salida de mercancías, los medios en que viajan, el despacho y lo que se derive de eso (art. 1).'],
+    ['A quién obliga','A todos los que participan: dueños, importadores, exportadores, transportistas, agentes aduanales y quien tenga la mercancía (art. 1).'],
+    ['Por dónde y cuándo','Solo por lugar autorizado y en día y hora hábil (art. 10). Todo se tramita en el sistema electrónico con firma electrónica (art. 6).']],
+  terms:[
+    ['Ley Aduanera','ley que regula la entrada y salida de mercancías','Junto con la ley de la tarifa forma la base del comercio exterior (art. 1).','La [Ley Aduanera] regula el despacho y sus consecuencias.','Customs Law'],
+    ['Artículo 131','base constitucional del comercio exterior','La Constitución dice que gravar importaciones y exportaciones es facultad de la Federación, no de los estados.','El [Artículo 131] de la Constitución reserva los aranceles a la Federación.','Article 131 of the Constitution'],
+    ['Código Fiscal','ley que se aplica cuando la aduanera no dice algo','Se aplica de forma supletoria (art. 1).','Si la Ley Aduanera no lo prevé, se aplica el [Código Fiscal] de la Federación.','Federal Tax Code'],
+    ['Reglamento','norma del Ejecutivo que detalla la ley','No puede ir más allá de lo que la ley permite.','El [Reglamento] explica cómo cumplir lo que pide la ley.','regulations'],
+    ['RGCE','reglas que publica el SAT para operar en la práctica','Son las Reglas Generales de Comercio Exterior. Cambian seguido, así que hay que revisar la versión vigente.','Las [RGCE] dicen cómo se hace cada trámite.','foreign trade general rules'],
+    ['Autoridad aduanera','la que tiene facultades para aplicar la ley','Su competencia sale de sus reglamentos interiores (art. 2, fr. II).','La [Autoridad aduanera] puede revisar y sancionar.','customs authority'],
+    ['Pedimento','declaración electrónica de lo que entra o sale','Declara bajo protesta que se cumplen las disposiciones (art. 2, fr. XVI).','El [Pedimento] se transmite antes de presentar la mercancía.','customs declaration'],
+    ['Lugar autorizado','único sitio por donde puede entrar o salir mercancía','Cruzar por otro lado es causa de embargo (arts. 10 y 151).','La carga debe entrar por [Lugar autorizado] y en hora hábil.','authorized place of entry'],
+    ['Sistema electrónico aduanero','plataforma donde se hacen los trámites','El acuse de recibo prueba cuándo se recibió el documento (art. 6).','El pedimento se envía por el [Sistema electrónico aduanero].','customs electronic system'],
+    ['Firma electrónica avanzada','firma digital que vale como la autógrafa','Se usa en pedimentos y demás documentos; las empresas también pueden usar sello digital (art. 6).','El pedimento lleva la [Firma electrónica avanzada] de quien lo transmite.','advanced electronic signature'],
+    ['Declaración de efectivo','aviso si llevas más de 10,000 dólares','Aplica al entrar o salir, en efectivo, cheques o documentos por cobrar. No es delito llevarlos: es infracción no declararlos (arts. 9 y 184).','Con 15,000 dólares necesitas hacer la [Declaración de efectivo] en la aduana.','cash declaration'],
+    ['Sujeto obligado','persona que debe cumplir la ley en una operación','Incluye a quien introduce, extrae, transporta, almacena o tiene la mercancía (art. 1).','El transportista también es [Sujeto obligado] por la ley.','obligated party']],
+  fix:[
+    ['Si la Ley Aduanera no prevé algo, se aplica de forma supletoria el ___.','Código Fiscal',['Código Penal','Código de Comercio','Código Civil'],'Lo dice el artículo 1.'],
+    ['Al cruzar con más de ___ dólares en efectivo hay que declararlo.','10,000',['1,000','5,000','50,000'],'Artículo 9. Vale también para cheques y documentos por cobrar.'],
+    ['El reglamento no puede contradecir a la ___.','ley',['factura','aduana','naviera'],'Está debajo de ella en jerarquía.'],
+    ['La mercancía entra por lugar autorizado, en día y hora ___.','hábil',['festiva','secreta','libre'],'Artículo 10.']],
+  quiz:[
+    ['¿Quién puede poner aranceles a las importaciones?','Solo la Federación',['Cada estado','Cada municipio','Cada aduana'],'Artículo 131 de la Constitución.'],
+    ['El chofer dice que la ley solo obliga al importador. ¿Es cierto?','No, también obliga a quien transporta',['Sí, siempre','Solo si es extranjero','Solo en domingo'],'El artículo 1 incluye a transportistas, agentes y a quien tenga la mercancía.'],
+    ['¿Qué prueba que enviaste un documento a tiempo?','El acuse de recibo electrónico',['Una captura de pantalla','La palabra del agente','El recibo del flete'],'Artículo 6: el acuse hace presumir la fecha, salvo prueba en contrario.'],
+    ['Una regla del SAT dice lo contrario que la ley. ¿Qué pesa más?','La ley',['La regla, por ser más nueva','La que convenga','Ninguna'],'Las reglas generales detallan la ley; no pueden ir contra ella.']],
+  pasos:[
+    ['Ordena la jerarquía, de mayor a menor',['Constitución','Ley Aduanera','Reglamento','Reglas Generales']],
+    ['Ordena cómo buscas el fundamento de un trámite',['Ubicas el artículo de la ley','Revisas el Reglamento','Consultas la regla vigente','Haces el trámite']]],
+  caso:['El viajero con efectivo','Una persona llega en avión a Tijuana desde Los Ángeles con 14,000 dólares en billetes. Es dinero de la venta de su coche.',[
+    ['¿Tiene que hacer algo en la aduana?','Declararlo, porque pasa de 10,000 dólares',['Nada, el dinero es suyo','Pagar IVA','Pedir permiso a Economía'],'Artículo 9.'],
+    ['¿Está prohibido entrar con esa cantidad?','No, solo hay que declararla',['Sí, siempre','Sí, si es en billetes','Solo si es extranjero'],'La obligación es declarar. Llevar el dinero no es la infracción.'],
+    ['No declara y lo revisan. ¿Qué cometió?','Una infracción con multa sobre lo que pasa de 10,000',['Nada','Una falta de tránsito','Un retraso'],'Artículos 184, fr. VIII, y 185: la multa va del 20% al 40% del excedente.'],
+    ['¿Sobre qué cantidad se calcula esa multa?','Sobre los 4,000 dólares de excedente',['Sobre los 14,000','Sobre el boleto','Sobre 10,000'],'Se calcula solo sobre el excedente.']]] },
+
+{ id:'l2', place:'Mexicali', title:'Entrada, almacén y abandono', level:'Básico', goal:'Contar los plazos de una mercancía desde que llega al recinto.',
+  guide:[
+    ['Al llegar, queda en depósito','Mientras decides su régimen, la mercancía queda en depósito ante la aduana, en un recinto fiscal o fiscalizado (art. 23).'],
+    ['Días gratis','En importación tienes 2 días de almacenaje gratis, o 7 si llegó por mar. En exportación son 15, y 30 para minerales (art. 15).'],
+    ['El reloj del abandono','Si nadie la retira, pasa al Fisco: 2 meses como regla general, 3 meses en exportación y 3 días si es perecedera, peligrosa o animal vivo (art. 29).'],
+    ['Todavía te avisan','Al vencer el plazo, la autoridad te notifica y tienes 15 días para retirarla; 3 días en los casos urgentes (art. 32).']],
+  terms:[
+    ['Recinto fiscal','lugar donde la autoridad misma maneja la mercancía','Ahí la aduana la maneja, almacena y custodia (art. 14).','El camión pasó a revisión en el [Recinto fiscal] de la aduana.','customs premises'],
+    ['Recinto fiscalizado','almacén particular con concesión o autorización','Un privado guarda la mercancía bajo control de la aduana (arts. 14 y 14-A).','El contenedor espera en un [Recinto fiscalizado] del puerto.','bonded facility'],
+    ['Concesión','permiso para que un privado opere un recinto','Dura hasta 20 años y se puede prorrogar (art. 14).','La empresa tiene [Concesión] para operar el almacén.','concession'],
+    ['Depósito ante la aduana','etapa en que la mercancía espera régimen','No es lo mismo que depósito fiscal, que sí es un régimen (art. 23).','La carga está en [Depósito ante la aduana] mientras llega el permiso.','temporary customs storage'],
+    ['Almacenaje gratuito','días en que no se cobra por guardar','2 días en importación, 7 por mar, 15 en exportación (art. 15).','El [Almacenaje gratuito] por mar dura siete días.','free storage period'],
+    ['Previo','revisión de la mercancía antes de declararla','Se puede examinar y tomar muestras sin alterarla (art. 25).','En el [Previo] encontraron dos cajas de más.','pre-clearance examination'],
+    ['Abandono','cuando la mercancía pasa a ser del Fisco Federal','Puede ser expreso o tácito (art. 29).','Por no recogerla a tiempo, la carga cayó en [Abandono].','abandonment'],
+    ['Abandono expreso','cuando el dueño lo dice por escrito','A veces conviene más que pagar todo lo que debe la carga.','El importador firmó el [Abandono expreso] de la mercancía dañada.','express abandonment'],
+    ['Abandono tácito','cuando se vence el plazo sin retirarla','La regla general es de 2 meses (art. 29).','Pasaron dos meses y hubo [Abandono tácito] de la carga.','tacit abandonment'],
+    ['Mercancía perecedera','la que se echa a perder rápido','Causa abandono en 3 días; hasta 45 si el recinto puede conservarla (art. 29).','La [Mercancía perecedera] tiene solo tres días.','perishable goods'],
+    ['Transportista','quien lleva la mercancía y también responde','Debe transmitir la información antes de llegar y permitir la inspección (art. 20).','El [Transportista] avisa electrónicamente antes del arribo.','carrier'],
+    ['Transbordo','pasar la carga de un transporte a otro','Solo en lugar autorizado, día y hora hábil (art. 10).','El [Transbordo] del buque se hizo en Manzanillo.','transshipment']],
+  fix:[
+    ['La regla general para el abandono es de ___ meses.','dos',['seis','doce','cinco'],'Artículo 29. En exportación son tres.'],
+    ['Una carga de fruta causa abandono en ___ días si no hay dónde conservarla.','tres',['treinta','sesenta','quince'],'Es perecedera: artículo 29.'],
+    ['Al vencer el plazo te notifican y tienes ___ días para retirarla.','quince',['dos','noventa','cien'],'Artículo 32. En casos urgentes son tres.'],
+    ['En importación por mar el almacenaje gratis dura ___ días.','siete',['uno','treinta','quince'],'Artículo 15. Por otras vías son dos.']],
+  quiz:[
+    ['¿Desde cuándo corre el plazo en tráfico marítimo?','Desde el día siguiente a terminar la descarga',['Desde que zarpó','Desde la compra','Desde el pago'],'Artículo 30. En los demás casos, desde el día siguiente a entrar al almacén.'],
+    ['¿Qué diferencia hay entre recinto fiscal y fiscalizado?','El primero lo maneja la autoridad; el segundo, un particular autorizado',['El tamaño','El color de la barda','Ninguna'],'Artículo 14.'],
+    ['Se vence el plazo de dos meses. ¿Pierdes la carga ese mismo día?','No, primero te notifican y tienes 15 días',['Sí, de inmediato','Sí, si es lunes','No, nunca se pierde'],'Artículo 32.'],
+    ['La mercancía se perdió en el recinto por culpa de la aduana. ¿Quién responde?','El Fisco Federal, si lo pides dentro de 2 años',['Nadie','El chofer','El banco'],'Artículo 28.']],
+  pasos:[
+    ['Ordena cómo se llega al abandono',['La mercancía entra al almacén','Corren los dos meses','La autoridad notifica','Pasan 15 días sin retirarla','Pasa al Fisco Federal']],
+    ['Ordena los plazos de abandono, del más corto al más largo',['Perecederos','Importación en general','Exportación']]],
+  caso:['Los juguetes olvidados','Un importador trae juguetes por barco a Manzanillo. La descarga terminó el 1 de marzo y no ha juntado el dinero para pagar.',[
+    ['¿Cuántos días de almacenaje gratis tiene?','Siete',['Dos','Quince','Treinta'],'Es importación por mar: artículo 15.'],
+    ['¿Desde qué día se cuenta el plazo de abandono?','Desde el 2 de marzo',['Desde que pagó al proveedor','Desde el 1 de enero','Desde que zarpó'],'Artículo 30: el día siguiente a terminar la descarga.'],
+    ['¿En cuánto tiempo cae en abandono?','En dos meses',['En tres días','En un año','En una semana'],'No es exportación ni perecedero: aplica la regla general del artículo 29.'],
+    ['Le llega la notificación. ¿Qué puede hacer?','Retirarla en 15 días, cumpliendo y pagando',['Nada','Pedir otro año','Venderla en el recinto'],'Artículo 32.']]] },
+
+{ id:'l3', place:'Nogales', title:'El despacho, paso por paso', level:'Básico', goal:'Seguir un despacho y citar el artículo de cada etapa.',
+  guide:[
+    ['Qué es el despacho','El conjunto de actos y formalidades para que una mercancía entre o salga (art. 35).'],
+    ['Quién puede hacerlo','El importador o exportador por su cuenta, o por medio de un agente o agencia aduanal (art. 40).'],
+    ['Pagar primero, revisión después','Las contribuciones se pagan antes de activar el mecanismo de selección (art. 83). Él decide si hay reconocimiento o no (art. 43).'],
+    ['Que no te revisen no te libra','Aunque salga libre, la autoridad puede comprobar la operación después (art. 43).']],
+  terms:[
+    ['Despacho aduanero','actos y formalidades para que entre o salga la carga','Se hace en el sistema electrónico aduanero (art. 35).','El [Despacho aduanero] terminó sin observaciones.','customs clearance'],
+    ['Anexos del pedimento','documentos que se transmiten junto con él','Valor, transporte, regulaciones no arancelarias y origen, entre otros (art. 36-A).','Los [Anexos del pedimento] incluyen la prueba de origen.','supporting documents'],
+    ['Pedimento consolidado','uno solo que junta varias operaciones','Es para un mismo contribuyente, en los casos que marca la ley (arts. 37 y 37-A).','La maquiladora usa [Pedimento consolidado] cada semana.','consolidated declaration'],
+    ['Representante legal','persona que despacha por una empresa sin agente','Debe ser mexicana, con relación laboral, experiencia y al corriente en impuestos (art. 40).','La empresa despacha con su [Representante legal] autorizado.','legal representative'],
+    ['Mecanismo de selección','sistema que decide si se revisa la carga','Se activa después de pagar (arts. 2, fr. VIII, y 43).','El [Mecanismo de selección] dio luz verde.','automated selection mechanism'],
+    ['Reconocimiento aduanero','revisión de la mercancía y sus documentos','Si todo está bien, se entrega de inmediato (art. 43).','En el [Reconocimiento aduanero] contaron las piezas.','customs inspection'],
+    ['Toma de muestras','se separa una parte para analizarla','Se usa en mercancía difícil de identificar o peligrosa (art. 45).','Hicieron [Toma de muestras] del polvo químico.','sampling'],
+    ['Consulta de clasificación','pregunta a la autoridad si dudas de la fracción','Se hace antes de la operación; mientras, puedes despachar pagando la tasa más alta (art. 47).','Presentó una [Consulta de clasificación] por el producto nuevo.','classification ruling request'],
+    ['Manifestación de valor','declaración de cómo se llegó al valor','Se transmite antes del despacho y bajo protesta de decir verdad (arts. 59 y 59-A).','La [Manifestación de valor] explica qué incluye el precio.','value declaration'],
+    ['Expediente electrónico','archivo con todo lo de cada pedimento','Lo deben conservar el importador y el agente (arts. 59 y 162).','Guarda el [Expediente electrónico] de cada operación.','electronic file'],
+    ['Rectificación','corregir datos de un pedimento','Libre antes de activar el mecanismo; después tiene límites (art. 89).','Hicieron la [Rectificación] del peso antes de pasar.','amendment'],
+    ['Padrón','registro necesario para importar','Hay uno general y otros por sector (art. 59).','Lo suspendieron del [Padrón] por no estar localizable.','importer registry']],
+  fix:[
+    ['Las contribuciones se pagan ___ de activar el mecanismo de selección.','antes',['después','al año','nunca'],'Artículo 83.'],
+    ['Puedes corregir el pedimento libremente antes de activar el ___.','mecanismo de selección',['motor','seguro','contrato'],'Artículo 89.'],
+    ['Si dudas de la fracción, haces una consulta ___ de importar.','antes',['después','un año después','en lugar'],'Artículo 47.'],
+    ['Una empresa puede despachar sin agente por medio de un ___.','representante legal',['chofer','vendedor','testigo'],'Artículo 40.']],
+  quiz:[
+    ['Salió verde y te fuiste. ¿El SAT puede revisar después?','Sí, no pierde sus facultades de comprobación',['No, ya pasó','Solo el mismo día','Solo si tú lo pides'],'Artículo 43.'],
+    ['Tu consulta de clasificación tarda. ¿Puedes importar mientras?','Sí, pagando la tasa más alta posible',['No, hasta que respondan','Sí, sin pagar','Solo por correo'],'Artículo 47. Si pagaste de menos, ajustas; no hay sanción.'],
+    ['¿Qué documento explica cómo se formó el valor?','La manifestación de valor',['La carta porte','El padrón','El certificado de origen'],'Artículos 59 y 59-A.'],
+    ['Ya te están haciendo el reconocimiento y ves un error. ¿Puedes rectificar en ese momento?','No, hay que esperar a que concluya sin irregularidades',['Sí, cuando quieras','Sí, de palabra','Sí, si es viernes'],'Artículo 89.']],
+  pasos:[
+    ['Ordena el despacho',['Reunir los documentos','Transmitir el pedimento','Pagar contribuciones','Activar la selección','Retirar la mercancía']],
+    ['Ordena una consulta de clasificación',['Dudas de la fracción','Presentas la consulta','Despachas con la tasa más alta','Llega la respuesta','Ajustas la diferencia']]],
+  caso:['La empresa sin agente','Una empresa de Nogales quiere importar herramienta sin contratar agente aduanal. Su contador, mexicano y con ocho años en comercio exterior, trabaja ahí.',[
+    ['¿La ley lo permite?','Sí, por medio de un representante legal',['No, el agente es obligatorio','Solo si es el dueño','Solo en exportación'],'Artículo 40.'],
+    ['¿El contador puede ser el representante?','Sí, si está al corriente en sus impuestos',['No, debe ser abogado','No, debe ser extranjero','Solo por un día'],'El artículo 40 pide nacionalidad, relación laboral, experiencia y estar al corriente.'],
+    ['Antes de activar la selección ven mal el peso. ¿Qué hacen?','Rectifican el pedimento',['Lo dejan así','Cancelan la compra','Pagan multa'],'Artículo 89: antes de activar es libre.'],
+    ['Sale reconocimiento y todo coincide. ¿Qué sigue?','Se entrega la mercancía de inmediato',['Se queda dos meses','Se paga otra vez','Se manda al SAT'],'Artículo 43.']]] },
+
+{ id:'l4', place:'Ciudad Juárez', title:'Valor, impuestos y quién responde', level:'Intermedio', goal:'Explicar sobre qué se calcula el impuesto y quién lo debe.',
+  guide:[
+    ['Dos impuestos','El general de importación y el general de exportación (art. 51). Se calculan aplicando la cuota de la fracción a la base gravable (art. 80).'],
+    ['La base','En importación es el valor en aduana, casi siempre el valor de transacción: lo que pagas por la mercancía, más los incrementables (arts. 64 y 65).'],
+    ['Si no sirve el precio','Hay otros métodos y van en orden: idénticas, similares, precio unitario de venta, reconstruido y residual (art. 71).'],
+    ['No solo paga el importador','Hay responsables solidarios: el agente, el transportista y otros pueden responder por lo que se debe (art. 53).']],
+  terms:[
+    ['Impuesto general de importación','lo que se paga por meter mercancía','Se le dice IGI y sale de la tarifa (art. 51).','El [Impuesto general de importación] depende de la fracción.','general import duty'],
+    ['Base gravable','cantidad sobre la que se calcula el impuesto','En importación es el valor en aduana (art. 64).','La [Base gravable] fue de 200 mil pesos.','taxable base'],
+    ['Valor de transacción','precio pagado por la mercancía más lo que se le suma','Es el primer método y el más usado (art. 64).','Usaron el [Valor de transacción] porque no había vinculación.','transaction value'],
+    ['Incrementables','gastos que se suman al precio','Flete y seguro hasta la entrada, embalaje, comisiones y regalías, entre otros (art. 65).','El flete marítimo es uno de los [Incrementables] del valor.','additions to value'],
+    ['No incrementables','gastos que no se suman si van separados','Instalación, flete después de entrar e impuestos en México (art. 66).','La instalación está entre los [No incrementables] si viene aparte.','non-dutiable charges'],
+    ['Vinculación','relación entre comprador y vendedor','Si influye en el precio, no se puede usar el valor de transacción (art. 67).','Hay [Vinculación] porque el proveedor es su filial.','relationship between parties'],
+    ['Mercancías idénticas','iguales en todo y del mismo país','Se usan para comparar valor; si hay varios, se toma el más bajo (art. 72).','Compararon con [Mercancías idénticas] del mismo país.','identical goods'],
+    ['Métodos de valoración','caminos para fijar el valor, en orden','El importador solo puede invertir el precio unitario de venta y el reconstruido (art. 71).','Los [Métodos de valoración] se aplican en orden.','valuation methods'],
+    ['Responsable solidario','quien también debe pagar aunque no sea el dueño','Incluye agentes y transportistas. Responde por contribuciones y accesorios, no por multas (art. 53).','El agente aduanal es [Responsable solidario] del pago.','jointly liable party'],
+    ['Exención','caso en que la ley no cobra el impuesto','Equipaje, menaje y ciertas donaciones, entre otros (art. 61).','El equipaje del pasajero tiene [Exención] de impuestos.','exemption'],
+    ['Cuenta aduanera de garantía','depósito que asegura lo que podrías deber','Se usa, por ejemplo, si declaras menos que el precio estimado (arts. 84-A y 86-A).','Depositó en una [Cuenta aduanera de garantía] por el precio estimado.','customs guarantee account'],
+    ['Fecha aplicable','día que decide qué tasa te toca','En importación, el del arribo o cruce; en exportación, el de presentación (art. 56).','La [Fecha aplicable] fue la del cruce, antes del aumento.','applicable date']],
+  fix:[
+    ['La base gravable de la importación es el ___ en aduana.','valor',['peso','color','volumen'],'Artículo 64.'],
+    ['El flete hasta la entrada a México ___ al valor.','se suma',['se resta','no afecta','se divide'],'Es incrementable: artículo 65.'],
+    ['La instalación de la máquina en México no se suma si viene ___ del precio.','separada',['junta','escondida','pagada'],'Artículo 66.'],
+    ['El responsable solidario responde por contribuciones y accesorios, pero no por ___.','multas',['impuestos','recargos','cuotas'],'Artículo 53.']],
+  quiz:[
+    ['Compras a tu empresa hermana a mitad de precio. ¿Problema?','Sí, la vinculación pudo influir en el precio',['No, es negocio','Solo si es fruta','Solo en exportación'],'Artículo 67: habría que usar otro método.'],
+    ['No se puede usar el valor de transacción. ¿Cuál sigue?','El de mercancías idénticas',['El residual','El que quieras','El reconstruido'],'Artículo 71: van en orden.'],
+    ['El arancel subió un día después de que tu camión cruzó. ¿Qué tasa pagas?','La del día del cruce',['La nueva','El promedio','Ninguna'],'Artículo 56.'],
+    ['¿Cuál es la base en exportación?','El valor comercial en el lugar de venta, sin flete ni seguro',['El valor en aduana con flete','El peso','El precio en el extranjero'],'Artículo 79.']],
+  pasos:[
+    ['Ordena los métodos de valoración',['Valor de transacción','Mercancías idénticas','Mercancías similares','Precio unitario de venta','Valor reconstruido','Residual']],
+    ['Ordena el cálculo del impuesto',['Precio pagado','Sumar incrementables','Obtener el valor en aduana','Aplicar la cuota de la fracción']]],
+  caso:['La máquina con instalación','Una fábrica compra una máquina por 100,000 pesos. Aparte paga 10,000 de flete hasta Ciudad Juárez y 8,000 de instalación en la planta. La factura separa cada cosa.',[
+    ['¿Cuánto es el valor en aduana?','110,000 pesos',['100,000 pesos','118,000 pesos','108,000 pesos'],'Precio más flete hasta la entrada (art. 65). La instalación separada no entra (art. 66).'],
+    ['Si la instalación viniera en el precio, sin separar, ¿qué pasaría?','Quedaría dentro del valor',['Se restaría igual','No se podría importar','Pagaría doble'],'El artículo 66 pide que esté separada.'],
+    ['El importador no paga. ¿Quién más puede responder?','El agente aduanal, como responsable solidario',['El vendedor','El instalador','El banco'],'Artículo 53.'],
+    ['¿Sobre qué se aplica la cuota de la fracción?','Sobre la base gravable',['Sobre el flete','Sobre la instalación','Sobre el IVA'],'Artículo 80.']]] },
+
+{ id:'l5', place:'Matamoros', title:'Regímenes aduaneros', level:'Intermedio', goal:'Elegir el régimen correcto y saber cuánto puede durar.',
+  guide:[
+    ['Qué es un régimen','Es el destino que le das a la mercancía. Se declara en el pedimento (arts. 90 y 91).'],
+    ['Los seis','Definitivos, temporales, depósito fiscal, tránsito, elaboración en recinto fiscalizado y recinto fiscalizado estratégico (art. 90).'],
+    ['Definitivo o temporal','Definitivo: se queda sin límite y paga (arts. 95 y 96). Temporal: por un tiempo y, en general, sin pagar impuestos al comercio exterior (art. 104).'],
+    ['Pasarse del plazo sale caro','Si la mercancía temporal no regresa a tiempo, se considera ilegalmente en el país (art. 106).']],
+  terms:[
+    ['Régimen aduanero','destino que se le da a la mercancía','Hay seis y se elige en el pedimento (arts. 90 y 91).','El [Régimen aduanero] se declara en el pedimento.','customs regime'],
+    ['Importación definitiva','entra para quedarse sin límite de tiempo','Paga impuestos y cumple regulaciones (arts. 95 y 96).','La ropa entró en [Importación definitiva] para venderse.','definitive import'],
+    ['Exportación definitiva','sale para quedarse fuera sin límite de tiempo','Si regresa igual dentro de 1 año, no paga impuesto de importación (arts. 102 y 103).','El tequila salió en [Exportación definitiva] a España.','definitive export'],
+    ['Importación temporal','entra por un tiempo y con un fin específico','Sí cumple regulaciones no arancelarias (art. 104).','El equipo del concierto entró en [Importación temporal].','temporary import'],
+    ['Exportación temporal','sale para regresar igual o transformada','Hasta 2 años si va a transformarse o repararse (arts. 113 y 117).','La turbina salió en [Exportación temporal] para repararse.','temporary export'],
+    ['Depósito fiscal','almacén donde guardas sin pagar todavía','Pagas al retirarla; puede estar hasta 24 meses (arts. 119 y 119-A).','Guardaron los vinos en [Depósito fiscal] y los sacan por partes.','bonded warehousing'],
+    ['Tránsito interno','mover la carga de una aduana a otra en México','Por ejemplo, de la frontera a una aduana interior (arts. 124 a 129).','La carga va en [Tránsito interno] de Matamoros a Toluca.','internal transit'],
+    ['Tránsito internacional','cruza México con destino a otro país','Va por rutas y plazos que fija el SAT (arts. 130 a 132).','El contenedor cruza en [Tránsito internacional] hacia Guatemala.','international transit'],
+    ['Recinto fiscalizado estratégico','zona autorizada para guardar, transformar o distribuir','Sin pagar contribuciones al entrar, salvo excepciones; hasta 2 años (arts. 135-A a 135-C).','La fábrica opera en un [Recinto fiscalizado estratégico].','strategic bonded zone'],
+    ['Desistimiento','echarse para atrás en el régimen elegido','Procede antes de activar la selección automatizada (art. 93).','Pidió el [Desistimiento] antes de activar la selección.','withdrawal'],
+    ['Retorno','regresar la mercancía al extranjero o a México','Es lo que termina un régimen temporal.','El [Retorno] del equipo se hizo antes de seis meses.','return'],
+    ['Regularización','poner en orden mercancía que está sin cumplir','Se importa en definitiva y se paga, si la autoridad no ha empezado a revisar (art. 101).','Con la [Regularización] pagó lo que debía por la máquina.','regularization']],
+  fix:[
+    ['La mercancía en depósito fiscal puede permanecer hasta ___ meses.','24',['3','6','60'],'Artículo 119-A.'],
+    ['Las materias primas de una maquiladora pueden estar hasta ___ meses.','18',['3','6','48'],'Artículo 108, fracción I.'],
+    ['Los contenedores en importación temporal pueden estar hasta ___ años.','10',['1','2','30'],'Artículo 106, fracción VI. Para maquiladoras, el artículo 108 da 2 años.'],
+    ['Exportar algo para repararlo es una exportación ___.','temporal',['definitiva','prohibida','virtual'],'Artículo 117: hasta 2 años.']],
+  quiz:[
+    ['Un grupo trae sus instrumentos para tres conciertos. ¿Qué régimen usa?','Importación temporal',['Importación definitiva','Depósito fiscal','Tránsito internacional'],'Eventos culturales: hasta 1 año, artículo 106, fracción III.'],
+    ['Quieres guardar vino y pagar conforme lo vendes. ¿Qué te sirve?','Depósito fiscal',['Exportación temporal','Tránsito interno','Regularización'],'Pagas al retirar: artículos 119 y 120.'],
+    ['Importaste algo y salió defectuoso. ¿Cuánto tiempo tienes para regresarlo sin pagar impuesto de exportación?','3 meses, o 6 si es maquinaria',['1 semana','5 años','No se puede'],'Artículo 97.'],
+    ['Se te venció la temporal y nadie te ha revisado. ¿Qué puedes hacer?','Regularizar: importar en definitiva y pagar',['Esconderla','Esperar','Venderla'],'Artículo 101. Ya con revisión iniciada no procede.']],
+  pasos:[
+    ['Ordena los plazos de importación temporal, de menor a mayor',['Remolques','Muestras','Eventos culturales','Casas rodantes','Aeronaves de línea']],
+    ['Ordena un depósito fiscal',['Se elige el régimen','La carga llega al almacén','Se guarda hasta 24 meses','Se pagan contribuciones','Se retira']]],
+  caso:['El festival','Un festival en Monterrey trae de Texas bocinas y luces para un evento de tres días. Los organizadores dudan si pagar impuestos.',[
+    ['¿Qué régimen conviene?','Importación temporal',['Importación definitiva','Tránsito internacional','Depósito fiscal'],'Van a regresar en el mismo estado: artículos 104 y 106.'],
+    ['¿Cuánto tiempo puede estar el equipo?','Hasta 1 año',['Hasta 3 días','Hasta 10 años','Sin límite'],'Eventos culturales: artículo 106, fracción III.'],
+    ['¿Pagan impuestos al comercio exterior?','No, como regla general',['Sí, el doble','Sí, siempre','Solo el flete'],'Artículo 104. Sí deben cumplir las regulaciones no arancelarias.'],
+    ['Al terminar quieren vender las luces a un bar. ¿Pueden, así como están?','No, lo temporal no se puede vender',['Sí, sin problema','Sí, si es barato','Sí, con recibo'],'Artículo 105. Primero tendrían que cambiar a definitiva y pagar.']]] },
+
+{ id:'l6', place:'Progreso', title:'Revisión, embargo y multas', level:'Avanzado', goal:'Defender una mercancía embargada sin que se te pase un plazo.',
+  guide:[
+    ['Qué puede hacer la autoridad','Revisar pedimentos, pedir documentos, hacer visitas, verificar mercancía en transporte, embargar y sancionar (art. 144).'],
+    ['El PAMA','Es el procedimiento que empieza cuando te embargan. Se levanta un acta y tienes 10 días hábiles para pruebas y alegatos (art. 150).'],
+    ['Cómo termina','La autoridad resuelve en 4 meses desde que el expediente está completo. Si no lo hace, queda sin efectos lo que le dio inicio (art. 153).'],
+    ['Nuevo en 2027','Desde el 1 de enero de 2027, declarar menos que el valor de mercancías idénticas o similares puede causar embargo, según las reglas que publique la autoridad (art. 151, fr. VII).']],
+  terms:[
+    ['Facultades de comprobación','poderes para revisar si cumpliste','Incluyen auditorías, visitas y revisión de pedimentos (art. 144).','El SAT ejerció sus [Facultades de comprobación] dos años después.','audit powers'],
+    ['Legal estancia','que la mercancía extranjera esté bien en México','Se prueba con pedimento, comprobante fiscal u otro documento de la ley (art. 146).','Con el pedimento probó la [Legal estancia] del equipo.','lawful presence of goods'],
+    ['PAMA','procedimiento que inicia con el embargo','Procedimiento Administrativo en Materia Aduanera (arts. 150 a 153).','El [PAMA] empezó con el acta de embargo.','customs administrative procedure'],
+    ['Embargo precautorio','retener la mercancía mientras se aclara','La ley dice en qué casos procede (art. 151).','Hubo [Embargo precautorio] porque no traían pedimento.','precautionary seizure'],
+    ['Acta de inicio','documento con el que arranca el PAMA','Dice los hechos, describe la carga y da 10 días hábiles para defenderse (art. 150).','En el [Acta de inicio] anotaron 40 cajas sin declarar.','initial record'],
+    ['Alegatos','argumentos con los que te defiendes','Se presentan con las pruebas en 10 días hábiles (art. 150).','Presentó [Alegatos] y la factura original.','arguments'],
+    ['Sustitución del embargo','cambiar la mercancía por una garantía','No procede en todos los casos (art. 154).','Pidió la [Sustitución del embargo] para recuperar su carga.','release under guarantee'],
+    ['Subvaluación','declarar menos de lo que vale','Puede causar embargo si está debajo del valor de idénticas o similares (art. 151, fr. VII).','La [Subvaluación] se nota al comparar con productos similares.','undervaluation'],
+    ['Infracción','incumplir la ley, con sanción administrativa','Omitir impuestos o no tener permisos, por ejemplo (art. 176).','No acreditar el permiso es una [Infracción] del artículo 176.','violation'],
+    ['Multa','cantidad que se paga por la infracción','Por omitir impuestos va del 130% al 150% de lo omitido (art. 178, fr. I).','La [Multa] fue de 140 por ciento de lo omitido.','fine'],
+    ['Visita domiciliaria','revisión en el domicilio de la empresa','Si hallan mercancía sin comprobar, hay 10 días para acreditarla (art. 155).','En la [Visita domiciliaria] pidieron los pedimentos.','on-site audit'],
+    ['Recurso de revocación','defensa ante la misma autoridad','Es optativo antes de ir al tribunal (art. 203).','Interpuso [Recurso de revocación] contra la multa.','administrative appeal']],
+  fix:[
+    ['En el PAMA tienes ___ días hábiles para pruebas y alegatos.','10',['3','30','90'],'Artículo 150.'],
+    ['La resolución debe salir en ___ meses desde que se integra el expediente.','4',['1','12','24'],'Artículo 153.'],
+    ['Por omitir impuestos la multa va del 130% al ___ de lo omitido.','150%',['10%','50%','500%'],'Artículo 178, fracción I.'],
+    ['Mercancía no declarada de más del ___ del valor declarado causa embargo.','10%',['1%','50%','90%'],'Artículo 151, fracción IV.']],
+  quiz:[
+    ['La autoridad no resolvió en 4 meses con el expediente completo. ¿Qué pasa?','Queda sin efectos lo que inició el procedimiento',['Pierdes la carga','Empieza otra vez','Pagas el doble'],'Artículo 153.'],
+    ['Te paran en carretera con mercancía extranjera. ¿Qué muestras?','El pedimento o un comprobante que pruebe su legal estancia',['Tu licencia','Una foto','Nada'],'Artículo 146. En traslado, el comprobante lleva complemento carta porte.'],
+    ['Quieres pelear una multa. ¿Es obligatorio el recurso de revocación?','No, puedes ir directo al tribunal',['Sí, siempre','Solo los lunes','No hay defensa'],'Artículo 203: es optativo.'],
+    ['¿Qué multa tiene importar mercancía prohibida?','Del 250% al 300% de su valor comercial',['Del 5%','Una advertencia','Del 20%'],'Artículo 178, fracción III.']],
+  pasos:[
+    ['Ordena un PAMA',['Detectan la irregularidad','Embargan la mercancía','Levantan el acta de inicio','Presentas pruebas y alegatos','Se dicta la resolución']],
+    ['Ordena tu defensa contra una multa',['Te notifican la resolución','Revisas el fundamento','Presentas el recurso de revocación','Acudes al tribunal']]],
+  caso:['Las cajas de más','En el reconocimiento encuentran que un importador declaró 100,000 pesos de playeras, pero vienen además 25,000 pesos en gorras que no aparecen en el pedimento.',[
+    ['¿Procede el embargo?','Sí, lo no declarado pasa del 10%',['No, es poco','No, son gorras','Solo si es de noche'],'Es el 25% de lo declarado: artículo 151, fracción IV.'],
+    ['¿Con qué documento empieza el procedimiento?','Con el acta de inicio',['Con una llamada','Con la factura','Con el recurso'],'Artículo 150.'],
+    ['Le notificaron hoy. ¿Cuánto tiene para defenderse?','10 días hábiles',['24 horas','4 meses','Un año'],'Artículo 150.'],
+    ['¿Qué error le habría evitado un previo?','Notar que venían gorras sin declarar',['Pagar flete','Tener padrón','Firmar'],'Con el artículo 25 podía revisar la carga antes de declararla.']]] },
+
+{ id:'l7', place:'Tapachula', title:'El agente aduanal', level:'Avanzado', goal:'Explicar cómo se obtiene, se conserva y se pierde una patente.',
+  guide:[
+    ['Quién la da','La Secretaría de Hacienda otorga la patente; el Consejo Aduanero decide sobre su otorgamiento, suspensión y cancelación (arts. 159 y 159 bis).'],
+    ['Qué se pide','Ser mexicano por nacimiento, título, más de 5 años de experiencia aduanera, estar al corriente en impuestos y pasar los exámenes (art. 159).'],
+    ['Ya no es para siempre','Dura 20 años y se puede prorrogar. Además hay que certificarse cada 3 años (art. 159).'],
+    ['Responde por lo que declara','Por la veracidad de los datos, el régimen, la clasificación y las contribuciones (art. 54).']],
+  terms:[
+    ['Patente','autorización personal para ser agente aduanal','No se transfiere ni se hereda. Dura 20 años (art. 159).','La [Patente] es personal e intransferible.','customs broker license'],
+    ['Consejo Aduanero','órgano que decide sobre patentes y agencias','Lo forman Hacienda, el SAT, la ANAM y la Secretaría Anticorrupción (art. 159 bis).','El [Consejo Aduanero] aprobó la nueva patente.','Customs Council'],
+    ['Certificación','evaluación periódica para seguir siendo agente','Cada 3 años (art. 159).','Le toca su [Certificación] este año.','certification'],
+    ['Aduana de adscripción','aduana donde trabaja el agente','Puede pedir hasta 3 adicionales (art. 161).','Su [Aduana de adscripción] es Tapachula.','assigned customs office'],
+    ['Mandatario','persona que actúa en nombre del agente','Puede designar hasta 5 (art. 163).','El [Mandatario] firmó el pedimento por el agente.','authorized agent'],
+    ['Agencia aduanal','empresa integrada por agentes','Necesita al menos un agente y autorización (arts. 167 y 167-E).','La [Agencia aduanal] tiene tres agentes.','customs brokerage firm'],
+    ['Suspensión','pausa temporal de la patente','Hasta 90 días como regla; solo puede terminar lo ya iniciado (art. 164).','Durante la [Suspensión] no tomó operaciones nuevas.','suspension'],
+    ['Cancelación','pérdida de la patente por una falta grave','Por ejemplo, declarar datos falsos o prestar la patente (art. 165).','Prestar la patente causa su [Cancelación].','revocation'],
+    ['Extinción','fin de la patente sin que sea castigo','Por dejar de ejercerla más de 6 meses, entre otras causas (art. 166).','No despachó en siete meses y hubo [Extinción] de la patente.','expiration'],
+    ['Encargo','instrucción del cliente para que despachen por él','No se puede pasar a otro sin permiso por escrito (art. 162).','El cliente le dio el [Encargo] por medios electrónicos.','engagement'],
+    ['Representación','facultad de actuar por el importador','El agente es representante legal en los actos del despacho (art. 41).','La [Representación] se puede revocar por escrito.','representation'],
+    ['Prórroga','extender la vigencia de la patente','Se pide en el último año, antes de los últimos 4 meses (art. 159).','Pidió la [Prórroga] diez meses antes de vencer.','extension']],
+  fix:[
+    ['La patente dura ___ años y se puede prorrogar.','20',['3','5','99'],'Artículo 159.'],
+    ['El agente debe certificarse cada ___ años.','3',['1','10','20'],'Artículo 159.'],
+    ['Para la patente se piden más de ___ años de experiencia aduanera.','5',['1','15','25'],'Artículo 159.'],
+    ['La suspensión puede durar hasta ___ días, como regla general.','90',['5','365','700'],'Artículo 164.']],
+  quiz:[
+    ['Un agente muere. ¿Su hijo hereda la patente?','No, es personal e intransferible',['Sí, automáticamente','Sí, si estudia','Sí, por 20 años'],'Artículo 159. El mandatario solo termina lo ya pagado (art. 166).'],
+    ['¿Qué pasa si le presta su patente a un amigo?','Se la cancelan',['Nada','Lo felicitan','Se divide'],'Artículo 165.'],
+    ['El agente puso mal la clasificación. ¿Responde?','Sí, también responde por ella',['No, solo el cliente','No, nadie','Solo el chofer'],'Artículo 54.'],
+    ['¿Quién desempata una votación en el Consejo Aduanero?','La Secretaría, que lo preside',['El agente','El más antiguo','Se tira una moneda'],'Artículo 159 bis.']],
+  pasos:[
+    ['Ordena el camino a la patente',['Juntar la experiencia','Presentar los exámenes','Resuelve el Consejo','Se otorga la patente','Certificarse a los 3 años']],
+    ['Ordena de menos a más grave para el agente',['Certificación pendiente','Suspensión','Cancelación']]],
+  caso:['La meta de Sofía','Sofía es mexicana por nacimiento, licenciada en comercio internacional y lleva 4 años trabajando en una agencia aduanal. Quiere su patente.',[
+    ['¿Ya cumple la experiencia?','No, necesita más de 5 años',['Sí','Sí, con carta','No se pide experiencia'],'Artículo 159.'],
+    ['Su tío es subadministrador de la aduana donde quiere trabajar. ¿Afecta?','Sí, la ley lo impide hasta el cuarto grado',['No','Le ayuda','Solo si viven juntos'],'Artículo 159: un tío es pariente de tercer grado.'],
+    ['Si la obtiene, ¿cada cuánto se certifica?','Cada 3 años',['Cada mes','Cada 20 años','Nunca'],'Artículo 159.'],
+    ['La obtiene y se va siete meses de viaje sin despachar. ¿Riesgo?','Que se extinga su patente',['Ninguno','Que suba de nivel','Que la multen por turismo'],'Artículo 166: más de 6 meses sin ejercerla.']]] }
+];
+// Artículos clave para practicar de memoria: [artículo, de qué trata]
+window.ARTS = [
+  ['1','A quién obliga la ley y qué se aplica de forma supletoria'],['2','Definiciones, como pedimento y mercancías'],['6','Sistema electrónico y firma electrónica avanzada'],['9','Declarar más de 10,000 dólares en efectivo'],['10','Lugar autorizado, día y hora hábil'],
+  ['14','Recintos fiscales y fiscalizados'],['15','Días de almacenaje gratuito'],['20','Obligaciones de los transportistas'],['29','Plazos de abandono'],['32','Notificación antes del abandono'],
+  ['35','Qué es el despacho aduanero'],['36-A','Anexos del pedimento'],['40','Quién puede promover el despacho'],['43','Selección automatizada y reconocimiento'],['47','Consulta de clasificación arancelaria'],['53','Responsables solidarios'],['54','Responsabilidad del agente aduanal'],['56','Fecha que decide la tasa aplicable'],['59','Obligaciones de quien importa'],
+  ['61','Exenciones de impuestos'],['64','Base gravable: valor en aduana'],['65','Incrementables'],['66','Conceptos no incrementables'],['71','Otros métodos de valoración, en orden'],['83','Cuándo se pagan las contribuciones'],['89','Rectificación del pedimento'],
+  ['90','Lista de regímenes aduaneros'],['96','Importación definitiva'],['102','Exportación definitiva'],['106','Plazos de importación temporal'],['108','Importación temporal para maquiladoras'],['119','Depósito fiscal'],['130','Tránsito internacional'],['135-B','Recinto fiscalizado estratégico'],
+  ['144','Facultades de la autoridad'],['146','Cómo se prueba la legal estancia'],['150','Acta de inicio del PAMA'],['151','Causas de embargo precautorio'],['153','Pruebas y resolución del PAMA'],['154','Sustitución del embargo por garantía'],
+  ['159','Requisitos y vigencia de la patente'],['159 bis','Consejo Aduanero'],['164','Suspensión de la patente'],['165','Cancelación de la patente'],['176','Infracciones de importación y exportación'],['178','Multas de importación y exportación'],['203','Recurso de revocación']
+];
+window.FUENTES_LEY = { fecha:'31 de diciembre de 2026', nota:'Basado en la Ley Aduanera con su última reforma (DOF 23 de octubre de 2026, en vigor el 1 de enero de 2027). Los artículos van resumidos: es material de estudio, no asesoría legal. Para un caso real, revisa el texto completo.', links:[
+  ['Ley Aduanera, texto vigente (Cámara de Diputados)','https://www.diputados.gob.mx/LeyesBiblio/pdf/LAdua.pdf'],
+  ['Qué cambia en 2027: valor y embargo','https://www.mijares.mx/noticias/comercio-exterior---reforma-a-la-ley-aduanera-valoracion-embargo-precautorio-y-sanciones'],
+  ['Cambios de la reforma de 2026','https://www.ey.com/es_mx/technical/tax/boletines-fiscales/reformas-ley-aduanera-para-2026']] };

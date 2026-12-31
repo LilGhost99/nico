@@ -17,15 +17,20 @@ const cap = (t) => t[0].toUpperCase() + t.slice(1);
 const CURSOS = {
   mx: { n: 'México', c: 'México', sub: 'Clasificación arancelaria y aduanas', d: 'En español y desde cero. Aprendes a clasificar mercancía, calcular contribuciones y seguir un pedimento.', units: CURSO_MX, fin: 'Nuevo Laredo', fuentes: FUENTES_MX,
     stops: [['caja', 'Conceptos 1', '4 conceptos nuevos'], ['caja', 'Conceptos 2', '4 conceptos nuevos'], ['caja', 'Conceptos 3', '4 conceptos nuevos'], ['frase', 'Completa', 'Frases y procesos'], ['foco', 'Cómo funciona', 'Situaciones reales'], ['etiqueta', 'Clasifica', 'Productos de verdad'], ['sello', 'Examen', 'Pasa con 80%']] },
+  ley: { n: 'Legislación Aduanera', c: 'México', sub: 'La ley, artículo por artículo', d: 'Aprendes qué dice la Ley Aduanera vigente: plazos, regímenes, multas y agente aduanal, con casos y su artículo.', units: CURSO_LEY, fin: 'Tapachula', fuentes: FUENTES_LEY,
+    stops: [['caja', 'Conceptos 1', '4 conceptos nuevos'], ['caja', 'Conceptos 2', '4 conceptos nuevos'], ['caja', 'Conceptos 3', '4 conceptos nuevos'], ['frase', 'Completa', 'Plazos y procesos'], ['foco', 'Cómo funciona', 'Situaciones reales'], ['chat', 'Resuelve el caso', 'Aplica la ley'], ['sello', 'Examen', 'Pasa con 80%']] },
   us: { n: 'Estados Unidos', c: 'EE. UU.', sub: 'Importar allá, en inglés', d: 'Aprendes cómo se vende y se importa en Estados Unidos, junto con el inglés que se usa.', units: usUnits, fin: 'Chicago', fuentes: FUENTES,
     stops: [['caja', 'Palabras 1', '4 palabras nuevas'], ['caja', 'Palabras 2', '4 palabras nuevas'], ['caja', 'Palabras 3', '4 palabras nuevas'], ['frase', 'Frases', 'Arma y completa'], ['foco', 'Cómo funciona', 'Situaciones reales'], ['chat', 'Conversación', 'Contesta a un cliente'], ['sello', 'Examen', 'Pasa con 80%']] }
 };
+const espanol = (c, L) => L.flatMap((u, ui) => u.terms.map((t, i) => ({ c, id: u.id + ':' + i, ui, en: t[0], es: t[1], def: t[2], s: t[3].replace(/[[\]]/g, ''), gap: t[3].replace(/\[.+?\]/, '___'), x: t[4] })));
 const wordsOf = {
+  ley: espanol('ley', CURSO_LEY),
   us: usUnits.flatMap((u, ui) => u.terms.map((t, i) => ({ c: 'us', id: u.id + ':' + i, ui, en: t[0], es: t[1], def: t[2], s: t[3], ss: t[4] }))),
-  mx: CURSO_MX.flatMap((u, ui) => u.terms.map((t, i) => ({ c: 'mx', id: u.id + ':' + i, ui, en: t[0], es: t[1], def: t[2], s: t[3].replace(/[[\]]/g, ''), gap: t[3].replace(/\[.+?\]/, '___'), x: t[4] })))
+  mx: espanol('mx', CURSO_MX)
 };
+const CLAVES = Object.keys(CURSOS);
 let CURSO, WORDS, byId, STOPS; // los del curso elegido
-const mx = () => S.curso === 'mx';
+const mx = () => S.curso === 'mx', ley = () => S.curso === 'ley', es = () => S.curso !== 'us'; // es: cursos que se estudian en español
 const usar = (c) => { S.curso = c; CURSO = CURSOS[c].units; STOPS = CURSOS[c].stops; WORDS = wordsOf[c]; byId = Object.fromEntries(WORDS.map(w => [w.id, w])); };
 const RETOS = [
   ['Si el proveedor nos hubiera enviado los documentos a tiempo, no habríamos tenido que pagar las demoras.', "If the supplier had sent us the documents on time, we wouldn't have had to pay the demurrage."],
@@ -46,9 +51,9 @@ const RETOS = [
 
 /* ---------- guardado ---------- */
 const KEY = 'nico:v2'; // aquí vive el avance; no cambiarlo. El 'cruce:v1' de antes se dejó intacto cuando todo empezó de cero
-const fresh = () => ({ xp: 0, days: {}, streak: 0, best: 0, last: '', shields: 1, done: {}, skips: { mx: 0, us: 0 }, curso: 'mx', intro: 0, words: {}, miss: [], goal: 30, sfx: true, tap: true, modo: 'auto', mic: true, reto: '', casos: 0, sprint: 0, perfil: null, era: 2 });
+const fresh = () => ({ xp: 0, days: {}, streak: 0, best: 0, last: '', shields: 1, done: {}, skips: { mx: 0, ley: 0, us: 0 }, curso: 'mx', intro: 0, words: {}, miss: [], goal: 30, sfx: true, tap: true, modo: 'auto', mic: true, reto: '', casos: 0, sprint: 0, perfil: null, era: 2 });
 let S = fresh();
-const load = (o) => { S = { ...fresh(), ...o }; if (typeof S.skip === 'number') { S.skips = { mx: 0, us: S.skip }; delete S.skip; } usar(CURSOS[S.curso] ? S.curso : 'mx'); };
+const load = (o) => { S = { ...fresh(), ...o }; if (typeof S.skip === 'number') { S.skips = { mx: 0, us: S.skip }; delete S.skip; } S.skips = { ...fresh().skips, ...S.skips }; usar(CURSOS[S.curso] ? S.curso : 'mx'); };
 try { load(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { load({}); }
 const guarda = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const save = () => { S.t = Date.now(); guarda(); pronto(); };
@@ -84,7 +89,7 @@ const voces = {};
 let ultima = null;
 const pickVoice = () => { const v = window.speechSynthesis?.getVoices() || [], f = (...t) => t.map(x => v.find(x)).find(Boolean) || null; voces.en = f(x => /en[-_]US/i.test(x.lang) && /Samantha|Ava|Allison|Google US|Aria|Jenny/i.test(x.name), x => /en[-_]US/i.test(x.lang), x => /^en/i.test(x.lang)); voces.es = f(x => /es[-_]MX/i.test(x.lang), x => /es[-_](US|419)/i.test(x.lang), x => /^es/i.test(x.lang)); };
 pickVoice(); if (window.speechSynthesis) speechSynthesis.onvoiceschanged = pickVoice;
-const say = (t, slow, lang = mx() ? 'es' : 'en') => {
+const say = (t, slow, lang = es() ? 'es' : 'en') => {
   if (!window.speechSynthesis) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(t); u.lang = lang === 'es' ? 'es-MX' : 'en-US'; if (voces[lang]) u.voice = voces[lang]; u.rate = slow ? .55 : lang === 'es' ? 1 : .92; ultima = u; speechSynthesis.speak(u);
@@ -124,6 +129,8 @@ const mk = {
   speak: w => canMic() ? { k: 'speak', w: w.id, h: 'Dilo en voz alta', a: w.s, why: w.ss } : mk.build(w),
   pairs: ws => ({ k: 'pairs', h: 'Une las parejas', ws }),
   fix: (f) => ({ k: 'pick', h: 'Completa la frase', en: 1, phrase: f[0], a: f[1], o: mix([f[1], ...f[2]]), why: f[3], after: f[0].replace('___', f[1]) }),
+  caso: (u, i) => { const q = u.caso[2][i]; return { k: 'pick', h: u.caso[0], nota: u.caso[1], phrase: q[0], a: q[1], o: mix([q[1], ...q[2]]), why: q[3] }; },
+  arts: (t) => { const o = take(ARTS.filter(x => x !== t), 3); return Math.random() < .5 ? { k: 'pick', h: '¿Qué artículo es?', phrase: t[1], a: 'Art. ' + t[0], o: mix([t, ...o]).map(x => 'Art. ' + x[0]), why: `Artículo ${t[0]}: ${low(t[1])}.` } : { k: 'pick', h: '¿De qué trata?', big: 'Artículo ' + t[0], a: t[1], o: mix([t, ...o]).map(x => x[1]), why: `Artículo ${t[0]}: ${low(t[1])}.` }; },
   quiz: (q) => ({ k: 'pick', h: '¿Cómo funciona?', phrase: q[0], a: q[1], o: mix([q[1], ...q[2]]), why: q[3] }),
   talk: (u, i) => ({ k: 'talk', en: 1, h: u.talk.title, u, i, a: u.talk.lines[i][1], o: mix([u.talk.lines[i][1], ...u.talk.lines[i][2]]), why: u.talk.lines[i][3], after: u.talk.lines[i][1] })
 };
@@ -141,13 +148,14 @@ const lessonMx = (ui, n) => {
   if (n < 3) { const [a, b, c, d] = W.slice(n * 4, n * 4 + 4), z = mix([a, b, c, d]); return [mk.card(a), M.t2d(a), mk.card(b), M.d2t(b), M.gap(a), mk.card(c), M.t2d(c), M.gap(b), mk.card(d), M.d2t(d), mk.pairs([a, b, c, d]), M.gap(c), M.eng(z[0]), M.gap(d), M.type(z[1]), M.d2t(z[2])]; }
   if (n === 3) return mix([...u.fix.map(mk.fix), ...u.pasos.map(M.pasos), ...m.slice(0, 3).map(M.gap), M.type(m[3]), M.type(m[4]), M.eng(m[5])]);
   if (n === 4) return mix([...u.quiz.map(mk.quiz), ...m.slice(0, 3).map(M.d2t), M.t2d(m[3])]);
+  if (n === 5 && u.caso) return u.caso[2].map((q, i) => mk.caso(u, i));
   if (n === 5) return u.clas.flatMap(c => M.clas(c, u.nivel));
   return examMx([ui], 14);
 };
 const examMx = (uis, n) => { const U = uis.map(i => CURSO[i]), W = take(WORDS.filter(w => uis.includes(w.ui)), 8); return mix([...take(U.flatMap(u => u.quiz), 4).map(mk.quiz), ...take(U.flatMap(u => u.fix), 2).map(mk.fix), M.pasos(take(U.flatMap(u => u.pasos), 1)[0]), M.gap(W[0]), M.gap(W[1]), M.gap(W[2]), M.d2t(W[3]), M.d2t(W[4]), M.t2d(W[5]), M.t2d(W[6]), M.type(W[7])]).slice(0, n); };
 const enSay = (t) => { if (S.tap) say(t.replace(/[.,?]$/, '')); };
 const lesson = (ui, n) => {
-  if (mx()) return lessonMx(ui, n);
+  if (es()) return lessonMx(ui, n);
   const u = CURSO[ui], W = WORDS.filter(w => w.ui === ui);
   if (n < 3) {
     const [a, b, c, d] = W.slice(n * 4, n * 4 + 4), m = mix([a, b, c, d]);
@@ -159,13 +167,13 @@ const lesson = (ui, n) => {
   return exam([ui], 14);
 };
 const exam = (uis, n) => {
-  if (mx()) return examMx(uis, n);
+  if (es()) return examMx(uis, n);
   const U = uis.map(i => CURSO[i]), W = take(WORDS.filter(w => uis.includes(w.ui)), 9);
   return mix([...take(U.flatMap(u => u.quiz), 3).map(mk.quiz), ...take(U.flatMap(u => u.fix), 3).map(mk.fix), mk.es2en(W[0]), mk.es2en(W[1]), mk.def(W[2]), mk.listen(W[3]), mk.listen(W[4]), mk.build(W[5]), mk.build(W[6]), mk.type(W[7]), mk.dict(W[8])]).slice(0, n);
 };
 const review = (ids) => {
   const ws = ids.map(i => byId[i]);
-  const q = ws.map(w => { const b = S.words[w.id]?.b || 0; if (mx()) return M[take(b < 2 ? ['t2d', 'd2t'] : b < 4 ? ['gap', 'd2t', 'eng'] : ['type', 'gap', 'eng'], 1)[0]](w); return mk[b < 2 ? take(['en2es', 'es2en', 'listen'], 1)[0] : b < 4 ? take(['def', 'build', 'type', 'es2en'], 1)[0] : take(['type', 'dict', 'speak', 'build'], 1)[0]](w); });
+  const q = ws.map(w => { const b = S.words[w.id]?.b || 0; if (es()) return M[take(b < 2 ? ['t2d', 'd2t'] : b < 4 ? ['gap', 'd2t', 'eng'] : ['type', 'gap', 'eng'], 1)[0]](w); return mk[b < 2 ? take(['en2es', 'es2en', 'listen'], 1)[0] : b < 4 ? take(['def', 'build', 'type', 'es2en'], 1)[0] : take(['type', 'dict', 'speak', 'build'], 1)[0]](w); });
   if (ws.length >= 4) q.splice(4, 0, mk.pairs(take(ws, Math.min(5, ws.length))));
   return q;
 };
@@ -196,7 +204,7 @@ const sayBtn = (t, slow, lang) => `<button class="say" ${lang ? `data-lang="${la
 let sonando = null;
 document.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (!b) return; const lento = b.dataset.slow || b.classList.contains('mas'); say(b.dataset.say, lento, b.dataset.lang || undefined); suena(b); $$('.say.mas').forEach(x => { if (x !== b) x.classList.remove('mas'); }); if (b.closest('.words,.ing')) { b.classList.add('mas'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('mas'), 3600); } });
 const suena = (b) => { sonando?.classList.remove('suena'); sonando = b; if (!b || b.dataset.slow) return; b.classList.add('suena'); const fin = () => { b.classList.remove('suena'); }; clearTimeout(b._s); b._s = setTimeout(fin, 900 + b.dataset.say.length * 90); if (ultima) ultima.onend = fin; };
-const ask = (x) => `<h2>${esc(x.h)}</h2>` + (x.audio ? `<div class="listen">${sayBtn(x.audio)}${sayBtn(x.audio, 1)}</div>` : '')
+const ask = (x) => `<h2>${esc(x.h)}</h2>` + (x.nota ? `<p class="nota">${esc(x.nota)}</p>` : '') + (x.audio ? `<div class="listen">${sayBtn(x.audio)}${sayBtn(x.audio, 1)}</div>` : '')
   + (x.big ? `<p class="big">${x.say && canSay() ? sayBtn(x.say) : ''}<span>${esc(x.big)}</span></p>` : '')
   + (x.phrase ? `<p class="phrase">${esc(x.phrase).replace('___', '<span aria-label="espacio">______</span>')}</p>` : '');
 
@@ -206,7 +214,7 @@ const next = () => {
   const x = R.q[R.i];
   R.lock = R.slip = false; R.reveal = null;
   views[x.k](x); if (x.k === 'intro') return;
-  { if (x.audio) say(x.audio); else if (x.say && x.k === 'pick' && x.big) say(x.say); else if (x.k === 'card' && !mx()) say(x.w.en); }
+  { if (x.audio) say(x.audio); else if (x.say && x.k === 'pick' && x.big) say(x.say); else if (x.k === 'card' && !es()) say(x.w.en); }
   $('.body').scrollTop = 0;
 };
 const count = (x) => { R.bad++; R.combo = 0; if (x.w && !x.retry) { grade(x.w, false); S.miss = [x.w, ...S.miss.filter(m => m !== x.w)].slice(0, 80); } };
@@ -257,7 +265,7 @@ const choose = (x) => {
     sel.classList.add('no'); sel.disabled = true; sel.setAttribute('aria-pressed', 'false'); sel = null;
     miss(x, 'Esa no es. Elige otra.');
   });
-  B.forEach(b => b.onclick = () => { if (R.lock) return; sel = b; B.forEach(q => q.setAttribute('aria-pressed', q === b)); if (R.sprint) return R.check(); if (x.en) { if (x.lang) S.tap && say(b.textContent, 0, x.lang); else if (!mx()) enSay(b.textContent); } upd(); });
+  B.forEach(b => b.onclick = () => { if (R.lock) return; sel = b; B.forEach(q => q.setAttribute('aria-pressed', q === b)); if (R.sprint) return R.check(); if (x.en) { if (x.lang) S.tap && say(b.textContent, 0, x.lang); else if (!es()) enSay(b.textContent); } upd(); });
 };
 const views = {
   // Antes de empezar: qué vas a aprender y cuánto tarda
@@ -294,7 +302,7 @@ const views = {
     say(L[x.i - 1][1]); choose(x);
   },
   type(x) {
-    frame(ask(x) + `<input type="text" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Tu respuesta" placeholder="${mx() ? 'Escribe aquí' : 'Escribe en inglés'}">`, '<button class="btn" id="chk" disabled>Revisar</button>');
+    frame(ask(x) + `<input type="text" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Tu respuesta" placeholder="${es() ? 'Escribe aquí' : 'Escribe en inglés'}">`, '<button class="btn" id="chk" disabled>Revisar</button>');
     const a = $('#ans');
     arm(() => a.value.trim(), () => {
       const c = close(a.value, x.a);
@@ -370,12 +378,12 @@ const views = {
     stage.onpointercancel = e => { if (!g || e.pointerId !== g.id) return; g.ghost ? drop(false) : g = null; };
   },
   pairs(x) {
-    frame(`<h2>${x.h}</h2><div class="pairs"></div>`, `<p class="mut">${mx() ? 'Toca un concepto y luego su significado' : 'Toca una en inglés y su significado'}</p>`);
+    frame(`<h2>${x.h}</h2><div class="pairs"></div>`, `<p class="mut">${es() ? 'Toca un concepto y luego su significado' : 'Toca una en inglés y su significado'}</p>`);
     const L = mix(x.ws), Q = mix(x.ws), box = $('.pairs'); let sel = null, left = x.ws.length, slip = 0;
-    box.innerHTML = L.map((w, i) => `<button class="opt" data-l="en" data-i="${w.id}">${esc(w.en)}</button><button class="opt" data-l="es" data-i="${Q[i].id}">${esc(mx() ? cap(Q[i].es) : Q[i].es)}</button>`).join('');
+    box.innerHTML = L.map((w, i) => `<button class="opt" data-l="en" data-i="${w.id}">${esc(w.en)}</button><button class="opt" data-l="es" data-i="${Q[i].id}">${esc(es() ? cap(Q[i].es) : Q[i].es)}</button>`).join('');
     $$('.opt', box).forEach(b => b.onclick = () => {
       if (b.classList.contains('gone')) return;
-      if (b.dataset.l === 'en' && !mx()) say(b.textContent);
+      if (b.dataset.l === 'en' && !es()) say(b.textContent);
       if (!sel || sel.dataset.l === b.dataset.l) { sel?.setAttribute('aria-pressed', 'false'); sel = b; b.setAttribute('aria-pressed', 'true'); return; }
       const a = sel; sel = null; a.setAttribute('aria-pressed', 'false');
       const ok = a.dataset.i === b.dataset.i;
@@ -399,7 +407,7 @@ const views = {
     };
   },
   num(x) {
-    frame(`<h2>${esc(x.h)}</h2>${x.html}<p class="phrase">${esc(x.phrase)}</p><label class="money">$<input type="text" id="ans" inputmode="decimal" autocomplete="off" aria-label="Tu respuesta en ${mx() ? 'pesos' : 'dólares'}" placeholder="0.00"></label>`, '<button class="btn" id="chk" disabled>Revisar</button>');
+    frame(`<h2>${esc(x.h)}</h2>${x.html}<p class="phrase">${esc(x.phrase)}</p><label class="money">$<input type="text" id="ans" inputmode="decimal" autocomplete="off" aria-label="Tu respuesta en ${es() ? 'pesos' : 'dólares'}" placeholder="0.00"></label>`, '<button class="btn" id="chk" disabled>Revisar</button>');
     const a = $('#ans'), val = () => parseFloat(a.value.replace(/[^0-9.]/g, ''));
     arm(() => !isNaN(val()), () => { if (Math.abs(val() - x.n) <= Math.max(.02, x.tol || 0)) { a.disabled = true; return settle(true, x); } miss(x, esc(x.hint)); });
     a.oninput = upd;
@@ -440,7 +448,7 @@ const open = (ui) => ui === 0 || ui <= S.skips[S.curso] || !!S.done[lid(ui - 1, 
 const can = (ui, n) => open(ui) && (n === 0 || !!S.done[lid(ui, n - 1)] || !!S.done[lid(ui, n)]);
 const here = () => { for (let u = Math.min(S.skips[S.curso], CURSO.length - 1); u < CURSO.length; u++) for (let n = 0; n < 7; n++) if (!S.done[lid(u, n)]) return [u, n]; for (let u = 0; u < CURSO.length; u++) for (let n = 0; n < 7; n++) if (!S.done[lid(u, n)]) return [u, n]; return null; };
 let nueva = 0; // acaba de abrirse una lección
-const intro = (ui, n, q) => { const u = CURSO[ui], [i, t, d] = STOPS[n]; return { k: 'intro', i, ids: n === 5 && mx() ? u.clas : null, unit: `${u.title}, ${u.place}`, t, n: q.filter(x => x.k !== 'card').length, exam: n === 6, d: n < 3 ? 'Vas a conocer y practicar:' : n === 6 ? `Comprueba que ya puedes: ${u.goal[0].toLowerCase() + u.goal.slice(1)}` : n === 5 && mx() ? 'Te doy un producto y tú encuentras su código, paso a paso. Lee bien la descripción.' : n === 5 ? 'Un cliente te escribe y tú eliges la mejor respuesta.' : n === 4 ? 'Situaciones que te van a pasar en el trabajo. Piensa antes de contestar.' : mx() ? 'Completa frases y pon procesos en orden.' : 'Completa, arma y escribe frases.', list: n < 3 ? WORDS.filter(w => w.ui === ui).slice(n * 4, n * 4 + 4).map(w => mx() ? w.en : `${w.en}: ${w.es}`) : n === 5 && mx() ? u.clas.map(c => CLAS[c].n) : [] }; };
+const intro = (ui, n, q) => { const u = CURSO[ui], [i, t, d] = STOPS[n]; return { k: 'intro', i, ids: n === 5 && mx() ? u.clas : null, unit: `${u.title}, ${u.place}`, t, n: q.filter(x => x.k !== 'card').length, exam: n === 6, d: n < 3 ? 'Vas a conocer y practicar:' : n === 6 ? `Comprueba que ya puedes: ${u.goal[0].toLowerCase() + u.goal.slice(1)}` : n === 5 && mx() ? 'Te doy un producto y tú encuentras su código, paso a paso. Lee bien la descripción.' : n === 5 && ley() ? u.caso[1] : n === 5 ? 'Un cliente te escribe y tú eliges la mejor respuesta.' : n === 4 ? 'Situaciones que te van a pasar en el trabajo. Piensa antes de contestar.' : es() ? 'Completa frases y pon procesos en orden.' : 'Completa, arma y escribe frases.', list: n < 3 ? WORDS.filter(w => w.ui === ui).slice(n * 4, n * 4 + 4).map(w => es() ? w.en : `${w.en}: ${w.es}`) : n === 5 && mx() ? u.clas.map(c => CLAS[c].n) : [] }; };
 const play = (ui, n) => { const q = lesson(ui, n); q.unshift(intro(ui, n, q)); return start({ q, exam: n === 6, xp: n === 6 ? 25 : 10, title: n === 6 ? `${CURSO[ui].place}: examen aprobado` : 'Lección completa', win: p => { S.done[lid(ui, n)] = Math.max(1, p, S.done[lid(ui, n)] || 0); if (n === 6) abierta = null; nueva = 1; } }); };
 const jump = (ui) => start({ q: exam([...Array(ui).keys()], 15), exam: true, xp: 25, title: `Saltaste a ${CURSO[ui].title}`, text: 'Lo anterior sigue abierto por si quieres repasarlo.', win: () => { S.skips[S.curso] = Math.max(S.skips[S.curso], ui); } });
 
@@ -457,7 +465,7 @@ const unir = (a, b) => {
   o.days = mayor(a.days, b.days); o.done = mayor(a.done, b.done); o.skips = mayor(a.skips, b.skips);
   o.words = { ...a.words }; for (const k in b.words) { const w = o.words[k], v = b.words[k]; if (!w || (v.d || '') > (w.d || '') || (v.d === w.d && v.b > w.b)) o.words[k] = v; }
   o.xp = Math.max(a.xp, b.xp, Object.values(o.days).reduce((s, n) => s + n, 0));
-  for (const k of ['best', 'casos', 'sprint', 'clas', 'imp', 'intro']) o[k] = Math.max(a[k] || 0, b[k] || 0);
+  for (const k of ['best', 'casos', 'sprint', 'clas', 'imp', 'arts', 'leyes', 'intro']) o[k] = Math.max(a[k] || 0, b[k] || 0);
   const [p, q] = (a.last || '') >= (b.last || '') ? [a, b] : [b, a]; // p practicó más reciente
   o.perfil = (a.perfil?.t || 0) >= (b.perfil?.t || 0) ? a.perfil || b.perfil : b.perfil;
   o.last = p.last; o.shields = p.last === q.last ? Math.max(p.shields, q.shields) : p.shields;
@@ -492,11 +500,20 @@ const entrar = async (di) => {
   try { di('Abriendo Google…'); const N = window.Nube || await cargaNube(); yo = await N.entrar(); pon(SESION, '1'); di('Buscando tu avance…'); if (!await sinc()) { di(estado); return !!S.intro; } return true; }
   catch (e) { console.warn(e.code || e); trabada = !!falla(e) && navigator.onLine; di(falla(e)); return false; }
 };
-const cuenta = () => yo ? `<h2>Tu cuenta</h2><p>${esc(yo.nombre || 'Hola')}<br><span class="mut">${esc(yo.correo)}</span></p><p class="mut" role="status" id="ce">${esc(estado)}</p><button class="btn sec" id="cs">Cerrar sesión</button><button class="liga" id="cb">Borrar mi cuenta</button>`
+const cuenta = () => yo ? `<h2>Tu cuenta</h2><p>${esc(yo.nombre || 'Hola')}<br><span class="mut">${esc(yo.correo)}</span></p><p class="mut" role="status" id="ce">${esc(estado)}</p>${lee('nico:recuperado') ? '' : '<button class="btn sec" id="cr">Recuperar mi avance de antes</button>'}<button class="btn sec" id="cs">Cerrar sesión</button><button class="liga" id="cb">Borrar mi cuenta</button>`
   : `<h2>Tu cuenta</h2><p>${lee(SESION) ? 'Conectando con tu cuenta. Tu avance se guarda en este teléfono mientras tanto.' : 'Entra con Google para no perder tu avance.'}</p>${lee(SESION) ? '' : '<button class="btn" id="cg">Entrar con Google</button>'}<p class="mut" role="status" id="ce"></p>`;
+// Avance de antes del reinicio: el de este teléfono y el que estaba en la nube, sea cual sea la cuenta de ahora.
+const deAntes = () => { try { const v = JSON.parse(lee('cruce:v1') || 'null'); return v?.xp ? v : null; } catch { return null; } };
+const recuperar = async (di) => {
+  di('Buscando…'); let nube = null; try { nube = yo && await Nube.anterior(); } catch {}
+  const viejos = [deAntes(), nube].filter(v => v?.xp); if (!viejos.length) return di('No hay avance de antes en este teléfono ni en esta cuenta. Ábrelo donde usabas Nico: el mismo teléfono y el mismo navegador.');
+  const antes = S.xp; for (const v of viejos) { const o = { ...fresh(), ...v, t: 1, era: 2, perfil: null, curso: S.curso }; if (typeof v.skip === 'number') { o.skips = { ...fresh().skips, us: v.skip }; delete o.skip; } const p = S.perfil, m = unir(S, o); load({ ...m, perfil: p, curso: S.curso, goal: S.goal, modo: S.modo, intro: 1 }); }
+  pon('nico:recuperado', '1'); save(); render(); await sinc(); $('#ce') && ($('#ce').textContent = `Listo, recuperaste tu avance: de ${antes} a ${S.xp} puntos.`);
+};
 const pinta = () => {
   const c = $('#cuenta'); if (!c) return; c.innerHTML = cuenta(); const di = t => { if ($('#ce')) $('#ce').textContent = t; };
   if ($('#cg')) $('#cg').onclick = async () => { if (await entrar(di)) pinta(); };
+  if ($('#cr')) $('#cr').onclick = () => recuperar(di);
   if ($('#cs')) $('#cs').onclick = async () => { if (!await sinc()) return di('Conéctate a internet antes de cerrar sesión, para no perder lo último.'); await Nube.salir(); yo = null; pon(SESION); puerta(); };
   if ($('#cb')) $('#cb').onclick = () => { sheet('<div><h2>¿Borrar tu cuenta?</h2><p>Se borran tu perfil, tu correo y todo tu avance, en la nube y en este teléfono. No se puede deshacer.</p></div><p role="status" id="bm" class="mut"></p><button class="btn" id="bs">Borrar mi cuenta</button><button class="btn sec" id="bn">Cancelar</button>'); $('#bn').onclick = closeSheet; $('#bs').onclick = async () => { clearTimeout(reloj); $('#bs').disabled = true; $('#bm').textContent = 'Borrando…'; try { await Nube.borrar(); yo = null; pon(DUENO); pon(SESION); pon('cruce:v1'); load(fresh()); guarda(); closeSheet(); puerta(); } catch (e) { $('#bs').disabled = false; $('#bm').textContent = falla(e) || 'No se borró nada.'; } }; };
 };
@@ -516,13 +533,13 @@ addEventListener('online', () => { if (yo) sinc(); else recupera(); });
 let opener;
 const sheet = (html) => { opener = document.activeElement; const s = $('#sheet'); s.innerHTML = `<div role="dialog" aria-modal="true" tabindex="-1">${html}</div>`; s.hidden = false; s.onclick = e => { if (e.target === s) closeSheet(); };  s.firstChild.focus(); };
 const closeSheet = () => { $('#cu')?.classList.remove('abierto'); $('#sheet').hidden = true; window.speechSynthesis?.cancel(); opener?.isConnected && opener.focus(); };
-const guide = (ui) => { const u = CURSO[ui]; sheet(mx() ? `<div><p class="mut">Apuntes</p><h2>${esc(u.title)}</h2></div>` + u.guide.map(g => `<section><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p></section>`).join('') + '<button class="btn" id="ok">Listo</button>' : `<div><p class="mut">Apuntes. Primero léelo en inglés.</p><h2>${esc(u.en)}</h2></div>` + u.guide.map(g => `<section><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p><div class="hear">${sayBtn(g[1])}<details><summary>Ver en español</summary><p>${esc(g[2])}</p></details></div></section>`).join('') + '<button class="btn" id="ok">Listo</button>'); $('#ok').onclick = closeSheet; };
+const guide = (ui) => { const u = CURSO[ui]; sheet(es() ? `<div><p class="mut">Apuntes</p><h2>${esc(u.title)}</h2></div>` + u.guide.map(g => `<section><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p></section>`).join('') + '<button class="btn" id="ok">Listo</button>' : `<div><p class="mut">Apuntes. Primero léelo en inglés.</p><h2>${esc(u.en)}</h2></div>` + u.guide.map(g => `<section><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p><div class="hear">${sayBtn(g[1])}<details><summary>Ver en español</summary><p>${esc(g[2])}</p></details></div></section>`).join('') + '<button class="btn" id="ok">Listo</button>'); $('#ok').onclick = closeSheet; };
 const PARTES = [['ruta', 'Ruta', 'Tus lecciones en orden. Cada unidad tiene siete y termina con un examen.'], ['repaso', 'Repaso', 'Lo que ya viste regresa antes de que se te olvide.'], ['casos', 'Casos', 'Práctica libre: clasifica productos y calcula lo que se paga.'], ['palabras', 'Consulta', 'Los conceptos del curso con buscador. En México, también el mapa de la tarifa.'], ['yo', 'Perfil', 'Tu racha, tus logros, tu cuenta y ajustes.']];
 const partes = () => `<ul class="partes">${PARTES.map(p => `<li><span class="ic">${ic[p[0]]}</span><div><b>${p[1]}</b><p>${p[2]}</p></div></li>`).join('')}</ul>`;
 const ayuda = () => { sheet(`<div><h2>Cómo se usa Nico</h2><p>Haz una lección al día. Con eso avanzas y mantienes tu racha.</p></div>${partes()}<section><h3>Si te equivocas</h3><p>Lo corriges ahí mismo y no pierdes nada. Ese tema regresa en Repaso. Solo el examen es de un intento por pregunta, y lo puedes repetir.</p></section><section><h3>Si ya sabes un tema</h3><p>Toca "Saltar aquí" en una unidad más adelante y haz su examen de entrada.</p></section><section><h3>Atajos</h3><p>Mantén presionado cualquier botón del menú de abajo para ir directo a lo que buscas.</p></section><section><h3>¿Por qué Nico?</h3><p>Por el NICO, el Número de Identificación Comercial. Son los dos dígitos que van después de la fracción arancelaria.</p></section><button class="btn" id="ok">Entendido</button>`); $('#ok').onclick = closeSheet; };
 const hechas = (c) => { const L = CURSOS[c].units; return [L.reduce((n, u) => n + [0, 1, 2, 3, 4, 5, 6].filter(i => S.done[u.id + '-' + i]).length, 0), L.length * 7]; };
 const cursoCard = (c, on) => { const [a, b] = hechas(c); return `<button class="curso ${on ? 'on' : ''}" data-c="${c}" aria-pressed="${!!on}">${flag[c]}<span><b>${CURSOS[c].n}</b><strong>${CURSOS[c].sub}</strong><small>${CURSOS[c].d}</small>${a ? `<em>${a} de ${b} lecciones</em>` : ''}</span></button>`; };
-const elegir = () => { $('#cu').classList.add('abierto'); sheet(`<div><h2>Elige tu curso</h2><p>Puedes cambiar cuando quieras. Tu avance en cada uno se guarda aparte.</p></div><div class="opts">${['mx', 'us'].map(c => cursoCard(c, S.curso === c)).join('')}</div>`); $$('#sheet .curso').forEach(b => b.onclick = () => { usar(b.dataset.c); abierta = null; save(); closeSheet(); tab = 'ruta'; render(true); }); };
+const elegir = () => { $('#cu').classList.add('abierto'); sheet(`<div><h2>Elige tu curso</h2><p>Puedes cambiar cuando quieras. Tu avance en cada uno se guarda aparte.</p></div><div class="opts">${CLAVES.map(c => cursoCard(c, S.curso === c)).join('')}</div>`); $$('#sheet .curso').forEach(b => b.onclick = () => { usar(b.dataset.c); abierta = null; save(); closeSheet(); tab = 'ruta'; render(true); }); };
 
 /* ---------- perfil ---------- */
 const FOTOS = ['inicial', ...Object.keys(D.perfiles)], TONOS = ['lav', 'ama', 'ros', 'men', 'nar', 'cielo'];
@@ -542,7 +559,7 @@ const usaPerfil = () => {
 };
 const editar = () => { sheet(`<h2>Tu perfil</h2>${formPerfil()}<button class="btn" id="pk">Guardar</button>`); const g = usaPerfil(); $('#pk').onclick = () => { if (g()) { closeSheet(); render(); } }; };
 const NIVEL = [[0, 'Aprendiz'], [100, 'Auxiliar'], [300, 'Clasificador'], [700, 'Especialista'], [1500, 'Experto en tarifa'], [3000, 'Leyenda del puerto']];
-const LOGROS = () => { const d = Object.keys(S.done), ex = d.filter(k => k.endsWith('-6')).length, firmes = Object.values(S.words).filter(w => w.b >= 3).length; return [['ruta', 'Primer paso', 'Haz 1 lección', d.length, 1], ['fuego', 'Constante', 'Racha de 7 días', S.best, 7], ['ok', 'Aprobado', 'Pasa 1 examen', ex, 1], ['etiqueta', 'Ojo de lupa', 'Clasifica 10 productos', S.clas || 0, 10], ['foco', 'Buena memoria', '30 conceptos firmes', firmes, 30], ['pesos', 'Buenas cuentas', 'Resuelve 5 cálculos', (S.imp || 0) + S.casos, 5]]; };
+const LOGROS = () => { const d = Object.keys(S.done), ex = d.filter(k => k.endsWith('-6')).length, firmes = Object.values(S.words).filter(w => w.b >= 3).length; return [['ruta', 'Primer paso', 'Haz 1 lección', d.length, 1], ['fuego', 'Constante', 'Racha de 7 días', S.best, 7], ['ok', 'Aprobado', 'Pasa 1 examen', ex, 1], ['etiqueta', 'Ojo de lupa', 'Clasifica 10 productos', S.clas || 0, 10], ['foco', 'Buena memoria', '30 conceptos firmes', firmes, 30], ['pesos', 'Buenas cuentas', 'Resuelve 5 cálculos', (S.imp || 0) + S.casos, 5], ['palabras', 'Con la ley en la mano', 'Practica artículos 5 veces', S.arts || 0, 5], ['chat', 'Buen criterio', 'Resuelve 5 casos', S.leyes || 0, 5]]; };
 
 /* ---------- bienvenida ---------- */
 const bienvenida = () => {
@@ -550,7 +567,7 @@ const bienvenida = () => {
   const pag = [
     ...(S.intro ? [() => [`<div class="cielo">${bot('saluda')}</div><h1>Hola, soy Nico</h1><p>Te enseño comercio exterior desde cero, con lecciones cortas para entender cómo entra y sale la mercancía de un país: qué código le toca, cuánto paga y qué papeles lleva.</p>`, 'Siguiente']] : []),
     () => [`<h1>Haz tu perfil</h1><p>Lo puedes cambiar cuando quieras.</p>${formPerfil()}`, 'Siguiente'],
-    () => [`<h1>¿Qué quieres aprender?</h1><p>Si vas empezando, elige México. Lo puedes cambiar después.</p><div class="opts">${['mx', 'us'].map(x => cursoCard(x, c === x)).join('')}</div>`, 'Siguiente'],
+    () => [`<h1>¿Qué quieres aprender?</h1><p>Si vas empezando, elige México. Lo puedes cambiar después.</p><div class="opts">${CLAVES.map(x => cursoCard(x, c === x)).join('')}</div>`, 'Siguiente'],
     () => [`<h1>Así está organizada</h1>${partes()}`, 'Siguiente'],
     () => [`<h1>¿Cuánto quieres practicar al día?</h1><p>Una lección da de 10 a 15 puntos y dura unos cinco minutos.</p><div class="opts">${[[15, 'Tranquilo', '1 lección al día'], [30, 'Constante', '2 lecciones al día'], [50, 'Intenso', '4 lecciones al día']].map(([v, t, d]) => `<button class="opt meta" data-g="${v}" aria-pressed="${g === v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`, 'Empezar']
   ];
@@ -574,9 +591,9 @@ let abierta = null, vista = 'conceptos';
 const screens = {
   ruta() {
     const h = here(), t = S.days[key()] || 0, n = Math.floor(new Date(key() + 'T12:00') / 864e5), first = Math.floor(new Date('2026-12-30T12:00') / 864e5);
-    const r = RETOS[((n - first) % RETOS.length + RETOS.length) % RETOS.length], did = S.reto === key() + S.curso || (!mx() && S.reto === key());
+    const r = RETOS[((n - first) % RETOS.length + RETOS.length) % RETOS.length], did = S.reto === key() + S.curso || (S.curso === 'us' && S.reto === key());
     const mon = (new Date().getDay() + 6) % 7, wk = [...'LMMJVSD'].map((l, i) => { const k = plus(i - mon); return { l, k, on: !!S.days[k] }; });
-    const reto = mx() ? CLAS[Object.keys(CLAS)[((n - first) % 28 + 28) % 28]] : null;
+    const artHoy = ARTS[((n - first) % ARTS.length + ARTS.length) % ARTS.length], reto = mx() ? CLAS[Object.keys(CLAS)[((n - first) % 28 + 28) % 28]] : null;
     if (abierta === null) abierta = h ? h[0] : -1;
     const u0 = h && CURSO[h[0]], listas = h ? STOPS.filter((_, i) => S.done[lid(h[0], i)]).length : 7;
     const [hl, ht] = hechas(S.curso), hora = new Date().getHours();
@@ -588,11 +605,11 @@ const screens = {
       <div class="duo"><section class="dato d1"><i>${ic.palabras}</i><span>Lecciones</span><b>${hl}<small> de ${ht}</small></b></section><section class="dato d2"><i>${ic.fuego}</i><span>Racha</span><b>${S.streak}<small> ${S.streak === 1 ? 'día' : 'días'}</small></b></section></div>
       <section class="hoy"><div><b>${t >= S.goal ? 'Meta cumplida' : 'Tu meta de hoy'}</b><span>${t} de ${S.goal} puntos</span></div><div class="meter gorda"><i style="width:${Math.min(100, 100 * t / S.goal)}%"></i></div>
         <div class="sem" role="img" aria-label="Días practicados esta semana: ${wk.filter(w => w.on).length}">${wk.map(w => `<i class="${w.on ? 'on' : ''} ${w.k === key() ? 'hoy' : ''}">${w.on ? ic.ok : w.l}</i>`).join('')}</div></section>
-      <section class="reto ${reto ? 'conilus' : 'alto'}">${reto ? `<span class="plato">${D.prod[Object.keys(CLAS).find(k => CLAS[k] === reto)]}</span>` : ''}<div><h3>Reto del día</h3><p>${reto ? `Clasifica: ${esc(low(reto.n))}` : esc(r[0])}</p></div>${did ? `<span class="redondo hecho" role="img" aria-label="Hecho. Mañana hay otro.">${ic.ok}</span>` : `<button class="redondo" id="reto" aria-label="${mx() ? 'Clasificar' : 'Traducir'}">${ic.ir}</button>`}</section>
+      <section class="reto ${reto ? 'conilus' : 'alto'}">${reto ? `<span class="plato">${D.prod[Object.keys(CLAS).find(k => CLAS[k] === reto)]}</span>` : ''}<div><h3>Reto del día</h3><p>${reto ? `Clasifica: ${esc(low(reto.n))}` : ley() ? `¿Qué artículo es? ${esc(artHoy[1])}` : esc(r[0])}</p></div>${did ? `<span class="redondo hecho" role="img" aria-label="Hecho. Mañana hay otro.">${ic.ok}</span>` : `<button class="redondo" id="reto" aria-label="${mx() ? 'Clasificar' : ley() ? 'Contestar' : 'Traducir'}">${ic.ir}</button>`}</section>
       <h2>Tu ruta</h2><div class="ruta">`
       + CURSO.map((u, ui) => {
         const ok = open(ui), dn = STOPS.filter((_, i) => S.done[lid(ui, i)]).length;
-        return `<details class="uni ${abierta === ui ? 'abre' : ''} ${ok ? '' : 'locked'} ${dn === 7 ? 'fin7' : ''} c${ui % 5}" data-u="${ui}" ${abierta === ui ? 'open' : ''}><summary><span class="num">${dn === 7 ? ic.ok : ui + 1}</span><span><b>${esc(u.title)}</b><small>${esc(u.place)}, nivel ${esc(u.level.toLowerCase ? (mx() ? u.level.toLowerCase() : u.level) : u.level)}. ${dn} de 7</small></span>${ok ? ic.abajo : ic.candado}</summary>
+        return `<details class="uni ${abierta === ui ? 'abre' : ''} ${ok ? '' : 'locked'} ${dn === 7 ? 'fin7' : ''} c${ui % 5}" data-u="${ui}" ${abierta === ui ? 'open' : ''}><summary><span class="num">${dn === 7 ? ic.ok : ui + 1}</span><span><b>${esc(u.title)}</b><small>${esc(u.place)}, nivel ${esc(u.level.toLowerCase ? (es() ? u.level.toLowerCase() : u.level) : u.level)}. ${dn} de 7</small></span>${ok ? ic.abajo : ic.candado}</summary>
         <div class="den"><div class="aro" aria-label="${dn} de 7">${STOPS.map((_, i) => `<i class="${S.done[lid(ui, i)] ? 'on' : ''}"></i>`).join('')}</div><p>${esc(u.goal)}</p><div class="two">${ok ? `<button class="btn sec chico" data-guide="${ui}">Leer apuntes</button>` : `<button class="btn sec chico" data-jump="${ui}">Saltar aquí</button>`}</div>
         <div class="lecs">${STOPS.map(([k, name, sub], i) => { const done = S.done[lid(ui, i)], c = can(ui, i), now = h && h[0] === ui && h[1] === i;
           return `<button class="lec ${done ? 'done' : c ? '' : 'off'} ${now ? 'now' + (nueva ? ' nueva' : '') : ''}" data-play="${ui},${i}" ${c ? '' : 'disabled'} aria-label="${name}, ${esc(u.title)}${done ? ', hecha' : c ? '' : ', bloqueada'}"><span class="lat">${ic[k]}</span><span><b>${name}</b><small>${sub}</small></span>${done ? `<em>${done}%</em>` : now ? '<em>Sigue</em>' : c ? '' : ic.candado}</button>`; }).join('')}</div></div></details>`;
@@ -603,8 +620,8 @@ const screens = {
     return `<div class="cap">${bot('guino', 'asoma-cap')}<h1>${d ? `Te ${d === 1 ? 'toca' : 'tocan'} ${d} hoy` : seen ? 'Vas al corriente' : 'Aquí vas a repasar'}</h1>
       <p>${seen ? 'Aquí regresa lo que ya aprendiste, justo cuando se te está por olvidar: al día siguiente, a los 3, 7, 14 y 30 días.' : 'Haz tu primera lección en Ruta. Lo que aprendas aparece aquí para que no se te olvide.'}</p></div><div class="pane"><div class="stack">
       ${row('r1', 'repaso', 'Repaso del día', 'Lo que ya casi se te olvida', d || '', !seen)}${row('r2', 'error', 'Mis errores', 'Hasta que salgan bien', mal || '', !mal)}
-      ${row('r3', 'reloj', 'Contrarreloj', 'Todas las que puedas en 60 segundos', S.sprint || '', seen < 4)}${mx() ? '' : row('r4', 'voz', 'Puro oído', 'Escucha y escribe', '', seen < 4 || !canSay())}
-      ${SR && !mx() ? row('r5', 'mic', 'Pronunciación', 'Di frases y revisa si se te entiende', '', seen < 4 || !canMic()) : ''}</div></div>`;
+      ${row('r3', 'reloj', 'Contrarreloj', 'Todas las que puedas en 60 segundos', S.sprint || '', seen < 4)}${es() ? '' : row('r4', 'voz', 'Puro oído', 'Escucha y escribe', '', seen < 4 || !canSay())}
+      ${SR && !es() ? row('r5', 'mic', 'Pronunciación', 'Di frases y revisa si se te entiende', '', seen < 4 || !canMic()) : ''}</div></div>`;
   },
   casos() {
     if (mx()) return `<div class="cap">${bot('lupa', 'asoma-cap')}<h1>Casos prácticos</h1><p>Práctica libre con productos y números. No necesitas ir en orden y puedes repetir las veces que quieras.</p></div><div class="pane">
@@ -612,6 +629,11 @@ const screens = {
       <button class="caso" id="imp"><span class="ic">${ic.pesos}</span><span><b>Calcula lo que se paga</b><small>Valor en aduana, IGI, DTA e IVA de una importación.</small></span><em>${S.imp || 0}</em></button>
       <div class="card"><h3>Cómo clasificar</h3><ol><li>Conoce el producto: qué es, de qué está hecho, para qué sirve.</li><li>Elige el capítulo y revisa sus notas.</li><li>Elige la partida que mejor lo describe.</li><li>Elige la subpartida comparando el mismo nivel.</li><li>En la vida real, sigues con la fracción y el NICO en la tarifa.</li></ol></div>
       <div class="card"><h3>Cómo calcular</h3><dl class="facts"><div><dt>Valor en aduana</dt><dd>precio + flete + seguro</dd></div><div><dt>IGI</dt><dd>valor × tasa</dd></div><div><dt>DTA</dt><dd>valor × 0.008</dd></div><div><dt>IVA</dt><dd>(valor + IGI + DTA) × 16%</dd></div></dl><small class="mut">Simplificado: no incluye prevalidación, cuotas compensatorias ni otros gastos. El DTA tiene un mínimo fijo.</small></div></div>`;
+    if (ley()) return `<div class="cap">${bot('lupa', 'asoma-cap')}<h1>Practica la ley</h1><p>Memoriza artículos y resuelve casos de cualquier unidad, en el orden que quieras.</p></div><div class="pane">
+      <button class="caso" id="ar"><span class="ic">${ic.palabras}</span><span><b>¿Qué artículo es?</b><small>Diez preguntas para aprenderte los artículos clave.</small></span><em>${S.arts || 0}</em></button>
+      <button class="caso" id="cs1"><span class="ic">${ic.chat}</span><span><b>Resuelve un caso</b><small>Una situación real y cuatro preguntas.</small></span><em>${S.leyes || 0}</em></button>
+      <div class="card"><h3>Cómo resolver un caso</h3><ol><li>Separa los hechos: quién, qué mercancía, cuánto y cuándo.</li><li>Ubica el tema: despacho, valor, régimen o revisión.</li><li>Busca el artículo y su plazo.</li><li>Aplica la regla y revisa si hay excepción.</li></ol></div>
+      <div class="card"><h3>Plazos que más preguntan</h3><dl class="facts"><div><dt>Abandono, regla general</dt><dd>2 meses, art. 29</dd></div><div><dt>Defensa en el PAMA</dt><dd>10 días hábiles, art. 150</dd></div><div><dt>Resolución del PAMA</dt><dd>4 meses, art. 153</dd></div><div><dt>Depósito fiscal</dt><dd>24 meses, art. 119-A</dd></div><div><dt>Patente aduanal</dt><dd>20 años, art. 159</dd></div></dl></div></div>`;
     return `<div class="cap">${bot('calc', 'asoma-cap')}<h1>Cuánto cuesta de verdad</h1><p>Cada caso es un embarque distinto. Lees los datos en inglés y calculas arancel, cuotas y costo final, como lo haría un importador.</p></div><div class="pane">
       <button class="btn" id="caso">Nuevo caso</button>
       <div class="nums"><div><b>${S.casos}</b><span>resueltos</span></div><div><b class="sm">0.3464%</b><span>MPF</span></div><div><b class="sm">0.125%</b><span>HMF, solo barco</span></div></div>
@@ -619,15 +641,15 @@ const screens = {
       <small class="mut">Mínimo y máximo del MPF vigentes del 1 de octubre de 2026 al 30 de septiembre de 2027. Los productos y sus tasas son inventados para practicar.</small></div></div>`;
   },
   palabras() {
-    const mapa = mx() && vista === 'mapa';
-    return `<div class="cap">${bot('piensa', 'asoma-cap')}<h1>Consulta</h1><p>${mx() ? 'Tu diccionario de conceptos y el mapa de las 22 secciones de la tarifa.' : `Las ${WORDS.length} palabras del curso con su significado y audio.`}</p></div><div class="pane">${mx() ? `<div class="seg ${mapa ? 'der' : ''}"><button data-v="conceptos" aria-pressed="${!mapa}">Conceptos</button><button data-v="mapa" aria-pressed="${mapa}">Mapa de la tarifa</button></div>` : ''}
-      ${mapa ? `<p>De lo más natural a lo más elaborado. Busca primero la sección y luego el capítulo.</p><ul class="secc">${SECC.map(x => `<li><b>${x[0]}</b><span>${esc(x[1])}</span><em>${x[2]}</em></li>`).join('')}</ul><small class="mut">Nombres resumidos. El capítulo 77 está reservado.</small>` : `<div class="filters"><input type="search" id="q" placeholder="Buscar" aria-label="Buscar"><select id="fu" aria-label="Unidad"><option value="">Unidades</option>${CURSO.map((u, i) => `<option value="${i}">${esc(u.title)}</option>`).join('')}</select><select id="fs" aria-label="Estado"><option value="">Estado</option><option value="1">Lo que ya vi</option><option value="2">Lo que me cuesta</option></select><select id="fo" class="todo" aria-label="Orden"><option value="u">Ordenar: por unidad</option><option value="a">Ordenar: de la A a la Z</option><option value="z">Ordenar: de la Z a la A</option><option value="d">Ordenar: lo que menos domino</option></select></div><ul class="words" id="list"></ul>`}</div>`;
+    const mapa = es() && vista === 'mapa';
+    return `<div class="cap">${bot('piensa', 'asoma-cap')}<h1>Consulta</h1><p>${ley() ? 'Los conceptos del curso y los artículos que más se usan.' : mx() ? 'Tu diccionario de conceptos y el mapa de las 22 secciones de la tarifa.' : `Las ${WORDS.length} palabras del curso con su significado y audio.`}</p></div><div class="pane">${es() ? `<div class="seg ${mapa ? 'der' : ''}"><button data-v="conceptos" aria-pressed="${!mapa}">Conceptos</button><button data-v="mapa" aria-pressed="${mapa}">${ley() ? 'Artículos' : 'Mapa de la tarifa'}</button></div>` : ''}
+      ${mapa && ley() ? `<p>Los ${ARTS.length} artículos clave. Practícalos en Casos.</p><ul class="secc arts">${ARTS.map(x => `<li><b>${x[0]}</b><span>${esc(x[1])}</span></li>`).join('')}</ul><small class="mut">Resumidos. El texto completo está en Perfil, en Datos y fuentes.</small>` : mapa ? `<p>De lo más natural a lo más elaborado. Busca primero la sección y luego el capítulo.</p><ul class="secc">${SECC.map(x => `<li><b>${x[0]}</b><span>${esc(x[1])}</span><em>${x[2]}</em></li>`).join('')}</ul><small class="mut">Nombres resumidos. El capítulo 77 está reservado.</small>` : `<div class="filters"><input type="search" id="q" placeholder="Buscar" aria-label="Buscar"><select id="fu" aria-label="Unidad"><option value="">Unidades</option>${CURSO.map((u, i) => `<option value="${i}">${esc(u.title)}</option>`).join('')}</select><select id="fs" aria-label="Estado"><option value="">Estado</option><option value="1">Lo que ya vi</option><option value="2">Lo que me cuesta</option></select><select id="fo" class="todo" aria-label="Orden"><option value="u">Ordenar: por unidad</option><option value="a">Ordenar: de la A a la Z</option><option value="z">Ordenar: de la Z a la A</option><option value="d">Ordenar: lo que menos domino</option></select></div><ul class="words" id="list"></ul>`}</div>`;
   },
   yo() {
     const W = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return [d, S.days[key(d)] || 0]; }), max = Math.max(S.goal, ...W.map(w => w[1]));
     const known = Object.entries(S.words).filter(([i, w]) => byId[i] && w.b >= 3).length;
     const pf = perfil(), ni = NIVEL.filter(n => S.xp >= n[0]).length - 1, sig = NIVEL[ni + 1], pc = sig ? 100 * (S.xp - NIVEL[ni][0]) / (sig[0] - NIVEL[ni][0]) : 100;
-    return `<div class="cap yo-cap">${avatar(pf, 'gde')}<div><h1>${esc(pf.apodo || 'Tu perfil')}</h1><p>${esc(pf.dice || 'Aprendiendo comercio exterior')}</p><button class="btn chico" id="ed">Editar perfil</button></div></div><div class="pane"><section class="nivel"><div><b>${NIVEL[ni][1]}</b><span>${sig ? `Faltan ${sig[0] - S.xp} puntos para ${sig[1]}` : 'Nivel más alto'}</span></div><div class="meter gorda"><i style="width:${pc}%"></i></div></section><div class="tres"><div><i>${ic.fuego}</i><b>${S.streak}</b><span>${S.streak === 1 ? 'día' : 'días'} de racha</span></div><div><i>${ic.foco}</i><b>${known}</b><span>${mx() ? 'conceptos' : 'palabras'} firmes</span></div><div><i>${ic.xp}</i><b class="${S.xp > 999 ? 'md' : ''}">${S.xp}</b><span>puntos</span></div></div>
+    return `<div class="cap yo-cap">${avatar(pf, 'gde')}<div><h1>${esc(pf.apodo || 'Tu perfil')}</h1><p>${esc(pf.dice || 'Aprendiendo comercio exterior')}</p><button class="btn chico" id="ed">Editar perfil</button></div></div><div class="pane"><section class="nivel"><div><b>${NIVEL[ni][1]}</b><span>${sig ? `Faltan ${sig[0] - S.xp} puntos para ${sig[1]}` : 'Nivel más alto'}</span></div><div class="meter gorda"><i style="width:${pc}%"></i></div></section><div class="tres"><div><i>${ic.fuego}</i><b>${S.streak}</b><span>${S.streak === 1 ? 'día' : 'días'} de racha</span></div><div><i>${ic.foco}</i><b>${known}</b><span>${es() ? 'conceptos' : 'palabras'} firmes</span></div><div><i>${ic.xp}</i><b class="${S.xp > 999 ? 'md' : ''}">${S.xp}</b><span>puntos</span></div></div>
       <div class="pct"><b>${Math.round(100 * hechas(S.curso)[0] / hechas(S.curso)[1])}<small>%</small></b><p>del curso ${CURSOS[S.curso].n}<br><span class="mut">${hechas(S.curso).join(' de ')} lecciones</span></p></div>
       <h2>Logros</h2><ul class="logros">${LOGROS().map(([i, t, d, v, m]) => `<li class="${v >= m ? 'si' : ''}"><i>${ic[i]}</i><b>${t}</b><span>${v >= m ? 'Conseguido' : `${d}. ${Math.min(v, m)} de ${m}`}</span></li>`).join('')}</ul>
       <p>Tu mejor racha: ${S.best} ${S.best === 1 ? 'día' : 'días'}. Comodines: ${S.shields}. Cada uno salva un día que faltes; ganas otro cada 7 días seguidos.</p>
@@ -681,12 +703,15 @@ const importar = () => {
     xp: 15, title: 'Cálculo resuelto', text: `Por ${$m(v)} de mercancía se pagan ${$m(tot)} de contribuciones.`, win: () => { S.imp = (S.imp || 0) + 1; } });
 };
 
+const articulos = () => start({ q: take(ARTS, 10).map(mk.arts), xp: 15, title: 'Artículos practicados', win: () => { S.arts = (S.arts || 0) + 1; } });
+const unCaso = () => { const u = take(CURSO_LEY.filter(x => x.id !== S.ultCaso), 1)[0]; S.ultCaso = u.id; start({ q: u.caso[2].map((q, i) => mk.caso(u, i)), xp: 15, title: 'Caso resuelto', win: () => { S.leyes = (S.leyes || 0) + 1; } }); };
+
 /* ---------- eventos ---------- */
 const wire = {
   ruta() {
     const h = here();
     $('#cont').onclick = () => h ? play(...h) : (tab = 'repaso', render());
-    if ($('#reto')) $('#reto').onclick = () => { if (mx()) { const id = Object.keys(CLAS).find(k => $('.reto p').textContent === `Clasifica: ${low(CLAS[k].n)}`); return start({ q: M.clas(id, 3), xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); } const p = $('.reto p').textContent, r = RETOS.find(x => x[0] === p); start({ q: [mk.order(r[0], r[1])], xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); };
+    if ($('#reto')) $('#reto').onclick = () => { if (ley()) { const t = ARTS.find(x => $('.reto p').textContent.endsWith(x[1])), o = take(ARTS.filter(x => x !== t), 3); return start({ q: [{ k: 'pick', h: '¿Qué artículo es?', phrase: t[1], a: 'Art. ' + t[0], o: mix([t, ...o]).map(x => 'Art. ' + x[0]), why: `Artículo ${t[0]}: ${low(t[1])}.` }], xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); } if (mx()) { const id = Object.keys(CLAS).find(k => $('.reto p').textContent === `Clasifica: ${low(CLAS[k].n)}`); return start({ q: M.clas(id, 3), xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); } const p = $('.reto p').textContent, r = RETOS.find(x => x[0] === p); start({ q: [mk.order(r[0], r[1])], xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); };
     nueva = 0;
     $$('.uni').forEach(d => $('summary', d).onclick = e => { e.preventDefault(); const o = !d.classList.contains('abre'); $$('.uni.abre').forEach(x => { if (x !== d) A.pliega(x, false); }); A.pliega(d, o); abierta = o ? +d.dataset.u : -1; });
     $$('[data-play]').forEach(b => b.onclick = () => play(...b.dataset.play.split(',').map(Number)));
@@ -701,17 +726,17 @@ const wire = {
     on('#r4', () => start({ q: take(seen, 10).map((i, n) => n % 2 ? mk.dict(byId[i]) : mk.listen(byId[i])), title: 'Buen oído' }));
     on('#r5', () => start({ q: take(seen, 6).map(i => mk.speak(byId[i])), title: 'Se te entiende' }));
     on('#r3', () => {
-      const more = () => take(seen, 12).map(i => (mx() ? M : mk)[Math.random() < .5 ? (mx() ? 't2d' : 'en2es') : (mx() ? 'd2t' : 'es2en')](byId[i])).map(x => ({ ...x, say: '' }));
+      const more = () => take(seen, 12).map(i => (es() ? M : mk)[Math.random() < .5 ? (es() ? 't2d' : 'en2es') : (es() ? 'd2t' : 'es2en')](byId[i])).map(x => ({ ...x, say: '' }));
       const end = Date.now() + 60000;
       const t = setInterval(() => { if (!R?.sprint) return clearInterval(t); const s = Math.max(0, Math.ceil((end - Date.now()) / 1000)); R.clock = s; const c = $('.bar strong'); if (c) c.textContent = s; if (!s && !R.over) finish(); }, 250);
       start({ q: more(), more, sprint: true, clock: 60, stop: () => clearInterval(t), title: 'Se acabó el tiempo', text: 'Tu marca queda guardada en Repaso.', win: () => { S.sprint = Math.max(S.sprint, R.good); } });
     });
   },
-  casos() { if (mx()) { $('#cl').onclick = clasificar; $('#imp').onclick = importar; } else $('#caso').onclick = newCase; },
+  casos() { if (ley()) { $('#ar').onclick = articulos; $('#cs1').onclick = unCaso; } else if (mx()) { $('#cl').onclick = clasificar; $('#imp').onclick = importar; } else $('#caso').onclick = newCase; },
   palabras() {
     $$('[data-v]').forEach(b => b.onclick = () => { if (vista === b.dataset.v) return; const d = b.dataset.v === 'mapa' ? 1 : -1; vista = b.dataset.v; render(); const g = $('.seg'); if (!A.calm.matches) { g.classList.toggle('der', d < 0); void g.offsetWidth; g.classList.toggle('der', d > 0); } $$('.pane>:not(.seg)').forEach(e => A.desliza(e, d)); });
     if (!$('#q')) return;
-    const filas = new Map(), fila = w => { if (!filas.has(w.id)) { const t = document.createElement('template'); t.innerHTML = `<li>${mx() ? sayBtn(w.x, 0, 'en') : sayBtn(w.en)}<div><b>${esc(w.en)}</b><p>${esc(mx() ? cap(w.es) + '. ' + w.def : w.es)}</p><small class="mut">${esc(mx() ? 'En inglés: ' + w.x : w.s)}</small></div><span class="lv" role="img" aria-label="Dominio ${S.words[w.id]?.b || 0} de 5">${[1, 2, 3, 4, 5].map(n => `<i class="${(S.words[w.id]?.b || 0) >= n ? 'on' : ''}"></i>`).join('')}</span></li>`; filas.set(w.id, t.content.firstChild); } return filas.get(w.id); };
+    const filas = new Map(), fila = w => { if (!filas.has(w.id)) { const t = document.createElement('template'); t.innerHTML = `<li>${es() ? sayBtn(w.x, 0, 'en') : sayBtn(w.en)}<div><b>${esc(w.en)}</b><p>${esc(es() ? cap(w.es) + '. ' + w.def : w.es)}</p><small class="mut">${esc(es() ? 'En inglés: ' + w.x : w.s)}</small></div><span class="lv" role="img" aria-label="Dominio ${S.words[w.id]?.b || 0} de 5">${[1, 2, 3, 4, 5].map(n => `<i class="${(S.words[w.id]?.b || 0) >= n ? 'on' : ''}"></i>`).join('')}</span></li>`; filas.set(w.id, t.content.firstChild); } return filas.get(w.id); };
     const draw = () => {
       const f = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), q = f($('#q').value.trim()), u = $('#fu').value, s = $('#fs').value;
       const L = WORDS.filter(w => (!q || f(w.en + ' ' + w.es).includes(q)) && (u === '' || w.ui === +u) && (!s || (s === '1' ? S.words[w.id] : S.miss.includes(w.id))));
@@ -753,8 +778,8 @@ const clic = (s) => () => $(s)?.click();
 const ATAJOS = {
   ruta: () => { const h = here(); return [['ir', h ? `Continuar: ${STOPS[h[1]][1]}` : 'Repasar', va('ruta', clic('#cont'))], S.reto !== key() + S.curso && ['foco', 'Reto del día', va('ruta', clic('#reto'))], h && ['palabras', 'Apuntes de la unidad', va('ruta', () => guide(h[0]))]]; },
   repaso: () => { const v = Object.keys(S.words).filter(i => byId[i]).length, m = S.miss.filter(i => byId[i]).length; return [v && ['repaso', 'Repaso del día', va('repaso', clic('#r1'))], m && ['error', `Mis errores (${m})`, va('repaso', clic('#r2'))], v > 3 && ['reloj', 'Contrarreloj', va('repaso', clic('#r3'))], !v && ['ir', 'Haz tu primera lección', va('ruta', clic('#cont'))]]; },
-  casos: () => mx() ? [['etiqueta', 'Clasificar un producto', va('casos', clic('#cl'))], ['pesos', 'Calcular lo que se paga', va('casos', clic('#imp'))]] : [['pesos', 'Nuevo caso', va('casos', clic('#caso'))]],
-  palabras: () => [['palabras', mx() ? 'Buscar un concepto' : 'Buscar una palabra', () => { vista = 'conceptos'; va('palabras', () => $('#q')?.focus())(); }], mx() && ['ruta', 'Mapa de la tarifa', () => { vista = 'mapa'; va('palabras')(); }]],
+  casos: () => ley() ? [['palabras', '¿Qué artículo es?', va('casos', clic('#ar'))], ['chat', 'Resolver un caso', va('casos', clic('#cs1'))]] : mx() ? [['etiqueta', 'Clasificar un producto', va('casos', clic('#cl'))], ['pesos', 'Calcular lo que se paga', va('casos', clic('#imp'))]] : [['pesos', 'Nuevo caso', va('casos', clic('#caso'))]],
+  palabras: () => [['palabras', es() ? 'Buscar un concepto' : 'Buscar una palabra', () => { vista = 'conceptos'; va('palabras', () => $('#q')?.focus())(); }], es() && ['ruta', ley() ? 'Artículos clave' : 'Mapa de la tarifa', () => { vista = 'mapa'; va('palabras')(); }]],
   yo: () => [['yo', 'Editar perfil', va('yo', editar)], ['repaso', 'Cambiar de curso', elegir], ['foco', 'Ajustes', va('yo', () => $('#aj').scrollIntoView({ behavior: A.calm.matches ? 'auto' : 'smooth', block: 'center' }))]]
 };
 const cierraAtajos = () => { const m = $('#ataj'); if (!m || m.classList.contains('va')) return; m.classList.add('va'); $$('#tabs .soy').forEach(b => b.classList.remove('soy')); setTimeout(() => m.remove(), A.calm.matches ? 0 : 180); };

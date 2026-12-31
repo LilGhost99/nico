@@ -179,3 +179,5 @@ input[type=text],input[type=search],select,textarea{width:100%;min-height:56px;p
 #pista{position:fixed;z-index:6;left:16px;right:16px;bottom:calc(88px + var(--safe));width:fit-content;margin:0 auto;padding:12px 20px;border-radius:24px;background:var(--ama);color:#1E2026;font-weight:700;text-align:center;animation:sube .4s cubic-bezier(.3,1.3,.5,1)}
 #pm:empty{display:none}
 .ava>svg{width:66%;height:66%}.ini{font:800 24px/1 var(--f);color:#1E2026}.gde .ini{font-size:56px}.poses .ini{font-size:36px;color:inherit}.poses [aria-pressed=true] .ini{color:#1E2026}
+.nota{padding:16px 20px;border-radius:24px;background:var(--sup);border:0;font-size:17px;line-height:24px}.arts li b{min-width:64px;width:auto;white-space:nowrap}.curso.on[data-c=ley]{background:var(--ama)}
+.pct{column-gap:16px}
