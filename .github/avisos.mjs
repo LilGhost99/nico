@@ -2,9 +2,9 @@
    La llave vive en el secreto FIREBASE_CUENTA de GitHub, nunca en el código.
    El registro es público: aquí solo se imprimen cantidades, nunca nombres, correos ni identificadores. */
 import { createSign } from 'node:crypto';
+import { mensaje } from '../js/frases.mjs';
 
-const NOMBRES = { termo: 'Vapi', balon: 'Rolo', guitarra: 'Lira', paraguas: 'Pluvi' };
-const dia = (s) => Date.parse(s + 'T12:00Z') / 864e5;
+export { mensaje };
 
 // Hora local de cada persona: { hoy: '2026-12-31', min: minutos desde medianoche }
 export const local = (zona, d = new Date()) => {
@@ -15,17 +15,6 @@ export const local = (zona, d = new Date()) => {
 
 // GitHub puede atrasarse, por eso hay cinco horas de margen. Después ya no se manda.
 export const toca = (a, { hoy, min }) => Number.isInteger(a?.h) && a.u !== hoy && min >= a.h && min < a.h + 300;
-
-// Qué decirle, o null si no hace falta molestar
-export const mensaje = (S, hoy) => {
-  if (!S?.last || S.last >= hoy) return null;
-  const faltas = dia(hoy) - dia(S.last) - 1, quedan = (S.shields || 0) - faltas, n = S.streak || 0, quien = String(S.mote || NOMBRES[S.prod] || 'Nico').slice(0, 12);
-  if (n > 0 && quedan >= 0) return quedan > 0
-    ? { titulo: `Llevas ${n} ${n === 1 ? 'día' : 'días'} de racha`, cuerpo: `Haz una lección y guarda tu comodín para otro día. ${quien} te espera.` }
-    : { titulo: `Tu racha de ${n} ${n === 1 ? 'día' : 'días'} termina hoy`, cuerpo: 'Con una lección de cinco minutos la salvas.' };
-  if (faltas === 2 || faltas === 6) return { titulo: `${quien} sigue en el camino`, cuerpo: 'Una lección corta y retomas tu viaje.' };
-  return null;
-};
 
 const b64 = (x) => Buffer.from(x).toString('base64url');
 const entra = async (c) => {
@@ -46,7 +35,7 @@ export const corre = async (c, ahora = new Date()) => {
     if (!d) continue; let S; try { S = JSON.parse(d.fields.avance.stringValue); } catch { continue; }
     for (const [id, a] of Object.entries(d.fields.avisos ? lee(d.fields.avisos) : {})) {
       if (!/^[\w-]{10,60}$/.test(id)) continue; n.telefonos++;
-      const L = local(a?.z, ahora), m = toca(a, L) && mensaje(S, L.hoy); if (!m) continue;
+      const L = local(a?.z, ahora), m = toca(a, L) && mensaje(S, L.hoy, id); if (!m) continue;
       try {
         const q = await fetch(`https://fcm.googleapis.com/v1/projects/${c.project_id}/messages:send`, { method: 'POST', headers: H, body: JSON.stringify({ message: { fid: id, webpush: { headers: { TTL: '10800', Urgency: 'high' }, data: m } } }) });
         if (q.ok) { n.enviados++; await marca(d.name, id, L.hoy); }

@@ -46,6 +46,7 @@ Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`
 ## Avisos de racha
 
 - `.github/workflows/avisos.yml` corre cada media hora y `.github/avisos.mjs` decide a quién avisar. Necesita el secreto `FIREBASE_CUENTA` (cuenta de servicio de Firebase) en GitHub > Settings > Secrets and variables > Actions. Nunca lo pongas en el código.
+- Los textos están en `js/frases.mjs`: cada día sale uno distinto. Para agregar, suma renglones.
 - El registro de Actions es público: no imprimir nombres, correos ni identificadores.
 - GitHub apaga las tareas programadas de un repo público tras 60 días sin cambios. Se encienden otra vez en la pestaña Actions.
 
