@@ -33,5 +33,6 @@ Es material de estudio. Los códigos arancelarios del curso México todavía no 
 ## Práctica, grupos y recordatorio
 - `js/otra.js`: segunda explicación de cada clase ("No le entendí"). Mismo orden que `js/clases.js`; si cambia una, cambia la otra.
 - `js/pedimento.js`: simulador de pedimento. Claves del Anexo 22 de las RGCE 2026. Está simplificado.
+- `js/taller.js`: enseña el pedimento parte por parte antes del simulador, y la ayuda de cada campo.
 - `avisos/*.ics`: recordatorio diario para el calendario, uno por cada media hora.
 - `fuente/firestore.rules`: reglas de Firestore. Se pegan a mano en la consola de Firebase; subirlas al repo no las activa.
