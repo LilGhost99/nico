@@ -550,7 +550,7 @@ const sinc = async () => {
     } catch (e) { estado = navigator.onLine ? 'No se pudo guardar en tu cuenta. Tu avance sigue en este teléfono.' : 'Sin internet. Se guardará en tu cuenta cuando vuelva.'; pinta(); throw e; }
   })();
   try { await ocupada; } catch { return false; } finally { ocupada = null; }
-  publica(); pubPerfil(); setTimeout(invitado, 600); if (S.cod) traeAmigos().then(() => stage.hidden && $('#sheet').hidden && pintaAmigos());
+  publica(); pubPerfil(); cuidaAviso(); setTimeout(invitado, 600); if (S.cod) traeAmigos().then(() => stage.hidden && $('#sheet').hidden && pintaAmigos());
   return true;
 };
 const pronto = () => { if (yo) { clearTimeout(reloj); reloj = setTimeout(sinc, 5000); } };
@@ -576,8 +576,8 @@ const pinta = () => {
   const c = $('#cuenta'); if (!c) return; c.innerHTML = cuenta(); const di = t => { if ($('#ce')) $('#ce').textContent = t; };
   if ($('#cg')) $('#cg').onclick = async () => { if (await entrar(di)) pinta(); };
   if ($('#cr')) $('#cr').onclick = () => recuperar(di);
-  if ($('#cs')) $('#cs').onclick = async () => { if (!await sinc()) return di('Conéctate a internet antes de cerrar sesión, para no perder lo último.'); await Nube.salir(); yo = null; AM = { L: null, t: 0, mal: '' }; pon(SESION); puerta(); };
-  if ($('#cb')) $('#cb').onclick = () => { sheet('<div><h2>¿Borrar tu cuenta?</h2><p>Se borran tu perfil, tu correo y todo tu avance, en la nube y en este teléfono. No se puede deshacer.</p></div><p role="status" id="bm" class="mut"></p><button class="btn" id="bs">Borrar mi cuenta</button><button class="btn sec" id="bn">Cancelar</button>'); $('#bn').onclick = closeSheet; $('#bs').onclick = async () => { clearTimeout(reloj); $('#bs').disabled = true; $('#bm').textContent = 'Borrando…'; try { await Nube.borrar((S.grupos || []).map(g => g.c), S.cod); yo = null; pon(DUENO); pon(SESION); pon('cruce:v1'); load(fresh()); guarda(); closeSheet(); puerta(); } catch (e) { $('#bs').disabled = false; $('#bm').textContent = falla(e) || 'No se borró nada.'; } }; };
+  if ($('#cs')) $('#cs').onclick = async () => { if (!await sinc()) return di('Conéctate a internet antes de cerrar sesión, para no perder lo último.'); if (!await quitaAviso()) return di('No se pudieron quitar los avisos de este teléfono. Inténtalo otra vez.'); await Nube.salir(); yo = null; AM = { L: null, t: 0, mal: '' }; pon(SESION); puerta(); };
+  if ($('#cb')) $('#cb').onclick = () => { sheet('<div><h2>¿Borrar tu cuenta?</h2><p>Se borran tu perfil, tu correo y todo tu avance, en la nube y en este teléfono. No se puede deshacer.</p></div><p role="status" id="bm" class="mut"></p><button class="btn" id="bs">Borrar mi cuenta</button><button class="btn sec" id="bn">Cancelar</button>'); $('#bn').onclick = closeSheet; $('#bs').onclick = async () => { clearTimeout(reloj); $('#bs').disabled = true; $('#bm').textContent = 'Borrando…'; try { await quitaAviso(); await Nube.borrar((S.grupos || []).map(g => g.c), S.cod); yo = null; pon(DUENO); pon(SESION); pon('cruce:v1'); load(fresh()); guarda(); closeSheet(); puerta(); } catch (e) { $('#bs').disabled = false; $('#bm').textContent = falla(e) || 'No se borró nada.'; } }; };
 };
 // Si ya había sesión en este teléfono, la recupera sin estorbar el arranque (también sin internet).
 const recupera = () => { if (lee(SESION)) cargaNube().then(N => N.alCambiar(u => { const era = yo?.uid; yo = u; if (!u) { if (lee(SESION)) { pon(SESION); if (!R) puerta(); } } else if (era !== u.uid && !ocupada) sinc(); })).catch(() => {}); };
@@ -868,6 +868,30 @@ const chat = (ruta, nombre, gente) => {
 };
 setInterval(() => { if (yo && S.cod && !document.hidden && stage.hidden) traeAmigos(true).then(() => { if (!$('#sheet').hidden) return; pintaAmigos(); }); }, 18e4);
 
+/* ---------- avisos de racha: notificaciones de verdad, una por día y solo si no has practicado ---------- */
+const AVISO = 'nico:aviso', avisoYa = () => { try { return JSON.parse(lee(AVISO)); } catch { return null; } }, horaT = (m) => `${(m / 60 | 0) % 12 || 12}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'a. m.' : 'p. m.'}`;
+const avisar = () => {
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), ya = avisoYa(), puede = 'Notification' in window && 'PushManager' in window && 'serviceWorker' in navigator, nego = puede && Notification.permission === 'denied';
+  const traba = !yo ? 'Entra con tu cuenta para activar los avisos.' : !puede ? (ios ? 'En iPhone primero agrega Nico a tu inicio: toca Compartir, luego "Agregar a inicio", y ábrelo desde ese ícono. Necesitas iOS 16.4 o más nuevo.' : 'Este navegador no recibe avisos. Prueba con Chrome.') : nego ? 'Bloqueaste los avisos de Nico. Actívalos en los ajustes de tu teléfono, en las notificaciones de Nico o de tu navegador, y regresa.' : '';
+  sheet(`<div><h2>Avisos de racha</h2><p>Uno al día como máximo, y solo si no has practicado. Puede tardar un poco después de la hora que elijas.</p></div>${traba ? `<p class="ejem">${traba}</p>` : `<label for="ah">¿A qué hora?</label><select id="ah">${[...Array(31)].map((_, i) => 420 + i * 30).map(m => `<option value="${m}" ${m === (ya?.h ?? 1200) ? 'selected' : ''}>${horaT(m)}</option>`).join('')}</select><button class="btn" id="aa">${ya ? 'Guardar hora' : 'Activar avisos'}</button>`}<p role="status" id="am2" class="mut"></p>${ya ? '<button class="btn sec" id="aq">Quitar avisos de este teléfono</button>' : ''}<button class="liga" id="ac">Prefiero un evento en mi calendario</button>`);
+  const di = (t) => { if ($('#am2')) $('#am2').textContent = t; };
+  $('#ac').onclick = () => { closeSheet(); recordar(); };
+  if ($('#aa')) $('#aa').onclick = async () => {
+    const h = +$('#ah').value, b = $('#aa'); b.disabled = true;
+    try {
+      const p = await Notification.requestPermission(); // el permiso va primero: iPhone solo lo muestra justo al tocar
+      if (p !== 'granted') { b.disabled = false; return di('Sin tu permiso no te puedo avisar.'); }
+      di('Activando…'); const id = await (await cargaNube()).avisos.pone(h, ya?.id); pon(AVISO, JSON.stringify({ h, id, d: key() }));
+      if (!ya) (await navigator.serviceWorker.ready).showNotification('Así se ven los avisos de Nico', { body: `Te escribo a las ${horaT(h)} si ese día no has practicado.`, icon: 'icons/icon-192.png', tag: 'racha', lang: 'es' });
+      if (tab === 'yo' && stage.hidden) render(); if ($('#aa')) { b.disabled = false; di(`Listo, tu aviso es a las ${horaT(h)}`); }
+    } catch (e) { b.disabled = false; di(navigator.onLine ? 'No se pudieron activar. Inténtalo otra vez en un momento.' : 'Necesitas internet para activarlos.'); }
+  };
+  if ($('#aq')) $('#aq').onclick = async () => { $('#aq').disabled = true; if (await quitaAviso()) { closeSheet(); render(); } else { $('#aq').disabled = false; di('No se pudo quitar. Revisa tu internet.'); } };
+};
+const quitaAviso = async () => { const ya = avisoYa(); if (!ya) return true; try { await (await cargaNube()).avisos.quita(ya.id); pon(AVISO); return true; } catch { return false; } };
+// El identificador del teléfono puede cambiar: se renueva una vez al día
+const cuidaAviso = async () => { const ya = avisoYa(); if (!ya || ya.d === key() || !yo || !('Notification' in window) || Notification.permission !== 'granted') return; try { const id = await (await cargaNube()).avisos.pone(ya.h, ya.id); if (avisoYa()) pon(AVISO, JSON.stringify({ h: ya.h, id, d: key() })); } catch {} };
+
 /* ---------- recordatorio: un evento diario en el calendario del teléfono ---------- */
 const recordar = () => {
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), H = [...Array(36)].map((_, i) => [6 + (i >> 1), i % 2 * 30]), n2 = n => String(n).padStart(2, '0');
@@ -965,7 +989,7 @@ const screens = {
       <div class="card" id="cuenta"></div>
       <div class="card" id="aj"><h2>Ajustes</h2>
         <div class="set"><label for="goal">Meta diaria</label><select id="goal">${[[15, 'Leve, 15'], [30, 'Normal, 30'], [50, 'Fuerte, 50'], [80, 'Con todo, 80']].map(([v, n]) => `<option value="${v}" ${S.goal === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-        <div class="set"><span>Recordatorio</span><button class="btn sec chico" id="rc">Elegir hora</button></div><div class="set"><label for="modo">Tema</label><select id="modo">${[['auto', 'Como el teléfono'], ['claro', 'Claro'], ['oscuro', 'Oscuro']].map(([v, n]) => `<option value="${v}" ${S.modo === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+        <div class="set"><span>Avisos de racha</span><button class="btn sec chico" id="rc">${avisoYa() ? horaT(avisoYa().h) : 'Activar'}</button></div><div class="set"><label for="modo">Tema</label><select id="modo">${[['auto', 'Como el teléfono'], ['claro', 'Claro'], ['oscuro', 'Oscuro']].map(([v, n]) => `<option value="${v}" ${S.modo === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
         <div class="set"><label for="tap">${es() ? 'Leer las piezas al armar oraciones' : 'Decir la palabra al tocarla'}</label><input type="checkbox" id="tap" ${S.tap ? 'checked' : ''}></div>
         <div class="set"><label for="sfx">Sonidos</label><input type="checkbox" id="sfx" ${S.sfx ? 'checked' : ''}></div>
         ${SR ? `<div class="set"><label for="mic">Ejercicios de hablar</label><input type="checkbox" id="mic" ${S.mic ? 'checked' : ''}></div>` : ''}</div>
@@ -1084,7 +1108,7 @@ const wire = {
     $('#ed').onclick = editar; avisoChat();
     $$('[data-y]').forEach(b => b.onclick = () => { if (vistaYo === b.dataset.y) return; const d = b.dataset.y === 'amigos'; vistaYo = b.dataset.y; render(); const g = $('.seg'); if (!A.calm.matches) { g.classList.toggle('der', !d); void g.offsetWidth; } g.classList.toggle('der', d); });
     if (vistaYo === 'amigos') { pintaAmigos(); grupos(); return void traeAmigos().then(() => { pintaAmigos(); pintaGrupos(); }); }
-    pinta(); $('#mani').onclick = manifiesto; $('#camb').onclick = elegirCarga; $('#rc').onclick = recordar; $('#ay').onclick = ayuda; $('#ot').onclick = bienvenida;
+    pinta(); $('#mani').onclick = manifiesto; $('#camb').onclick = elegirCarga; $('#rc').onclick = avisar; $('#ay').onclick = ayuda; $('#ot').onclick = bienvenida;
     $('#goal').onchange = e => { S.goal = +e.target.value; save(); top(); };
     $('#tap').onchange = e => { S.tap = e.target.checked; save(); };
     $('#modo').onchange = e => { S.modo = e.target.value; save(); luz(); };

@@ -1,0 +1,17 @@
+name: Avisos de racha
+on:
+  schedule:
+    - cron: '7,37 * * * *' # cada media hora; el programa decide a quién le toca según su hora local
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: avisos
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node .github/avisos.mjs
+        env:
+          FIREBASE_CUENTA: ${{ secrets.FIREBASE_CUENTA }}

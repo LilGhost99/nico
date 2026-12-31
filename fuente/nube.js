@@ -3,7 +3,8 @@
    Estos datos no son secretos: lo que protege la información son las reglas de Firestore. */
 import { initializeApp } from 'firebase/app';
 import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, reauthenticateWithPopup, signOut, deleteUser } from 'firebase/auth';
-import { getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, collection, query, where, orderBy, limitToLast, runTransaction, deleteDoc, serverTimestamp } from 'firebase/firestore/lite';
+import { getMessaging, isSupported, onRegistered, register, unregister } from 'firebase/messaging';
+import { getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, collection, query, where, orderBy, limitToLast, runTransaction, deleteDoc, serverTimestamp, FieldPath, deleteField } from 'firebase/firestore/lite';
 
 const app = initializeApp({
   apiKey: 'AIzaSyCQ7CwbDH6o8my8Cv2ktxPEYlpIodf36Pc', authDomain: 'nico-817dc.firebaseapp.com', projectId: 'nico-817dc',
@@ -17,6 +18,14 @@ const G = (c) => doc(db, 'grupos', c), MI = (c, u = auth.currentUser.uid) => doc
 const codigo = () => { const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; return [...crypto.getRandomValues(new Uint8Array(8))].map(n => L[n % L.length]).join(''); };
 const par = (o) => [auth.currentUser.uid, o].sort(), yo = () => auth.currentUser.uid, MS = (ruta) => collection(db, ...ruta.split('/'), 'mensajes');
 const todos = async (q) => (await getDocs(q)).docs, borraTodo = async (L) => { for (const d of L) await deleteDoc(d.ref); };
+// Clave pública de Web Push. La privada se queda en Firebase.
+const VAPID = 'BHXbay2orTvBBHQd6Ziqkp6Gjb7RMOv0dIFEUUxRhIKGZCIUInh30iHNFca6mcLN9S_nBfzH9qDobfIuzgYj86o';
+let oyeId = null; // Firebase entrega el identificador del teléfono por este aviso, no como respuesta de register
+const registra = async () => {
+  if (!await isSupported()) throw { code: 'aviso/no' };
+  const M = getMessaging(app), sw = await navigator.serviceWorker.ready;
+  return new Promise((ok, mal) => { const t = setTimeout(() => mal({ code: 'aviso/tarde' }), 2e4), fin = (f) => (v) => { clearTimeout(t); f(v); }; oyeId?.(); oyeId = onRegistered(M, fin(ok)); register(M, { vapidKey: VAPID, serviceWorkerRegistration: sw }).catch(fin(mal)); });
+};
 const quien = (u) => u && { uid: u.uid, nombre: u.displayName || '', correo: u.email || '' };
 
 window.Nube = {
@@ -30,7 +39,7 @@ window.Nube = {
     // era 2: todos empezaron de cero. Lo de antes se guarda aparte por si alguien lo quiere de vuelta.
     let anterior = s.exists() ? s.data().anterior || '' : ''; if (nube && nube.era !== 2) { anterior = s.data().avance; nube = null; }
     const junto = unir(nube), avance = JSON.stringify(junto);
-    if (!s.exists() || s.data().avance !== avance) t.set(r, { nombre: u.displayName || '', correo: u.email || '', avance, ...(anterior && { anterior }), actualizado: serverTimestamp() });
+    if (!s.exists() || s.data().avance !== avance) t.set(r, { nombre: u.displayName || '', correo: u.email || '', avance, ...(anterior && { anterior }), actualizado: serverTimestamp() }, { merge: true }); // merge: no borra los avisos
     return junto;
   }),
   anterior: async () => { const s = await getDoc(doc(db, 'usuarios', auth.currentUser.uid)), a = s.exists() && s.data().anterior; return a ? JSON.parse(a) : null; },
@@ -60,6 +69,11 @@ window.Nube = {
     manda: (ruta, x) => addDoc(MS(ruta), { de: yo(), x, t: serverTimestamp() }),
     trae: async (ruta, desde, n = 60) => (await todos(query(MS(ruta), ...(desde ? [where('t', '>', desde)] : []), orderBy('t'), limitToLast(n)))).map(d => ({ id: d.id, de: d.data().de, x: d.data().x, t: d.data().t.toMillis(), _t: d.data().t })),
     borra: (ruta, id) => deleteDoc(doc(db, ...ruta.split('/'), 'mensajes', id))
+  },
+  // Avisos de racha: { h: minutos desde medianoche, z: zona horaria } por teléfono. Los manda .github/avisos.mjs
+  avisos: {
+    pone: async (h, antes) => { const id = await registra(), r = doc(db, 'usuarios', yo()); await setDoc(r, { avisa: true, avisos: { [id]: { h, z: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Mexico_City' } } }, { merge: true }); if (antes && antes !== id) await updateDoc(r, new FieldPath('avisos', antes), deleteField()); return id; },
+    quita: async (id) => { if (id) await updateDoc(doc(db, 'usuarios', yo()), new FieldPath('avisos', id), deleteField()); try { await unregister(getMessaging(app)); } catch {} }
   },
   // Google pide confirmar la identidad antes de borrar
   borrar: async (grupos = [], cod = '') => { const u = auth.currentUser; if (Date.now() - new Date(u.metadata.lastSignInTime) > 24e4) await reauthenticateWithPopup(u, google); for (const c of grupos) await window.Nube.grupo.saca(c); if (cod) { for (const a of await window.Nube.amigos.lista()) await window.Nube.amigos.quita(a.id); await borraTodo(await todos(collection(db, 'bloqueos', u.uid, 'a'))); await deleteDoc(doc(db, 'codigos', cod)); await deleteDoc(doc(db, 'perfiles', u.uid)); } await deleteDoc(doc(db, 'usuarios', u.uid)); await deleteUser(u); }

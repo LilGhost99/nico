@@ -39,6 +39,12 @@ Es material de estudio. Los códigos arancelarios del curso México todavía no 
 - `js/barco.js`: el barco de los exámenes. Un contenedor por examen aprobado, en orden de carga.
 - Amigos, perfiles y chat: `js/app.js` y `fuente/nube.js`. No hay tiempo real: el chat abierto pregunta cada 3.5 s, y cada 12 s si nadie escribe, para no gastar la cuota gratis.
 
+## Avisos de racha
+
+- `.github/workflows/avisos.yml` corre cada media hora y `.github/avisos.mjs` decide a quién avisar. Necesita el secreto `FIREBASE_CUENTA` (cuenta de servicio de Firebase) en GitHub > Settings > Secrets and variables > Actions. Nunca lo pongas en el código.
+- El registro de Actions es público: no imprimir nombres, correos ni identificadores.
+- GitHub apaga las tareas programadas de un repo público tras 60 días sin cambios. Se encienden otra vez en la pestaña Actions.
+
 ## Tu carga, el viaje y los exámenes
 
 - `js/productos.js`: los cuatro productos que se pueden elegir. Los textos de las clases llevan marcas como `{p}` y se llenan con el producto elegido. Para agregar otro, copia una entrada con todas sus marcas y su dibujo.
