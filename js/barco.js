@@ -18,6 +18,6 @@ window.BARCO = (total, carga, { sig = 0, baja = false } = {}) => {
       ${lleno ? '<path d="M312 104v26" stroke="var(--ink)" stroke-width="2"/><path d="M312 104h22l-6 6 6 6h-22z" fill="var(--men)"/>' : ''}
     </g></g>
     ${!lleno && sig && !baja ? `<g class="gancho"><path d="M${gx} 0V24" stroke="var(--ink)" stroke-width="2"/><path d="M${gx - an / 2 + 6} 34L${gx} 24l${an / 2 - 6} 10" fill="none" stroke="var(--ink)" stroke-width="2"/><g opacity=".96">${caja([g[0], 33], sig, (sig - 1) % 5)}</g></g>` : ''}
-    <g class="olas"><path d="M-40 176q15-8 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0V206H-40z" fill="var(--mar)"/><path d="M-40 188q20-7 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0V206H-40z" fill="#fff" fill-opacity=".22"/></g>
+    <g class="olas"><path d="M-80 176q15-8 30 0${'t30 0'.repeat(17)}V206H-80z" fill="var(--mar)"/><path d="M-80 188q20-7 40 0${'t40 0'.repeat(12)}V206H-80z" fill="#fff" fill-opacity=".22"/></g>
   </svg>`;
 };

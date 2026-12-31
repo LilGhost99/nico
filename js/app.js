@@ -1051,7 +1051,7 @@ const titulo = () => {
   const h = $('#view .ht h1,#view .cap h1'), t = $('#tit'); if (!h || !t || $('#top').hidden) return;
   if (!t.textContent) t.textContent = tab === 'ruta' ? h.textContent : tab === 'yo' ? h.textContent : TABS.find(x => x[0] === tab)[1];
   const r = h.getBoundingClientRect(), b = $('#top').getBoundingClientRect().bottom, c = Math.max(0, Math.min(1, (b + 8 - r.top) / Math.min(48, r.height)));
-  document.documentElement.style.setProperty('--c', c.toFixed(3)); $('#top').classList.toggle('mini', c > .6);
+  document.documentElement.style.setProperty('--enc', c.toFixed(3)); $('#top').classList.toggle('mini', c > .6);
 };
 let cuadro = 0;
 addEventListener('scroll', () => { cuadro ||= requestAnimationFrame(() => { cuadro = 0; titulo(); }); }, { passive: true });
