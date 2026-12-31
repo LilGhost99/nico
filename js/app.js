@@ -196,7 +196,7 @@ const frame = (body, foot, pct = R.i / R.q.length) => {
   const cuerpo = `<div class="body"><div>${body}</div></div><div class="foot"><div>${foot}</div></div>`;
   if (viejo) { $$('.body,.foot', stage).forEach(e => e.remove()); stage.insertAdjacentHTML('beforeend', cuerpo); $('.bar .meter i').style.width = W; const c = $('.bar strong'); if (c.textContent !== String(val)) { c.textContent = val; c.className = ''; if (R.combo > 2) { void c.offsetWidth; c.className = 'racha'; } } }
   else stage.innerHTML = `<div class="bar"><button id="close" aria-label="Salir">${ic.x}</button><div class="meter"><i style="width:${W}"></i></div><strong>${val}</strong></div>` + cuerpo;
-  if (viejo && !R.sprint) A.desliza($('.body>div'), 1, 56);
+  if (viejo && !R.sprint) A.go($('.body>div'), [{ transform: 'translateX(20px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 180 }); // se ve muchas veces: corto
   $('#close').onclick = () => {
     if (R.i < 2 || R.over) return quit();
     const f = $('.foot'); if ($('#leave')) return;
@@ -223,7 +223,7 @@ const next = () => {
   { if (x.audio) say(x.audio); else if (x.say && x.k === 'pick' && x.big) say(x.say); else if (x.k === 'card' && !es()) say(x.w.en); }
   $('.body').scrollTop = 0;
 };
-const count = (x) => { R.bad++; R.combo = 0; if (x.w && !x.retry) { grade(x.w, false); S.miss = [x.w, ...S.miss.filter(m => m !== x.w)].slice(0, 80); } };
+const count = (x) => { R.bad++; R.combo = 0; if (x.w) (R.fallas ||= new Set()).add(x.w); if (x.w && !x.retry) { grade(x.w, false); S.miss = [x.w, ...S.miss.filter(m => m !== x.w)].slice(0, 80); } };
 const upd = () => { const c = $('#chk'); if (c) c.disabled = !R.ready(); };
 const arm = (ready, check) => { R.ready = ready; R.check = () => { if (!R.lock && ready()) check(); }; if ($('#chk')) $('#chk').onclick = R.check; upd(); };
 // Te equivocaste: todo se queda como lo dejaste para que lo corrijas. En examen y contrarreloj no hay segunda vuelta.
@@ -248,13 +248,14 @@ const settle = (ok, x, note = '') => {
   if (!ok && !R.exam) R.q.push({ ...x, retry: true });
   if (ok && !R.slip && R.fixing && x.w) S.miss = S.miss.filter(m => m !== x.w);
   save(); ding(ok);
+  if (ok && !R.sprint) { const m = $('.bar .meter'), p = (R.i + 1) / R.q.length, yo = R; m.dataset.a = p; A.premio(stage, $('.opt.ok,.line .good:last-child,#ans') || $('.foot'), m, () => { const i = $('.bar .meter i'); if (R === yo && i && parseFloat(i.style.width) < p * 100) i.style.width = Math.round(p * 100) + '%'; }); }
   if (R.sprint) { R.i++; if (R.i > R.q.length - 5) R.q.push(...R.more()); return setTimeout(() => R && !R.over && next(), ok ? 160 : 700); }
   const f = $('.foot');
   f.className = 'foot ' + (ok ? 'ok' : 'no');
   f.setAttribute('role', 'status');
   const show = x.k === 'type' || (x.k === 'build' && !x.parts) || x.k === 'speak' || !ok;
   f.firstChild.innerHTML = `<div class="dice"><div><h3>${ok && R.slip ? 'Ahora sí' : ok ? take(['¡Eso!', 'Muy bien', 'Correcto', 'Así es'], 1)[0] : 'La respuesta es:'}</h3>${show && x.a ? (x.parts ? `<ol>${x.parts.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : `<p><b>${esc(x.a)}</b></p>`) : ''}${note ? `<p>${esc(note)}</p>` : ''}${x.why ? `<p>${esc(x.why)}</p>` : ''}</div>${D.cara(!ok ? 'triste' : R.combo > 0 && R.combo % 5 === 0 ? 'wow' : 'ok')}</div><button class="btn" id="go">Continuar</button>`;
-  if (ok) { $$('.opt.ok').forEach(e => A.brinca(e)); $$('.line .good').forEach((e, i) => A.brinca(e, i * 40)); A.go($('.prod .ilus'), [{ transform: 'none' }, { transform: 'translateY(-18px) scale(1.12) rotate(6deg)' }, { transform: 'none' }], { duration: 520 }); } else $$('.opts .opt.no,#ans').forEach(A.sacude);
+  if (ok) { $$('.opt.ok').forEach(e => A.brinca(e)); $$('.line .good').forEach((e, i) => A.brinca(e, i * 40)); A.go($('.prod .ilus'), [{ transform: 'none' }, { transform: 'translateY(-18px) scale(1.12) rotate(6deg)' }, { transform: 'none' }], { duration: 460 }); } else $$('.opts .opt.no,#ans').forEach(A.sacude);
   $('#go').onclick = () => { R.i++; next(); };
   $('#go').focus({ preventScroll: true });
   if (x.k !== 'speak') { const t = x.after || (x.k !== 'pick' ? x.a : ''); if (t && !x.audio && !x.parts) say(t, 0, x.lang); }
@@ -335,7 +336,7 @@ const views = {
     const line = $('.line'), slots = $$('.slot'), tiles = $$('.tile'), ans = x.parts || x.a.split(' ');
     slots.forEach(s => { s.style.width = s.offsetWidth + 'px'; s.style.height = s.offsetHeight + 'px'; });
     const inLine = () => $$('.tile', line);
-    const flip = (fn) => { const E = tiles.filter(t => !t.classList.contains('lift')), a = E.map(t => t.getBoundingClientRect()); fn(); if (calm.matches) return; E.forEach((t, i) => { const b = t.getBoundingClientRect(), dx = a[i].left - b.left, dy = a[i].top - b.top; if (dx || dy) t.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 320, easing: A.REBOTE }); }); };
+    const flip = (fn) => { const E = tiles.filter(t => !t.classList.contains('lift')), a = E.map(t => t.getBoundingClientRect()); fn(); if (calm.matches) return; E.forEach((t, i) => { const b = t.getBoundingClientRect(), dx = a[i].left - b.left, dy = a[i].top - b.top; if (Math.abs(dy) > 40) A.arco(t, dx, dy); else if (dx || dy) A.go(t, [{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 280, easing: A.REBOTE }); }); };
     // Deshacer: guarda cómo estaba el renglón antes de cada cambio y regresa las piezas por el mismo camino
     const pasado = [], foto = () => { pasado.push(inLine()); $('#undo').disabled = false; };
     $('#undo').onclick = () => { if (R.lock || g || !pasado.length) return; const antes = pasado.pop(); flip(() => { tiles.forEach(t => { if (!antes.includes(t)) home(t); }); antes.forEach(t => line.append(t)); }); $('#undo').disabled = !pasado.length; A.go($('#undo svg'), [{ transform: 'none' }, { transform: 'rotate(-360deg)' }], { duration: 480 }); clean(); };
@@ -442,15 +443,16 @@ const finish = () => {
   if (pass) R.win?.(pct);
   save();
   const goal = day < S.goal && S.days[key()] >= S.goal;
+  const llevas = pass ? (c => c.length ? c : [...new Set(R.q.filter(x => x.w && !x.retry).map(x => x.w))].filter(w => !R.fallas?.has(w)))([...new Set(R.q.filter(x => x.k === 'card').map(x => x.w))]).slice(0, 4) : [...(R.fallas || [])].slice(0, 4);
   frame('', '<button class="btn" id="go">Continuar</button>', 1);
   $('.body>div').className = 'fin';
   $('.fin').innerHTML = `${bot(!pass ? 'triste' : R.exam ? 'trofeo' : S.streak > was ? 'llama' : pct === 100 ? 'wow' : 'ok')}<h2>${esc(pass ? R.title : 'Te faltó poquito')}</h2>
     <p>${pass ? (R.text || (S.streak > was ? `Racha de ${S.streak} ${S.streak === 1 ? 'día' : 'días'}. Mañana seguimos.` : goal ? 'Cumpliste tu meta de hoy.' : 'Listo, una lección más.')) : 'Necesitas 80% para pasar. Repasa y vuelve a intentarlo.'}</p>
-    ${R.exam && pass ? '<span class="sello">Aprobado</span>' : ''}<div class="nums"><div><b>+${R.good || !R.sprint ? xp : 0}</b><span>puntos</span></div><div><b>${R.sprint ? R.good : pct + '%'}</b><span>${R.sprint ? 'aciertos' : 'a la primera'}</span></div><div><b>${S.streak}</b><span>${S.streak === 1 ? 'día' : 'días'} de racha</span></div></div>`;
+    ${R.exam && pass ? '<span class="sello">Aprobado</span>' : ''}<div class="nums"><div><b>+${R.good || !R.sprint ? xp : 0}</b><span>puntos</span></div><div><b>${R.sprint ? R.good : pct + '%'}</b><span>${R.sprint ? 'aciertos' : 'a la primera'}</span></div><div><b>${S.streak}</b><span>${S.streak === 1 ? 'día' : 'días'} de racha</span></div></div>${llevas.length ? `<div class="llevas"><h3>${pass ? 'Hoy te llevas' : 'Repasa esto y lo pasas'}</h3><ul>${llevas.map(w => `<li>${esc(w.en)}</li>`).join('')}</ul></div>` : ''}`;
   $('#go').onclick = quit; $('#go').focus({ preventScroll: true });
-  const B = $$('.fin .nums b'); A.cuenta(B[0], 0, R.good || !R.sprint ? xp : 0, '', '+'); A.cuenta(B[1], 0, R.sprint ? R.good : pct, R.sprint ? '' : '%'); A.escalon($$('.fin>h2,.fin>p,.fin>.nums'), 80);
-  A.go($('.fin .bot'), [{ transform: 'translateY(-120px) scale(.8)', opacity: 0 }, { transform: 'translateY(0) scale(1.06,.92)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 620 });
-  if (pass) A.lluvia(stage, pct === 100 || R.exam ? 44 : 24);
+  const B = $$('.fin .nums b'); A.cuenta(B[0], 0, R.good || !R.sprint ? xp : 0, '', '+'); A.cuenta(B[1], 0, R.sprint ? R.good : pct, R.sprint ? '' : '%'); A.escalon($$('.fin>h2,.fin>p,.fin>.nums,.llevas>h3,.llevas li'), 60);
+  A.go($('.fin .bot'), [{ transform: 'translateY(-120px) scale(.8)', opacity: 0 }, { transform: 'translateY(0) scale(1.06,.92)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 500 });
+  if (pass) { A.lluvia(stage, R.exam ? 60 : pct === 100 ? 44 : 16); if (R.exam || pct === 100) try { navigator.vibrate?.([14, 60, 24]); } catch {} }
 };
 
 /* ---------- avance ---------- */
@@ -542,14 +544,23 @@ addEventListener('online', () => { if (yo) sinc(); else recupera(); });
 
 /* ---------- hojas ---------- */
 let opener;
-const sheet = (html) => { opener = document.activeElement; const s = $('#sheet'); s.innerHTML = `<div role="dialog" aria-modal="true" tabindex="-1">${html}</div>`; s.hidden = false; s.onclick = e => { if (e.target === s) closeSheet(); };  s.firstChild.focus(); };
-const closeSheet = () => { $('#cu')?.classList.remove('abierto'); $('#sheet').hidden = true; window.speechSynthesis?.cancel(); opener?.isConnected && opener.focus(); };
+const sheet = (html) => {
+  const s = $('#sheet'); if (s.hidden || !opener) opener = document.activeElement;
+  s._n = (s._n || 0) + 1; s.getAnimations?.().forEach(a => a.cancel()); s.inert = false;
+  s.innerHTML = `<div role="dialog" aria-modal="true" tabindex="-1"><i class="asa" aria-hidden="true"></i>${html}</div>`; s.hidden = false; s.onclick = e => { if (e.target === s) closeSheet(); };
+  const d = s.firstChild; A.hoja(d, true); A.jala(d, closeSheet); d.focus({ preventScroll: true });
+};
+const closeSheet = () => {
+  const s = $('#sheet'), n = s._n; $('#cu')?.classList.remove('abierto'); window.speechSynthesis?.cancel(); if (s.hidden || s.inert) return;
+  const a = s.firstChild && A.hoja(s.firstChild, false), fin = () => { if (s._n === n) { s.hidden = true; s.inert = false; s.getAnimations?.().forEach(x => x.cancel()); } };
+  s.inert = true; a ? a.onfinish = fin : fin(); opener?.isConnected && opener.focus(); opener = null;
+};
 const guide = (ui) => { const u = CURSO[ui]; sheet(es() ? `<div><p class="mut">Apuntes</p><h2>${esc(u.title)}</h2></div>` + u.guide.map(g => `<section><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p></section>`).join('') + (CLASES[u.id] ? `<details class="relee"><summary>Volver a leer la clase completa</summary>${CLASES[u.id].flat().map(s => `<section><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p><p class="mut">Ejemplo: ${esc(s[2])}</p></section>`).join('')}</details>` : '') + '<button class="btn" id="ok">Listo</button>' : `<div><p class="mut">Apuntes. Primero léelo en inglés.</p><h2>${esc(u.en)}</h2></div>` + u.guide.map(g => `<section><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p><div class="hear">${sayBtn(g[1])}<details><summary>Ver en español</summary><p>${esc(g[2])}</p></details></div></section>`).join('') + '<button class="btn" id="ok">Listo</button>'); $('#ok').onclick = closeSheet; };
 const PARTES = [['ruta', 'Ruta', 'Tus lecciones en orden. Cada unidad tiene siete y termina con un examen.'], ['repaso', 'Repaso', 'Lo que ya viste regresa antes de que se te olvide.'], ['casos', 'Casos', 'Práctica libre: clasifica productos y calcula lo que se paga.'], ['palabras', 'Consulta', 'Los conceptos del curso con buscador. En México, también el mapa de la tarifa.'], ['yo', 'Perfil', 'Tu racha, tus logros, tu cuenta y ajustes.']];
 const partes = () => `<ul class="partes">${PARTES.map(p => `<li><span class="ic">${ic[p[0]]}</span><div><b>${p[1]}</b><p>${p[2]}</p></div></li>`).join('')}</ul>`;
 const ayuda = () => { sheet(`<div><h2>Cómo se usa Nico</h2><p>Haz una lección al día. Con eso avanzas y mantienes tu racha.</p></div>${partes()}<section><h3>Si te equivocas</h3><p>Lo corriges ahí mismo y no pierdes nada. Ese tema regresa en Repaso. Solo el examen es de un intento por pregunta, y lo puedes repetir.</p></section><section><h3>Si ya sabes un tema</h3><p>Toca "Saltar aquí" en una unidad más adelante y haz su examen de entrada.</p></section><section><h3>Atajos</h3><p>Mantén presionado cualquier botón del menú de abajo para ir directo a lo que buscas.</p></section><section><h3>¿Por qué Nico?</h3><p>Por el NICO, el Número de Identificación Comercial. Son los dos dígitos que van después de la fracción arancelaria.</p></section><button class="btn" id="ok">Entendido</button>`); $('#ok').onclick = closeSheet; };
 const hechas = (c) => { const L = CURSOS[c].units; return [L.reduce((n, u) => n + [0, 1, 2, 3, 4, 5, 6].filter(i => S.done[u.id + '-' + i]).length, 0), L.length * 7]; };
-const cursoCard = (c, on) => { const [a, b] = hechas(c); return `<button class="curso ${on ? 'on' : ''}" data-c="${c}" aria-pressed="${!!on}">${flag[c]}<span><b>${CURSOS[c].n}</b><strong>${CURSOS[c].sub}</strong><small>${CURSOS[c].d}</small>${a ? `<em>${a} de ${b} lecciones</em>` : ''}</span></button>`; };
+const cursoCard = (c, on, guia) => { const [a, b] = hechas(c); return `<button class="curso ${on ? 'on' : ''}" data-c="${c}" aria-pressed="${!!on}">${flag[c]}<span>${guia && c === 'mx' ? '<u>Empieza aquí</u>' : ''}<b>${CURSOS[c].n}</b><strong>${CURSOS[c].sub}</strong><small>${CURSOS[c].d}</small>${a ? `<em>${a} de ${b} lecciones</em>` : ''}</span></button>`; };
 const elegir = () => { $('#cu').classList.add('abierto'); sheet(`<div><h2>Elige tu curso</h2><p>Puedes cambiar cuando quieras. Tu avance en cada uno se guarda aparte.</p></div><div class="opts">${CLAVES.map(c => cursoCard(c, S.curso === c)).join('')}</div>`); $$('#sheet .curso').forEach(b => b.onclick = () => { usar(b.dataset.c); abierta = null; save(); closeSheet(); tab = 'ruta'; render(true); }); };
 
 /* ---------- perfil ---------- */
@@ -578,7 +589,7 @@ const bienvenida = () => {
   const pag = [
     ...(S.intro ? [() => [`<div class="cielo">${bot('saluda')}</div><h1>Hola, soy Nico</h1><p>Te enseño comercio exterior desde cero, con lecciones cortas para entender cómo entra y sale la mercancía de un país: qué código le toca, cuánto paga y qué papeles lleva.</p>`, 'Siguiente']] : []),
     () => [`<h1>Haz tu perfil</h1><p>Lo puedes cambiar cuando quieras.</p>${formPerfil()}`, 'Siguiente'],
-    () => [`<h1>¿Qué quieres aprender?</h1><p>Si vas empezando, elige México. Lo puedes cambiar después.</p><div class="opts">${CLAVES.map(x => cursoCard(x, c === x)).join('')}</div>`, 'Siguiente'],
+    () => [`<h1>¿Qué quieres aprender?</h1><p>Lo puedes cambiar cuando quieras.</p><div class="opts">${CLAVES.map(x => cursoCard(x, c === x, 1)).join('')}</div>`, 'Siguiente'],
     () => [`<h1>Así está organizada</h1>${partes()}`, 'Siguiente'],
     () => [`<h1>¿Cuánto quieres practicar al día?</h1><p>Una lección da de 10 a 15 puntos y dura unos cinco minutos.</p><div class="opts">${[[15, 'Tranquilo', '1 lección al día'], [30, 'Constante', '2 lecciones al día'], [50, 'Intenso', '4 lecciones al día']].map(([v, t, d]) => `<button class="opt meta" data-g="${v}" aria-pressed="${g === v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`, 'Empezar']
   ];
@@ -772,14 +783,14 @@ const wire = {
 let visto = null; // lo último que mostró la barra, para contar desde ahí
 const top = () => {
   $('#top').innerHTML = `<div><button id="yo0" aria-label="Tu perfil">${avatar()}</button><strong id="tit" aria-hidden="true"></strong><button id="cu" aria-label="Cambiar de curso. Ahora: ${CURSOS[S.curso].n}"><b>${flag[S.curso]}${CURSOS[S.curso].n}${ic.abajo}</b><small>${CURSOS[S.curso].sub}</small></button><span title="Racha">${ic.fuego}<b></b></span><span title="Puntos">${ic.xp}<b></b></span><button id="ay0" aria-label="Ayuda">${ic.ayuda}</button></div>`;
-  $('#cu').onclick = elegir; $('#ay0').onclick = ayuda; $('#yo0').onclick = () => { if (tab !== 'yo') { tab = 'yo'; render(true); A.desliza($('#view'), 1); } else window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  $('#cu').onclick = elegir; $('#ay0').onclick = ayuda; $('#yo0').onclick = () => { if (tab !== 'yo') { tab = 'yo'; render(true); } else window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const v = visto || [S.streak, S.xp]; $$('#top span[title]').forEach((e, i) => { const n = [S.streak, S.xp][i]; A.cuenta($('b', e), v[i], n); if (n > v[i]) e.classList.add('sube'); }); visto = [S.streak, S.xp];
 };
 const indica = () => { const n = $('#tabs'), i = $('.ind', n), k = TABS.findIndex(t => t[0] === tab); if (!i) return; const w = n.clientWidth - 16, act = Math.max(112, w * .34), rest = (w - act) / (TABS.length - 1); $$('button', n).forEach((b, x) => { b.style.width = (x === k ? act : rest) + 'px'; }); i.style.width = act + 'px'; i.style.transform = `translateX(${k * rest}px)`; };
 addEventListener('resize', indica);
 const pestanas = () => {
   const n = $('#tabs');
-  if (!n.children.length) { n.innerHTML = '<i class="ind"></i>' + TABS.map(([k, t]) => `<button data-t="${k}" aria-label="${t}"><span>${ic[k]}</span><em>${t}</em></button>`).join(''); $$('button', n).forEach(b => b.onclick = () => { if (soltado) return soltado = false; const a = TABS.findIndex(t => t[0] === tab), z = TABS.findIndex(t => t[0] === b.dataset.t); if (a === z) return window.scrollTo({ top: 0, behavior: A.calm.matches ? 'auto' : 'smooth' }); tab = b.dataset.t; render(true); A.desliza($('#view'), z > a ? 1 : -1); }); sosten(n); }
+  if (!n.children.length) { n.innerHTML = '<i class="ind"></i>' + TABS.map(([k, t]) => `<button data-t="${k}" aria-label="${t}"><span>${ic[k]}</span><em>${t}</em></button>`).join(''); $$('button', n).forEach(b => b.onclick = () => { if (soltado) return soltado = false; const a = TABS.findIndex(t => t[0] === tab), z = TABS.findIndex(t => t[0] === b.dataset.t); if (a === z) return window.scrollTo({ top: 0, behavior: A.calm.matches ? 'auto' : 'smooth' }); tab = b.dataset.t; render(true); /* sin animar la pantalla: se usa todo el tiempo */ }); sosten(n); }
   $$('button', n).forEach(b => b.dataset.t === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); indica();
 };
 /* ---------- atajos: mantener presionado un botón del menú ---------- */
@@ -834,12 +845,14 @@ addEventListener('scroll', () => { cuadro ||= requestAnimationFrame(() => { cuad
 const night = matchMedia('(prefers-color-scheme: dark)');
 const luz = () => { const h = new Date().getHours(), d = document.documentElement.dataset; d.theme = S.modo === 'auto' ? (night.matches ? 'oscuro' : 'claro') : S.modo; d.luz = h >= 5 && h < 8 ? 'amanecer' : h >= 8 && h < 17 ? 'dia' : h >= 17 && h < 20 ? 'tarde' : 'noche'; };
 night.addEventListener('change', luz);
+const animada = {}; // las gráficas solo crecen la primera vez o cuando ganaste puntos
 const render = (jumpTop) => {
   luz(); document.body.dataset.modo = tab;
   checkStreak(); top();
   pestanas();
   $('#view').innerHTML = screens[tab](); wire[tab](); 
-  $$('.week p,.hoy .meter i').forEach((e, i) => A.go(e, [{ transform: e.matches('.week p') ? 'scaleY(0)' : 'scaleX(0)', transformOrigin: 'left bottom' }, { transform: 'none', transformOrigin: 'left bottom' }], { duration: 520, delay: i * 40, fill: 'backwards' }));
+  if (!(tab in animada) || animada[tab] !== S.xp) $$('.week p,.hoy .meter i').forEach((e, i) => A.go(e, [{ transform: e.matches('.week p') ? 'scaleY(0)' : 'scaleX(0)', transformOrigin: 'left bottom' }, { transform: 'none', transformOrigin: 'left bottom' }], { duration: 440, delay: i * 32, fill: 'backwards' }));
+  animada[tab] = S.xp;
   if (jumpTop) window.scrollTo(0, 0);
   titulo();
 };

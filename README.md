@@ -18,3 +18,14 @@ La mascota es un títere: las piezas están en `img/n/` y las poses en `js/dibuj
 Al publicar cambios, sube `V` en `sw.js` y los `?v=` de `index.html` al mismo número. La clave `nico:v2` guarda el avance de los usuarios: no la cambies.
 
 Es material de estudio. Los códigos arancelarios del curso México todavía no se revisan uno por uno contra la tarifa vigente.
+
+## Movimiento
+`js/anim.js` y `css/anim.css` siguen 19 reglas:
+
+- Tocar: aplastar y estirar, anticipación (el botón se encoge antes de abrir), respuesta en menos de 400 ms, botones de 44 px o más.
+- Hojas y menús: salen de donde tocas, se jalan con el asa, tienen banda elástica y se pueden detener a medio camino.
+- Acertar: estrella en arco hasta la barra y chispas. Fallar: sacudida exagerada.
+- Duración: de 100 a 500 ms, con frenado suave. Los adornos continuos y el confeti son la excepción.
+- Frecuencia: cambiar de pestaña no se anima y pasar de ejercicio dura 180 ms.
+- Final: lo que aprendiste, y más fiesta en examen o lección perfecta.
+- Todo se apaga con "reducir movimiento".
