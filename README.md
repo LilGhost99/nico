@@ -43,6 +43,10 @@ Es material de estudio. Los códigos arancelarios del curso México todavía no 
 
 Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`nico:dev:v2`) y no sincroniza la cuenta. Cualquiera puede activarlo, pero solo cambia su propia copia.
 
+## Intro animada
+
+`js/intro.js` y `css/intro.css`: un mundo que se desliza, con cinco paradas y un ejemplo en cada una. Cada parada mide 360 y el piso está en 318. El movimiento es un resorte que se puede agarrar con el dedo. Con "reducir movimiento" todo aparece ya terminado. Los textos están en `TX`.
+
 ## Avisos de racha
 
 - `.github/workflows/avisos.yml` corre cada media hora y `.github/avisos.mjs` decide a quién avisar. Necesita el secreto `FIREBASE_CUENTA` (cuenta de servicio de Firebase) en GitHub > Settings > Secrets and variables > Actions. Nunca lo pongas en el código.

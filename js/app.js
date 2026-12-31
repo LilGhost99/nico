@@ -637,29 +637,35 @@ const LOGROS = () => { const d = Object.keys(S.done), ex = d.filter(k => k.endsW
 
 /* ---------- bienvenida ---------- */
 const bienvenida = () => {
-  let p = 0, c = S.intro ? S.curso : 'mx', g = S.goal, guardaP, pr = S.prod || 'termo', ub = 0; const nueva1 = !S.intro;
+  const VIAJE = () => ['', 'Siguiente']; // la escena animada: js/intro.js
+  let vj = null, sale = null, p = 0, c = S.intro ? S.curso : 'mx', g = S.goal, guardaP, pr = S.prod || 'termo', ub = 0; const nueva1 = !S.intro;
   const pag = [
     ...(S.intro ? [() => [`<div class="cielo">${bot('saluda')}</div><h1>Hola, soy Nico</h1><p>Te enseño comercio exterior desde cero, con lecciones cortas para entender cómo entra y sale la mercancía de un país: qué código le toca, cuánto paga y qué papeles lleva.</p>`, 'Siguiente']] : []),
     () => [`<h1>Haz tu perfil</h1><p>Lo puedes cambiar cuando quieras.</p>${formPerfil()}`, 'Siguiente'],
     () => [`<h1>¿Qué quieres aprender?</h1><p>Lo puedes cambiar cuando quieras.</p><div class="opts">${CLAVES.map(x => cursoCard(x, c === x, 1)).join('')}</div>`, 'Siguiente'],
     () => [`<h1>Elige tu primera carga</h1><p>Va a viajar contigo de la fábrica a tu tienda. Las clases se cuentan con ella.</p>${elenco(pr)}`, 'Me la llevo'],
+    VIAJE,
     () => [`<h1>Una fácil para calentar</h1><p>${PRODUCTOS.llena('Compras {mil} {p} en China y {los} traes a México.', pr)} ¿Qué estás haciendo?</p><div class="opts"><button class="opt cal">Importar</button><button class="opt cal">Exportar</button></div><p id="cx" role="status"></p>`, 'Siguiente'],
-    () => [`<h1>Así avanza ${esc(PRODUCTOS.P[pr].nombre)}</h1><div class="trio"><div>${PRODUCTOS.dibuja(pr, 0)}<b>Fábrica</b></div><div>${PRODUCTOS.dibuja(pr, 1)}<b>En camino</b></div><div>${PRODUCTOS.dibuja(pr, 3)}<b>Tu tienda</b></div></div><ul class="pasosv"><li><b>Cada unidad es una parada del viaje.</b> Por eso ves lugares: la fábrica, el puerto, la aduana.</li><li><b>Pasas su examen</b> y tu carga llega a la siguiente.</li><li><b>También sube un contenedor</b> a tu barco. Con todos, zarpa.</li></ul>`, 'Siguiente'],
     ...(nueva1 ? [() => [`<h1>¿Por dónde empiezas?</h1><p>Si ya llevaste la materia, te puedo ubicar más adelante.</p><div class="opts"><button class="opt meta ubi" data-ub="0" aria-pressed="${!ub}"><b>Desde cero</b><span>Te explico todo, paso a paso</span></button><button class="opt meta ubi" data-ub="1" aria-pressed="${!!ub}"><b>Ya sé algo</b><span>8 preguntas y te digo dónde empezar</span></button></div>`, 'Siguiente']] : []),
     () => [`<h1>¿Cuánto quieres practicar al día?</h1><p>Una lección da de 10 a 15 puntos y dura unos cinco minutos.</p><div class="opts">${[[15, 'Tranquilo', '1 lección al día'], [30, 'Constante', '2 lecciones al día'], [50, 'Intenso', '4 lecciones al día']].map(([v, t, d]) => `<button class="opt meta" data-g="${v}" aria-pressed="${g === v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`, 'Empezar']
   ];
+  const puntos = (i) => { const k = pag.indexOf(VIAJE), n = p < k ? p : p === k ? k + i : p + 4, T = pag.length + 4; return `<div class="puntos" role="img" aria-label="Paso ${n + 1} de ${T}">${Array.from({ length: T }, (_, x) => `<i class="${x <= n ? 'on' : ''}"></i>`).join('')}</div>`; };
   const pinta = (dir = 0) => {
-    const [h, b] = pag[p]();
-    stage.innerHTML = `<div class="bar">${p ? `<button id="atras" aria-label="Atrás">${ic.volver}</button>` : '<i></i>'}<div class="puntos" role="img" aria-label="Paso ${p + 1} de ${pag.length}">${pag.map((_, i) => `<i class="${i <= p ? 'on' : ''}"></i>`).join('')}</div><i></i></div><div class="body"><div class="hola">${h}</div></div><div class="foot"><div><button class="btn" id="sig">${b}</button></div></div>`;
+    vj?.fin(); vj = null; const enV = pag[p] === VIAJE, [h, b] = pag[p]();
+    // como en iPhone: la página que se va se queda atrás mientras la nueva llega encima
+    const va = dir && !A.calm.matches && $('.body', stage), y = va && va.scrollTop, copia = va && va.cloneNode(true); if (copia) { copia.className = 'body seva'; copia.inert = true; copia.setAttribute('aria-hidden', 'true'); copia.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); }
+    stage.innerHTML = `<div class="bar">${p ? `<button id="atras" aria-label="Atrás">${ic.volver}</button>` : '<i></i>'}${puntos(0)}${enV ? '<button id="salta">Saltar</button>' : '<i></i>'}</div><div class="body ${enV ? 'conv' : ''}"><div class="hola">${h}</div></div><div class="foot"><div><button class="btn" id="sig">${b}</button></div></div>`;
     guardaP = $('.ficha', stage) && usaPerfil();
-    if ($('#atras')) $('#atras').onclick = () => { p--; pinta(-1); };
-    if (dir) A.desliza($('.hola'), dir, 72); A.escalon($$('.hola .opts>*,.hola .partes li'), 56);
+    if ($('#atras')) $('#atras').onclick = () => { if (vj?.atras()) return; p--; pinta(-1); };
+    if (enV) { const P = PRODUCTOS.P[pr]; vj = INTRO($('.hola', stage), { prod: pr, nombre: P.nombre, curso: c, unidades: CURSOS[c].units, codigo: [P.f, P.tasa], desde: sale, alMover: i => { const e = $('.puntos', stage); if (e) e.outerHTML = puntos(i); } }); $('#salta').onclick = () => { p++; pinta(1); }; } sale = null;
+    A.escalon($$('.hola .opts>*,.hola .partes li'), 56);
     $$('.curso', stage).forEach(x => x.onclick = () => { c = x.dataset.c; $$('.curso', stage).forEach(y => { y.classList.toggle('on', y === x); y.setAttribute('aria-pressed', y === x); }); });
     $$('.cal', stage).forEach((x, i) => x.onclick = () => { if ($('.cal.ok', stage)) return; if (i) { x.classList.add('no'); A.sacude(x); $('#cx').textContent = 'Casi. Exportar es sacar. Aquí la mercancía entra: prueba la otra.'; } else { x.classList.add('ok'); A.brinca(x); ding(true); A.lluvia(stage, 14); $('#cx').textContent = '¡Eso! Entra al país, así que es importar. Ya sabes tu primer concepto.'; } });
     if ($('.elenco', stage)) usaElenco(pr, k => pr = k);
     $$('.ubi', stage).forEach(x => x.onclick = () => { ub = +x.dataset.ub; $$('.ubi', stage).forEach(y => y.setAttribute('aria-pressed', y === x)); });
     $$('.meta:not(.ubi)', stage).forEach(x => x.onclick = () => { g = +x.dataset.g; $$('.meta', stage).forEach(y => y.setAttribute('aria-pressed', y === x)); });
-    $('#sig').onclick = () => { if (guardaP && !guardaP()) return; if (++p < pag.length) return pinta(1); S.intro = 1; S.goal = g; if (S.prod !== pr) ponProd(pr, ''); usar(c); save(); abierta = null; tab = 'ruta'; quit(); window.scrollTo(0, 0); const sigue = () => { if (lee('nico:tour')) { pista(); invitado(); } else recorrido(); }; ub ? ubicacion(sigue) : sigue(); };
+    $('#sig').onclick = () => { if (vj?.sig()) return; if (guardaP && !guardaP()) return; sale = $('.carta[aria-pressed=true] .cria', stage)?.getBoundingClientRect(); if (++p < pag.length) return pinta(1); vj?.fin(); S.intro = 1; S.goal = g; if (S.prod !== pr) ponProd(pr, ''); usar(c); save(); abierta = null; tab = 'ruta'; quit(); window.scrollTo(0, 0); const sigue = () => { if (lee('nico:tour')) { pista(); invitado(); } else recorrido(); }; ub ? ubicacion(sigue) : sigue(); };
+    if (copia) { stage.append(copia); copia.scrollTop = y; const o = { duration: 460, easing: 'cubic-bezier(.32,.72,0,1)' }; (A.go(copia, [{ transform: 'none', opacity: 1 }, { transform: `translateX(${dir * -30}%)`, opacity: 0 }], { ...o, fill: 'forwards' }) || {}).onfinish = () => copia.remove(); if (!enV) A.go($('.body', stage), [{ transform: `translateX(${dir * 100}%)` }, { transform: 'none' }], o); }
   };
   tapa(); pinta();
 };
