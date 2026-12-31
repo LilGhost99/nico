@@ -181,7 +181,7 @@ input[type=text],input[type=search],select,textarea{width:100%;min-height:56px;p
 .nota{padding:16px 20px;border-radius:24px;background:var(--sup);border:0;font-size:17px;line-height:24px}.arts li b{min-width:64px;width:auto;white-space:nowrap}.curso.on[data-c=ley]{background:var(--ama)}
 .pct{column-gap:16px}
 .clase{display:grid;gap:16px;align-content:start}.clase>p:not(.mut){font-size:19px;line-height:28px}.clase h1{margin-top:-8px}.pizarra{height:136px;border-radius:24px;overflow:hidden;display:grid;justify-items:center;background:linear-gradient(140deg,var(--ci1),var(--ci2))}.pizarra .bot{width:152px;margin-top:8px}.ejem{padding:16px 20px;border-radius:24px;background:var(--ama);color:#1E2026}.ejem p{font-size:17px;line-height:24px;margin-top:4px}.relee summary{padding:16px 0;font-weight:700;cursor:pointer}.relee section{margin-bottom:16px}
-.oye{display:flex;gap:12px;align-items:center;color:var(--mut)}.clase .say{align-content:center}.clase .say em{display:none}@media(max-height:700px){.pizarra{height:88px}.pizarra .bot{width:112px;margin-top:4px}.clase>p:not(.mut){font-size:17px;line-height:24px}}
+.oye{display:flex;gap:12px;align-items:center;color:var(--mut)}.clase .say{align-content:center}@media(max-height:700px){.pizarra{height:88px}.pizarra .bot{width:112px;margin-top:4px}.clase>p:not(.mut){font-size:17px;line-height:24px}}
 
 /* --- pedimento --- */
 .ped{display:grid;gap:16px}.ph{font-size:32px!important;line-height:36px;color:var(--ink)!important}.docs{position:sticky;top:-1px;z-index:4;background:var(--bg);margin-inline:-4px;padding:8px 4px;display:grid;gap:8px}.docs>div:first-child{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.docs [data-d]{min-height:44px;padding:0 16px;border-radius:22px;background:var(--lav);color:#1E2026;font-weight:700;font-size:15px;white-space:nowrap;flex:none}.docs [aria-expanded=true]{background:var(--neg);color:#fff}[data-theme=oscuro] .docs [aria-expanded=true]{background:#4A4E5C}
@@ -237,3 +237,8 @@ body::after{content:"";position:fixed;z-index:5;inset:auto 0 0;height:calc(116px
 [data-theme=oscuro] .por{background:var(--soft)}.uni{scroll-margin-top:calc(var(--top) + 8px)}.opt.ubi{flex-direction:column;gap:4px}
 @media(max-width:380px){#cu b{font-size:15px;gap:6px}}
 .set>.btn{width:auto;flex:none}
+/* el texto "Más lento" solo se usa en las listas; en lo demás empujaba el ícono hacia arriba */
+.say em{display:none}.words .say em,.ing .say em{display:block}
+/* --- modo de prueba --- */
+#dev{position:fixed;right:8px;top:calc(76px + env(safe-area-inset-top,0px));z-index:22;min-height:44px;padding:0 16px;border-radius:22px;background:var(--ros);color:#1E2026;font-weight:800;font-size:14px}
+.fichas .btn{width:auto;flex:none}#sheet select+.fichas{margin-top:8px}#ver{justify-self:center;min-height:48px;padding:0 24px;color:var(--mut);font-size:14px}.oculta{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

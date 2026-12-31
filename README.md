@@ -39,6 +39,10 @@ Es material de estudio. Los códigos arancelarios del curso México todavía no 
 - `js/barco.js`: el barco de los exámenes. Un contenedor por examen aprobado, en orden de carga.
 - Amigos, perfiles y chat: `js/app.js` y `fuente/nube.js`. No hay tiempo real: el chat abierto pregunta cada 3.5 s, y cada 12 s si nadie escribe, para no gastar la cuota gratis.
 
+## Modo de prueba
+
+Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`nico:dev:v2`) y no sincroniza la cuenta. Cualquiera puede activarlo, pero solo cambia su propia copia.
+
 ## Avisos de racha
 
 - `.github/workflows/avisos.yml` corre cada media hora y `.github/avisos.mjs` decide a quién avisar. Necesita el secreto `FIREBASE_CUENTA` (cuenta de servicio de Firebase) en GitHub > Settings > Secrets and variables > Actions. Nunca lo pongas en el código.
