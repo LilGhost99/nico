@@ -778,7 +778,7 @@ const sosten = (n) => {
 };
 // Con el menú abierto, cualquier toque afuera solo lo cierra: no llega a lo que está atrás ni a la barra.
 for (const ev of ['pointerdown', 'click']) document.addEventListener(ev, e => {
-  if (!$('#ataj') || e.target.closest?.('#ataj button')) return;
+  if (!e.isTrusted || !$('#ataj') || e.target.closest?.('#ataj button')) return; // solo dedos de verdad, no los clics que hacen los atajos
   e.preventDefault(); e.stopPropagation(); if (ev === 'click') { if (soltado) soltado = false; else cierraAtajos(); }
 }, true);
 // Aviso único para que descubran los atajos
