@@ -59,6 +59,9 @@ Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`
 
 `js/intro.js` y `css/intro.css`: un mundo que se desliza, con cinco paradas y un ejemplo en cada una. Cada parada mide 360 y el piso está en 318. El movimiento es un resorte que se puede agarrar con el dedo. Con "reducir movimiento" todo aparece ya terminado. Los textos están en `TX`.
 
+## La caja de Ruta
+`js/carga.js`: Nico trae colgada la caja de la siguiente lección. Se arrastra con física de péndulo y, al soltarla sobre el contenedor, empieza la lección; `#cont` hace lo mismo sin animación. Cada lección terminada es una caja adentro. La misma pieza cierra la bienvenida ("Tu primera parada"): de ahí se entra directo a la lección y el recorrido sale al terminarla. Las clases `cg` y `hu` ya son de `js/historias.js`; aquí se usan `grua` y `hueco`.
+
 ## Nico Panel y reportes
 
 - `panel/` es otra app, con su propio ícono. Solo abre datos para quien tenga un documento con su uid en la colección `duenos` de Firestore, que se crea a mano en la consola. Su `?v=` también se sube en cada versión.

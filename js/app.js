@@ -196,7 +196,7 @@ const stage = $('#stage');
 let stageY = 0, R = null; // sesión en curso
 let velo = 0;
 const start = (o) => { R = { i: 0, good: 0, bad: 0, combo: 0, total: 0, ...o, q: [...o.q] }; R.total = R.q.length; stage.hidden = false; document.body.dataset.modo = 'leccion'; stageY = scrollY; const tapa = () => { $('#view').hidden = $('#top').hidden = $('#tabs').hidden = true; }; document.body.style.overflow = 'hidden'; $$('body>header,body>main,body>nav').forEach(e => e.inert = true); stage.innerHTML = ''; next(); const a = A.crece(stage); clearTimeout(velo); a ? velo = setTimeout(tapa, 480) : tapa(); };
-const quit = () => { const lec = !!R; clearTimeout(velo); calla(); R?.stop?.(); R = null; stage.hidden = true; stage.innerHTML = ''; document.body.style.overflow = ''; $$('body>header,body>main,body>nav').forEach(e => e.inert = false); $('#view').hidden = $('#top').hidden = $('#tabs').hidden = false; render(); if (lec) ALBUM.mira(); A.go($('#view'), [{ opacity: 0, transform: 'scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 260 }); window.scrollTo(0, stageY); };
+const quit = () => { const lec = !!R; clearTimeout(velo); calla(); R?.stop?.(); R = null; stage.hidden = true; stage.innerHTML = ''; document.body.style.overflow = ''; $$('body>header,body>main,body>nav').forEach(e => e.inert = false); $('#view').hidden = $('#top').hidden = $('#tabs').hidden = false; render(); if (lec) { ALBUM.mira(); if (S.intro && !lee('nico:tour')) setTimeout(() => { if (!R && stage.hidden && $('#sheet').hidden && !lee('nico:tour')) recorrido(); }, 450); } A.go($('#view'), [{ opacity: 0, transform: 'scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 260 }); window.scrollTo(0, stageY); };
 const frame = (body, foot, pct = R.i / R.q.length) => {
   stage.onpointermove = stage.onpointerup = stage.onpointercancel = null; $$('.ghost', stage).forEach(e => e.remove());
   const val = R.clock ?? (R.combo > 2 ? 'x' + R.combo : ''), W = Math.round(pct * 100) + '%', viejo = $('.bar #close', stage);
@@ -668,7 +668,7 @@ const LOGROS = () => { const d = Object.keys(S.done), ex = d.filter(k => k.endsW
 /* ---------- bienvenida ---------- */
 const bienvenida = () => {
   const VIAJE = () => ['', 'Siguiente']; // la escena animada: js/intro.js
-  let vj = null, sale = null, p = 0, c = S.intro ? S.curso : 'mx', g = S.goal, guardaP, pr = S.prod || 'termo', ub = 0; const nueva1 = !S.intro;
+  let ver = false, vj = null, sale = null, p = 0, c = S.intro ? S.curso : 'mx', g = S.goal, guardaP, pr = S.prod || 'termo', ub = 0; const nueva1 = !S.intro;
   const pag = [
     ...(S.intro ? [() => [`<div class="cielo">${bot('saluda')}</div><h1>Hola, soy Nico</h1><p>Te enseño comercio exterior desde cero, con lecciones cortas para entender cómo entra y sale la mercancía de un país: qué código le toca, cuánto paga y qué papeles lleva.</p>`, 'Siguiente']] : []),
     () => [`<h1>Haz tu perfil</h1><p>Lo puedes cambiar cuando quieras.</p>${formPerfil()}`, 'Siguiente'],
@@ -677,7 +677,8 @@ const bienvenida = () => {
     VIAJE,
     () => [`<h1>Una fácil para calentar</h1><p>${PRODUCTOS.llena('Compras {mil} {p} en China y {los} traes a México.', pr)} ¿Qué estás haciendo?</p><div class="opts"><button class="opt cal">Importar</button><button class="opt cal">Exportar</button></div><p id="cx" role="status"></p>`, 'Siguiente'],
     ...(nueva1 ? [() => [`<h1>¿Por dónde empiezas?</h1><p>Si ya llevaste la materia, te puedo ubicar más adelante.</p><div class="opts"><button class="opt meta ubi" data-ub="0" aria-pressed="${!ub}"><b>Desde cero</b><span>Te explico todo, paso a paso</span></button><button class="opt meta ubi" data-ub="1" aria-pressed="${!!ub}"><b>Ya sé algo</b><span>8 preguntas y te digo dónde empezar</span></button></div>`, 'Siguiente']] : []),
-    () => [`<h1>¿Cuánto quieres practicar al día?</h1><p>Una lección da de 10 a 15 puntos y dura unos cinco minutos.</p><div class="opts">${[[15, 'Tranquilo', '1 lección al día'], [30, 'Constante', '2 lecciones al día'], [50, 'Intenso', '4 lecciones al día']].map(([v, t, d]) => `<button class="opt meta" data-g="${v}" aria-pressed="${g === v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`, 'Empezar']
+    () => [`<h1>¿Cuánto quieres practicar al día?</h1><p>Una lección da de 10 a 15 puntos y dura unos cinco minutos.</p><div class="opts">${[[15, 'Tranquilo', '1 lección al día'], [30, 'Constante', '2 lecciones al día'], [50, 'Intenso', '4 lecciones al día']].map(([v, t, d]) => `<button class="opt meta" data-g="${v}" aria-pressed="${g === v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`, 'Empezar'],
+    ...(nueva1 ? [() => { const u = CURSOS[c].units[0]; return [`${CARGA.pinta({ id: 'intro', n: 0, lugar: esc(u.place), sig: 0, hechas: Array(7).fill(false), iconos: CURSOS[c].stops.map(s => s[0]), nico: bot('vuela'), cria: PRODUCTOS.dibuja(pr, 0), hora: new Date().getHours() })}<h1>${ub ? 'Primero veo cuánto sabes' : `Tu primera parada: ${esc(u.place)}`}</h1><p>${ub ? 'Son 8 preguntas, de fácil a difícil. Si no sabes una, elige "No lo sé". Al final te digo en qué parada empezar.' : 'Cada lección es una caja. Arrastra la primera al contenedor o toca el botón. Dura unos cinco minutos y te explico todo antes de preguntarte.'}</p>`, ub ? 'Hacer las 8 preguntas' : 'Empezar mi primera lección']; }] : [])
   ];
   const puntos = (i) => { const k = pag.indexOf(VIAJE), n = p < k ? p : p === k ? k + i : p + 4, T = pag.length + 4; return `<div class="puntos" role="img" aria-label="Paso ${n + 1} de ${T}">${Array.from({ length: T }, (_, x) => `<i class="${x <= n ? 'on' : ''}"></i>`).join('')}</div>`; };
   const pinta = (dir = 0) => {
@@ -694,7 +695,8 @@ const bienvenida = () => {
     if ($('.elenco', stage)) usaElenco(pr, k => pr = k);
     $$('.ubi', stage).forEach(x => x.onclick = () => { ub = +x.dataset.ub; $$('.ubi', stage).forEach(y => y.setAttribute('aria-pressed', y === x)); });
     $$('.meta:not(.ubi)', stage).forEach(x => x.onclick = () => { g = +x.dataset.g; $$('.meta', stage).forEach(y => y.setAttribute('aria-pressed', y === x)); });
-    $('#sig').onclick = () => { if (vj?.sig()) return; if (guardaP && !guardaP()) return; sale = $('.carta[aria-pressed=true] .cria', stage)?.getBoundingClientRect(); if (++p < pag.length) return pinta(1); vj?.fin(); S.intro = 1; S.goal = g; if (S.prod !== pr) ponProd(pr, ''); usar(c); save(); abierta = null; tab = 'ruta'; quit(); window.scrollTo(0, 0); const sigue = () => { if (lee('nico:tour')) { pista(); invitado(); } else recorrido(); }; ub ? ubicacion(sigue) : sigue(); };
+    $('#sig').onclick = () => { if (vj?.sig()) return; if (guardaP && !guardaP()) return; sale = $('.carta[aria-pressed=true] .cria', stage)?.getBoundingClientRect(); if (++p < pag.length) return pinta(1); vj?.fin(); S.intro = 1; S.goal = g; if (S.prod !== pr) ponProd(pr, ''); usar(c); save(); abierta = null; tab = 'ruta'; quit(); window.scrollTo(0, 0); const sigue = () => { if (lee('nico:tour')) { pista(); invitado(); } else recorrido(); }; if (ver) return sigue(); if (ub) return ubicacion(sigue); if (nueva1) return play(0, 0); sigue(); }; // el recorrido sale al terminar esa lección
+    const ver0 = nueva1 && p === pag.length - 1; if (ver0) { CARGA.usa(stage, { ir: () => $('#sig')?.click() }); $('#sig').insertAdjacentHTML('afterend', '<button class="btn sec" id="vapp">Primero ver la app</button>'); $('#vapp').onclick = () => { ver = true; $('#sig').click(); }; }
     if (copia) { stage.append(copia); copia.scrollTop = y; const o = { duration: 460, easing: 'cubic-bezier(.32,.72,0,1)' }; (A.go(copia, [{ transform: 'none', opacity: 1 }, { transform: `translateX(${dir * -30}%)`, opacity: 0 }], { ...o, fill: 'forwards' }) || {}).onfinish = () => copia.remove(); if (!enV) A.go($('.body', stage), [{ transform: `translateX(${dir * 100}%)` }, { transform: 'none' }], o); }
   };
   tapa(); pinta();
@@ -912,7 +914,7 @@ setInterval(() => { if (yo && S.cod && !document.hidden && stage.hidden) traeAmi
 const AVISO = 'nico:aviso', avisoYa = () => { try { return JSON.parse(lee(AVISO)); } catch { return null; } }, horaT = (m) => `${(m / 60 | 0) % 12 || 12}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'a. m.' : 'p. m.'}`;
 // Se ofrece solo dos veces: al terminar la primera lección y, si dijo que no, al llegar a 3 días de racha
 const ofrece = () => {
-  if (avisoYa() || !yo || (S.sugA || 0) >= (S.streak >= 3 ? 2 : 1)) return;
+  if (!lee('nico:tour') || avisoYa() || !yo || (S.sugA || 0) >= (S.streak >= 3 ? 2 : 1)) return;
   const puede = 'Notification' in window && 'PushManager' in window, ios = /iP(hone|ad|od)/.test(navigator.userAgent);
   if (puede ? Notification.permission === 'denied' : !ios) return;
   setTimeout(() => { if (!stage.hidden || !$('#sheet').hidden || $('#tour')) return; S.sugA = (S.sugA || 0) + 1; save(); avisar(true); }, 500);
@@ -989,7 +991,7 @@ const recorrido = () => {
   const P = [['#cont', 'Tu siguiente lección', 'Este botón siempre te lleva a lo que sigue. Si solo haces una cosa al día, que sea esta.'], ['.mapa .via', 'El mapa de tu viaje', 'Cada parada es una unidad. Tócala para saber qué pasa ahí. Al pasar su examen, tu carga avanza.'], ['#tabs [data-t=repaso]', 'Repaso', 'Lo que aprendes regresa aquí justo antes de que se te olvide.'], ['#tabs [data-t=casos]', 'Casos', 'Práctica libre: aprende a llenar un pedimento, clasifica o resuelve un caso.'], ['#cu', 'Tus cursos', 'Aquí cambias entre México, Legislación Aduanera y Estados Unidos.']];
   document.body.insertAdjacentHTML('beforeend', '<div id="tour" role="dialog" aria-modal="true" aria-label="Recorrido"><button class="foco" aria-hidden="true" tabindex="-1"></button><div class="globo"></div></div>');
   const T = $('#tour'), F = $('.foco', T), g = $('.globo', T); let i = 0;
-  const fin = () => { T.remove(); removeEventListener('resize', pone); removeEventListener('scroll', marca); window.scrollTo(0, 0); pista(); setTimeout(invitado, 400); };
+  const fin = () => { T.remove(); removeEventListener('resize', pone); removeEventListener('scroll', marca); window.scrollTo(0, 0); pista(); setTimeout(invitado, 400); if (hechas(S.curso)[0]) ofrece(); };
   const marca = () => { const e = $(P[i]?.[0]); if (!e) return; const r = e.getBoundingClientRect(), m = 6; Object.assign(F.style, { left: r.left - m + 'px', top: r.top - m + 'px', width: r.width + m * 2 + 'px', height: r.height + m * 2 + 'px' }); const abajo = r.top > innerHeight / 2; g.style.top = abajo ? '' : r.bottom + 24 + 'px'; g.style.bottom = abajo ? innerHeight - r.top + 24 + 'px' : ''; };
   const pone = () => { const e = $(P[i][0]); if (!e) return fin(); window.scrollTo(0, 0); if (e.id === 'via') window.scrollTo(0, Math.max(0, e.getBoundingClientRect().bottom - $('#tabs').getBoundingClientRect().top + 16)); marca(); };
   const ve = () => { if (i >= P.length) return fin(); g.innerHTML = `<div class="dice"><div><small>${i + 1} de ${P.length}</small><h3>${P[i][1]}</h3><p>${P[i][2]}</p></div>${D.cara(i ? 'ok' : 'wow')}</div><div class="two"><button class="btn sec chico" id="tx">Saltar</button><button class="btn chico" id="ts">${i === P.length - 1 ? 'Listo' : 'Siguiente'}</button></div>`; $('#tx').onclick = fin; $('#ts').onclick = F.onclick = () => { i++; ve(); }; pone(); A.go(g, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 220 }); $('#ts').focus({ preventScroll: true }); };
@@ -1013,9 +1015,10 @@ const screens = {
     const [hl, ht] = hechas(S.curso), hora = new Date().getHours();
     // Nico: duerme de noche si ya cumpliste, se asusta si la racha está por perderse
     const pose = t >= S.goal ? (hora >= 21 || hora < 5 ? 'duerme' : 'ok') : S.streak && !t && hora >= 20 ? 'susto' : hl ? 'vuela' : 'caja';
-    return `<div class="wrap hoja"><section class="hero"><div class="ht"><p>${h ? `Unidad ${h[0] + 1} de ${CURSO.length}` : 'Curso completo'}</p><h1>${h ? esc(u0.title) : `Llegaste a ${CURSOS[S.curso].fin}`}</h1>
-        <p class="meta-u">${h ? esc(u0.goal) : 'Ya hiciste todas las lecciones. Sigue con Repaso y Casos.'}</p></div>
-        <button class="pill" id="cont"><span><small>${h ? (S.done[lid(0, 0)] ? 'Continuar' : 'Empezar') : 'Ir a'}</small><b>${h ? parada(...h)[1] : 'Repaso'}</b></span><i>${ic.ir}</i></button>${bot(pose, 'asoma-hero')}</section>
+    return `<div class="wrap hoja"><section class="hero">${CARGA.pinta({ id: S.curso + (h ? h[0] : 'fin'), n: h ? h[0] : 0, lugar: h ? esc(u0.place) : 'Tu tienda', sig: h ? h[1] : -1, hechas: STOPS.map((_, k) => h ? !!S.done[lid(h[0], k)] : true), iconos: STOPS.map((_, k) => h ? parada(h[0], k)[0] : STOPS[k][0]), nico: bot(pose === 'caja' ? 'vuela' : pose), duerme: pose === 'duerme', cria: cria(), hora })}
+        <div class="ht"><p>${h ? `${hl ? '' : 'Empieza aquí. '}Parada ${h[0] + 1} de ${CURSO.length}, ${esc(u0.place)}` : 'Curso completo'}</p><h1>${h ? esc(u0.title) : 'Llegaste a tu tienda'}</h1><p class="meta-u">${h ? esc(u0.goal) : 'Ya hiciste todas las lecciones. Sigue con Repaso y Casos.'}</p>
+        ${h ? `<p class="cgl" id="cgl" role="status">${hl < 3 ? 'Arrastra la caja o toca el botón.' : `${listas} de 7 cajas en el contenedor`}</p>` : ''}
+        <button class="btn hbtn" id="cont"><span>${h ? (S.done[lid(0, 0)] ? 'Continuar' : 'Empezar') : 'Ir a'}: <b>${h ? parada(...h)[1] : 'Repaso'}</b></span>${ic.ir}</button></div></section>
       ${PLAN.carta()}
       <section id="tareas" hidden></section>
       ${S.prod ? '' : `<button class="elige" id="eli"><span>${Object.keys(PRODUCTOS.P).slice(0, 3).map(k => PRODUCTOS.dibuja(k)).join('')}</span><span><b>Elige tu primera carga</b><small>Un producto que viaja contigo. Las clases se cuentan con él.</small></span>${ic.ir}</button>`}${viaje()}
@@ -1156,6 +1159,7 @@ const wire = {
   ruta() {
     const h = here();
     $('#cont').onclick = () => h ? play(...h) : (tab = 'repaso', render());
+    CARGA.usa($('.hero'), { ir: () => $('#cont')?.click(), dice: i => { const e = $('#cgl'); if (e) e.textContent = i < 0 ? `${parada(...h)[1]}: arrástrala hasta el contenedor.` : `${parada(h[0], i)[1]}: lista.`; } });
     if ($('#reto')) $('#reto').onclick = () => { if (ley()) { const t = ARTS.find(x => $('.reto p').textContent.endsWith(x[1])), o = take(ARTS.filter(x => x !== t), 3); return start({ q: [{ k: 'pick', h: '¿Qué artículo es?', phrase: t[1], a: 'Art. ' + t[0], o: mix([t, ...o]).map(x => 'Art. ' + x[0]), why: `Artículo ${t[0]}: ${low(t[1])}.` }], xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); } if (mx()) { const id = Object.keys(CLAS).find(k => $('.reto p').textContent === `Clasifica: ${low(CLAS[k].n)}`); return start({ q: M.clas(id, 3), xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); } const p = $('.reto p').textContent, r = RETOS.find(x => x[0] === p); start({ q: [mk.order(r[0], r[1])], xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); };
     nueva = 0; ALBUM.conecta(); PLAN.conecta(); SALON.tareas();
     if ($('#eli')) $('#eli').onclick = elegirCarga; if ($('#ubi')) $('#ubi').onclick = () => { sheet(`<div><h2>¿Dónde te conviene empezar?</h2><p>Son 8 preguntas, de fácil a difícil. Si no sabes una, elige "No lo sé". Así no te mando a un tema que todavía no viste.</p></div><button class="btn" id="uy">Empezar</button><button class="link" id="un">Mejor desde cero</button>`); $('#uy').onclick = () => { closeSheet(); ubicacion(); }; $('#un').onclick = () => { S.ubic = { ...S.ubic, [S.curso]: key() }; save(); closeSheet(); render(); }; };
@@ -1287,6 +1291,7 @@ const render = (jumpTop) => {
   titulo();
 };
 document.addEventListener('visibilitychange', () => { if (yo && (document.hidden ? S.t > ultNube : Date.now() - ultNube > 6e4)) sinc(); if (!document.hidden && stage.hidden && $('#sheet').hidden && tab === 'ruta') render(); });
+CARGA.app({ ic });
 PLAN.usa({ get S() { return S; }, get R() { return R; }, CURSOS, $, $$, esc, ic, mix, key, guarda, save, sheet, closeSheet, guide, play, start, review, hacerExamen, cara: D.cara, render: (...x) => render(...x), cambia: (c) => { usar(c); abierta = null; save(); }, esp: (c) => c !== 'us', parada: (c, ui, n) => n === 5 && c === 'mx' && CURSOS.mx.units[ui].caso ? 'Resuelve el caso' : CURSOS[c].stops[n][1] });
 SALON.usa({ $, $$, esc, cap, ic, lee, pon, save, perfil, avatar, seguroP, sheet, closeSheet, pregunta, seguro, noGrupo, cargaNube, stage, quit, tapa, render, key, plus, gap, CURSOS, CLAVES, play, hacerExamen, lid, usar, DEV, get S() { return S; }, get R() { return R; }, get CURSO() { return CURSO; }, get byId() { return byId; }, get yo() { return yo; }, get tab() { return tab; }, set tab(v) { tab = v; }, get abierta() { return abierta; }, set abierta(v) { abierta = v; }, get fueraChat() { return fueraChat; }, set fueraChat(v) { fueraChat = v; } });
 HISTORIA.app({ get S() { return S; }, get R() { return R; }, get CURSO() { return CURSO; }, $, $$, ic, esc, mix, calm, views, start, quit, sheet, closeSheet, guide, say, sayBtn, calla, canSay, earn });
