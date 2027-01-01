@@ -9,9 +9,19 @@
 
 
 /* ===== plan ===== */
-
-
-
+.pcard h2+p{margin-top:4px}.ptars{display:grid;gap:4px;margin-inline:-8px}
+.ptar{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;width:100%;min-height:64px;padding:8px;border-radius:20px;text-align:left;color:var(--ink)}
+.ptar>span{min-width:0}.ptar b{display:block;line-height:20px}.ptar small{display:block;color:var(--mut);overflow-wrap:anywhere}.ptar em{font:700 14px/24px var(--f);color:var(--mut);white-space:nowrap}
+.ppal{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:var(--lav);color:#1E2026}.ppal svg{width:24px;height:24px}
+.ptar.ya{cursor:default}.ptar.ya .ppal{background:var(--men)}.ptar.ya b{color:var(--mut);text-decoration:line-through}
+.pcard .liga{justify-self:center;min-height:48px;padding:0 16px;margin-bottom:-12px}.pfue .btn{width:100%}
+.ptira{display:grid;grid-template-columns:1fr 24px;gap:16px;align-items:center;width:100%;min-height:64px;padding:16px 24px;border-radius:24px;background:var(--lav);color:#1E2026;text-align:left}.ptira b,.ptira small{display:block}.ptira svg{width:24px;height:24px}
+#pex{--c:var(--nar)}
+#pfe{display:block;width:100%;min-width:0;min-height:56px;margin-top:8px;padding:14px 20px;border-radius:24px;border:2px solid transparent;background:var(--sup);color:var(--ink);font:600 16px/24px var(--f);-webkit-appearance:none;appearance:none}#pfe:focus{border-color:var(--ink);outline:0}#pfe::-webkit-date-and-time-value{text-align:left}
+#sheet label[for=pfe]{display:block;margin:16px 0 0;font-weight:600}#pcs{margin-top:8px}
+.ptem{display:flex;justify-content:space-between;align-items:center;gap:16px}.ptem h3{margin:0!important}.ptem .liga{min-height:48px;padding:0 8px}
+.pbien{padding:16px 20px;border-radius:24px;background:var(--okbg);color:var(--ok)}.pfuera{padding:20px;gap:16px}.pfuera ul{margin:4px 0;padding-left:20px}.pfuera li{line-height:24px}.pfuera h3{margin:0!important}
+.pdias{list-style:none;margin:0;padding:0;display:grid;gap:8px}.pdias li{display:grid;grid-template-columns:64px 1fr auto;gap:12px;padding:16px;border-radius:24px;background:var(--sup)}.pdias li>div{display:grid;gap:8px;min-width:0}.pdias p{font-weight:600}.pdias small{display:block;font-weight:500;color:var(--mut);overflow-wrap:anywhere}.pdias em{font:700 14px/24px var(--f);color:var(--mut);white-space:nowrap}.pdias .ya{color:var(--mut);text-decoration:line-through}.pdias .ya small{display:none}.pdias .pdia{background:var(--nar);color:#1E2026}.pmas .pdias{margin-top:8px}
 /* ----- fin plan ----- */
 
 

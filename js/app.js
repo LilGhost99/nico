@@ -496,7 +496,7 @@ document.addEventListener('keydown', e => {
 });
 
 const finish = () => {
-  R.over = true; if (R.final) { const f = R.final; if (R.stop && R.clock !== undefined) R.stop(); return f(); } R.stop?.();
+  R.over = true; PLAN.fin(R); if (R.final) { const f = R.final; if (R.stop && R.clock !== undefined) R.stop(); return f(); } R.stop?.();
   const n = R.total - (R.cards || 0), pct = Math.min(100, Math.round(100 * R.good / Math.max(1, R.sprint ? R.good + R.bad : n)));
   const pass = !R.exam || pct >= 80;
   const was = S.streak, day = S.days[key()] || 0;
@@ -520,7 +520,7 @@ const finish = () => {
 /* ---------- avance ---------- */
 const parada = (ui, i) => i === 5 && mx() && CURSO[ui].caso ? ['chat', 'Resuelve el caso', 'Toma una decisión'] : STOPS[i];
 const lid = (ui, n) => CURSO[ui].id + '-' + n;
-const open = (ui) => ui === 0 || ui <= S.skips[S.curso] || [0, 1, 2, 3, 4, 5, 6].some(n => S.done[lid(ui, n)]) || !!S.done[lid(ui - 1, 6)];
+const open = (ui) => ui === 0 || PLAN.abre(CURSO[ui].id) || ui <= S.skips[S.curso] || [0, 1, 2, 3, 4, 5, 6].some(n => S.done[lid(ui, n)]) || !!S.done[lid(ui - 1, 6)];
 const can = (ui, n) => open(ui) && (n === 0 || !!S.done[lid(ui, n - 1)] || !!S.done[lid(ui, n)]);
 const here = () => { for (let u = Math.min(S.skips[S.curso], CURSO.length - 1); u < CURSO.length; u++) for (let n = 0; n < 7; n++) if (!S.done[lid(u, n)]) return [u, n]; for (let u = 0; u < CURSO.length; u++) for (let n = 0; n < 7; n++) if (!S.done[lid(u, n)]) return [u, n]; return null; };
 let nueva = 0; // acaba de abrirse una lección
@@ -546,6 +546,7 @@ const unir = (a, b) => {
   if (a.retos || b.retos) o.retos = { ...viejo.retos, ...nuevo.retos };
   if (a.exs || b.exs) o.exs = [...new Map([...(a.exs || []), ...(b.exs || [])].map(x => [JSON.stringify(x), x])).values()].sort((x, y) => x.d < y.d ? 1 : -1).slice(0, 10);
   if (a.ubic || b.ubic) o.ubic = { ...a.ubic, ...b.ubic };
+  if (a.plan || b.plan) o.plan = PLAN.une(a.plan, b.plan); if (a.planes || b.planes) o.planes = PLAN.uneViejos(a.planes, b.planes);
   o.perfil = (a.perfil?.t || 0) >= (b.perfil?.t || 0) ? a.perfil || b.perfil : b.perfil;
   o.last = p.last; o.shields = p.last === q.last ? Math.max(p.shields, q.shields) : p.shields;
   let n = 0; for (let d = o.last; d && o.days[d]; n++) d = plus(-1, new Date(d + 'T12:00'));
@@ -622,7 +623,7 @@ const closeSheet = () => {
   const a = s.firstChild && A.hoja(s.firstChild, false), fin = () => { if (s._n === n) { s.hidden = true; s.inert = false; s.getAnimations?.().forEach(x => x.cancel()); } };
   s.inert = true; a ? a.onfinish = fin : fin(); opener?.isConnected && opener.focus(); opener = null;
 };
-const guide = (ui) => { const u = CURSO[ui]; sheet(es() ? `<div><p class="mut">Apuntes</p><h2>${esc(u.title)}</h2></div>` + u.guide.map(g => `<section><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p></section>`).join('') + (CLASES[u.id] ? `<details class="relee"><summary>Volver a leer la clase completa</summary>${CLASES[u.id].flat().map(s => `<section><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p><p class="mut">Ejemplo: ${esc(s[2])}</p></section>`).join('')}</details>` : '') + '<button class="btn" id="ok">Listo</button>' : `<div><p class="mut">Apuntes. Primero léelo en inglés.</p><h2>${esc(u.en)}</h2></div>` + u.guide.map(g => `<section><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p><div class="hear">${sayBtn(g[1])}<details><summary>Ver en español</summary><p>${esc(g[2])}</p></details></div></section>`).join('') + '<button class="btn" id="ok">Listo</button>'); $('#ok').onclick = closeSheet; };
+const guide = (ui) => { const u = CURSO[ui]; sheet(es() ? `<div><p class="mut">Apuntes</p><h2>${esc(u.title)}</h2></div>` + u.guide.map(g => `<section><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p></section>`).join('') + (CLASES[u.id] ? `<details class="relee"><summary>Volver a leer la clase completa</summary>${CLASES[u.id].flat().map(s => `<section><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p><p class="mut">Ejemplo: ${esc(s[2])}</p></section>`).join('')}</details>` : '') + '<button class="btn" id="ok">Listo</button>' : `<div><p class="mut">Apuntes. Primero léelo en inglés.</p><h2>${esc(u.en)}</h2></div>` + u.guide.map(g => `<section><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p><div class="hear">${sayBtn(g[1])}<details><summary>Ver en español</summary><p>${esc(g[2])}</p></details></div></section>`).join('') + '<button class="btn" id="ok">Listo</button>'); $('#ok').onclick = closeSheet; PLAN.lee(ui); };
 const PARTES = [['ruta', 'Ruta', 'Tus lecciones en orden. Cada unidad tiene siete y termina con un examen.'], ['repaso', 'Repaso', 'Lo que ya viste regresa antes de que se te olvide.'], ['casos', 'Casos', 'Práctica libre: clasifica productos y calcula lo que se paga.'], ['palabras', 'Consulta', 'Los conceptos del curso con buscador. En México, también el mapa de la tarifa.'], ['yo', 'Perfil', 'Tu racha, tus logros, tu cuenta y ajustes.']];
 const partes = () => `<ul class="partes">${PARTES.map(p => `<li><span class="ic">${ic[p[0]]}</span><div><b>${p[1]}</b><p>${p[2]}</p></div></li>`).join('')}</ul>`;
 const ayuda = () => { sheet(`<div><h2>Cómo se usa Nico</h2><p>Haz una lección al día. Con eso avanzas y mantienes tu racha.</p></div>${partes()}<section><h3>Si te equivocas</h3><p>Lo corriges ahí mismo y no pierdes nada. Ese tema regresa en Repaso. Solo el examen es de un intento por pregunta, y lo puedes repetir.</p></section><section><h3>Si ya sabes un tema</h3><p>Toca "Saltar aquí" en una unidad más adelante y haz su examen de entrada.</p></section><section><h3>Atajos</h3><p>Mantén presionado cualquier botón del menú de abajo para ir directo a lo que buscas.</p></section><button class="btn sec" id="to">Ver el recorrido</button><section><h3>¿Por qué Nico?</h3><p>Por el NICO, el Número de Identificación Comercial. Son los dos dígitos que van después de la fracción arancelaria.</p></section><button class="btn" id="ok">Entendido</button>`); $('#ok').onclick = closeSheet; $('#to').onclick = recorrido; };
@@ -946,7 +947,7 @@ const panel = () => {
   $('#dp').onchange = () => { const n = +$('#dp').value; CURSO.forEach((_, i) => STOPS.forEach((_, j) => { if (i < n) S.done[lid(i, j)] ||= 100; else delete S.done[lid(i, j)]; })); S.skips[S.curso] = 0; listo(); };
   on('d4', () => { S.skips[S.curso] = N - 1; listo(); });
   on('d5', () => { delete S.days[key()]; for (let i = 1; i <= 5; i++) S.days[plus(-i)] = S.goal; S.streak = 5; S.last = plus(-1); S.shields = 0; listo(); });
-  on('d6', () => { const atras = (d) => plus(-1, new Date(d + 'T12:00')); S.days = Object.fromEntries(Object.entries(S.days).map(([d, n]) => [atras(d), n])); if (S.last) S.last = atras(S.last); for (const w of Object.values(S.words)) w.d = atras(w.d); checkStreak(); listo(); });
+  on('d6', () => { const atras = (d) => plus(-1, new Date(d + 'T12:00')); S.days = Object.fromEntries(Object.entries(S.days).map(([d, n]) => [atras(d), n])); if (S.last) S.last = atras(S.last); for (const w of Object.values(S.words)) w.d = atras(w.d); PLAN.atras(); checkStreak(); listo(); });
   on('d7', () => { for (const w of WORDS) S.words[w.id] = { b: S.words[w.id]?.b || 1, d: key() }; S.miss = take(WORDS, 12).map(w => w.id); listo(); });
   on('d8', () => { lleva(); bienvenida(); }); on('d9', () => { lleva(); recorrido(); }); on('d10', () => { lleva(); ubicacion(); });
   on('d11', async () => { try { if (await Notification.requestPermission() !== 'granted') return di('Falta tu permiso para mostrar avisos.'); const { mensaje } = await import('./frases.mjs?v=' + VERSION), m = mensaje({ ...S, streak: S.streak || 5, shields: 0, last: plus(-1) }, key(), String(Math.random())); (await navigator.serviceWorker.ready).showNotification(m.titulo, { body: m.cuerpo, icon: 'icons/icon-192.png', tag: 'racha', lang: 'es' }); di('Enviado. Esto prueba el permiso, no el envío de GitHub.'); } catch { di('Este navegador no muestra avisos. En iPhone abre Nico desde tu pantalla de inicio.'); } });
@@ -999,6 +1000,7 @@ const screens = {
     return `<div class="wrap hoja"><section class="hero"><div class="ht"><p>${h ? `Unidad ${h[0] + 1} de ${CURSO.length}` : 'Curso completo'}</p><h1>${h ? esc(u0.title) : `Llegaste a ${CURSOS[S.curso].fin}`}</h1>
         <p class="meta-u">${h ? esc(u0.goal) : 'Ya hiciste todas las lecciones. Sigue con Repaso y Casos.'}</p></div>
         <button class="pill" id="cont"><span><small>${h ? (S.done[lid(0, 0)] ? 'Continuar' : 'Empezar') : 'Ir a'}</small><b>${h ? parada(...h)[1] : 'Repaso'}</b></span><i>${ic.ir}</i></button>${bot(pose, 'asoma-hero')}</section>
+      ${PLAN.carta()}
       ${S.prod ? '' : `<button class="elige" id="eli"><span>${Object.keys(PRODUCTOS.P).slice(0, 3).map(k => PRODUCTOS.dibuja(k)).join('')}</span><span><b>Elige tu primera carga</b><small>Un producto que viaja contigo. Las clases se cuentan con él.</small></span>${ic.ir}</button>`}${viaje()}
       <div class="duo"><section class="dato d1"><i>${ic.palabras}</i><span>Lecciones</span><b>${hl}<small> de ${ht}</small></b></section><section class="dato d2"><i>${ic.fuego}</i><span>Racha</span><b>${S.streak}<small> ${S.streak === 1 ? 'día' : 'días'}</small></b></section></div>
       <section class="hoy"><div><b>${t >= S.goal ? 'Meta cumplida' : 'Tu meta de hoy'}</b><span>${t} de ${S.goal} puntos</span></div><div class="meter gorda"><i style="width:${Math.min(100, 100 * t / S.goal)}%"></i></div>
@@ -1017,6 +1019,7 @@ const screens = {
     const d = due().length, seen = Object.keys(S.words).filter(i => byId[i]).length, mal = S.miss.filter(i => byId[i]).length, row = (id, i, b, s, n, off) => `<button class="row ${id === 'r1' ? 'main' : ''}" id="${id}" ${off ? 'disabled style="opacity:.55"' : ''}><span class="ic">${ic[i]}</span><span><b>${b}</b><small class="mut">${s}</small></span><em>${n}</em></button>`;
     return `<div class="cap">${bot('guino', 'asoma-cap')}<h1>${d ? `Te ${d === 1 ? 'toca' : 'tocan'} ${d} hoy` : seen ? 'Vas al corriente' : 'Aquí vas a repasar'}</h1>
       <p>${seen ? 'Aquí regresa lo que ya aprendiste, justo cuando se te está por olvidar: al día siguiente, a los 3, 7, 14 y 30 días.' : 'Haz tu primera lección en Ruta. Lo que aprendas aparece aquí para que no se te olvide.'}</p></div><div class="pane"><div class="stack">
+      ${PLAN.fila()}
       ${row('r1', 'repaso', 'Repaso del día', 'Lo que ya casi se te olvida', d || '', !seen)}${row('r2', 'error', 'Mis errores', 'Hasta que salgan bien', mal || '', !mal)}${dudas().length ? row('r6', 'palabras', 'Clases por releer', 'Las que marcaste con "No le entendí"', dudas().length) : ''}
       ${row('r7', 'sello', 'Examen como en la escuela', 'Escoges temas, preguntas y tiempo', S.exs?.[0]?.c === S.curso ? (S.exs[0].p / 10).toFixed(1).replace('.0', '') : '')}${row('r3', 'reloj', 'Contrarreloj', 'Todas las que puedas en 60 segundos', S.sprint || '', seen < 4)}${es() ? '' : row('r4', 'voz', 'Puro oído', 'Escucha y escribe', '', seen < 4 || !canSay())}
       ${SR && !es() ? row('r5', 'mic', 'Pronunciación', 'Di frases y revisa si se te entiende', '', seen < 4 || !canMic()) : ''}</div></div>`;
@@ -1133,7 +1136,7 @@ const wire = {
     const h = here();
     $('#cont').onclick = () => h ? play(...h) : (tab = 'repaso', render());
     if ($('#reto')) $('#reto').onclick = () => { if (ley()) { const t = ARTS.find(x => $('.reto p').textContent.endsWith(x[1])), o = take(ARTS.filter(x => x !== t), 3); return start({ q: [{ k: 'pick', h: '¿Qué artículo es?', phrase: t[1], a: 'Art. ' + t[0], o: mix([t, ...o]).map(x => 'Art. ' + x[0]), why: `Artículo ${t[0]}: ${low(t[1])}.` }], xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); } if (mx()) { const id = Object.keys(CLAS).find(k => $('.reto p').textContent === `Clasifica: ${low(CLAS[k].n)}`); return start({ q: M.clas(id, 3), xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); } const p = $('.reto p').textContent, r = RETOS.find(x => x[0] === p); start({ q: [mk.order(r[0], r[1])], xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); };
-    nueva = 0;
+    nueva = 0; PLAN.conecta();
     if ($('#eli')) $('#eli').onclick = elegirCarga; if ($('#ubi')) $('#ubi').onclick = () => { sheet(`<div><h2>¿Dónde te conviene empezar?</h2><p>Son 8 preguntas, de fácil a difícil. Si no sabes una, elige "No lo sé". Así no te mando a un tema que todavía no viste.</p></div><button class="btn" id="uy">Empezar</button><button class="link" id="un">Mejor desde cero</button>`); $('#uy').onclick = () => { closeSheet(); ubicacion(); }; $('#un').onclick = () => { S.ubic = { ...S.ubic, [S.curso]: key() }; save(); closeSheet(); render(); }; };
     $$('[data-par]').forEach(b => b.onclick = () => verParada(+b.dataset.par)); $('#via').scrollLeft = (h ? h[0] : CURSO.length - 1) * 92 + 46 - $('#via').clientWidth / 2;
     $$('.uni').forEach(d => $('summary', d).onclick = e => { e.preventDefault(); const o = !d.classList.contains('abre'); $$('.uni.abre').forEach(x => { if (x !== d) A.pliega(x, false); }); A.pliega(d, o); abierta = o ? +d.dataset.u : -1; });
@@ -1146,7 +1149,7 @@ const wire = {
     const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
     on('#r1', () => { let ids = due(); if (!ids.length) ids = seen.sort((a, b) => S.words[a].b - S.words[b].b); start({ q: review(take(ids.slice(0, 20), 12)), title: 'Repaso hecho' }); });
     on('#r2', () => start({ q: review(S.miss.filter(i => byId[i]).slice(0, 10)), fixing: true, title: 'Errores corregidos' }));
-    on('#r6', releer); on('#r7', escuela);
+    on('#r6', releer); on('#r7', escuela); PLAN.conectaFila();
     on('#r4', () => start({ q: take(seen, 10).map((i, n) => n % 2 ? mk.dict(byId[i]) : mk.listen(byId[i])), title: 'Buen oído' }));
     on('#r5', () => start({ q: take(seen, 6).map(i => mk.speak(byId[i])), title: 'Se te entiende' }));
     on('#r3', () => {
@@ -1262,6 +1265,7 @@ const render = (jumpTop) => {
   titulo();
 };
 document.addEventListener('visibilitychange', () => { if (yo && (document.hidden ? S.t > ultNube : Date.now() - ultNube > 6e4)) sinc(); if (!document.hidden && stage.hidden && $('#sheet').hidden && tab === 'ruta') render(); });
+PLAN.usa({ get S() { return S; }, get R() { return R; }, CURSOS, $, $$, esc, ic, mix, key, guarda, save, sheet, closeSheet, guide, play, start, review, hacerExamen, cara: D.cara, render: (...x) => render(...x), cambia: (c) => { usar(c); abierta = null; save(); }, esp: (c) => c !== 'us', parada: (c, ui, n) => n === 5 && c === 'mx' && CURSOS.mx.units[ui].caso ? 'Resuelve el caso' : CURSOS[c].stops[n][1] });
 render();
 if (!lee(SESION)) puerta(); else if (!S.intro) bienvenida();
 recupera();

@@ -76,6 +76,26 @@ const ESPECIAL = {
   365: ['Un año. UN AÑO 🏆', 'Una lección y hoy cumples 365 días. No tengo palabras, y eso que soy yo.']
 };
 
+// Examen con fecha (S.plan). El aviso puede llegar antes o después del examen, por eso HOY sirve para los dos casos
+const MANANA = [
+  ['Mañana es tu examen 📚', 'Hoy toca simulacro. Son unos minutos y te dice qué repasar.'],
+  ['Tu examen zarpa mañana 🚢', '{q} ya subió. Falta tu repaso de hoy.'],
+  ['Operativo examen: falta un día 🚨', 'Abre tu plan, haz lo de hoy y duerme. En ese orden.'],
+  ['Mañana te revisan a ti 🔍', 'Semáforo rojo seguro: es tu examen. Hoy repasa y llega con todo en regla.'],
+  ['Yo no puedo ir por ti mañana 🐝', 'No me dejan entrar con alas. Hoy te ayudo con lo que más te cuesta.'],
+  ['Último día antes del examen 🌙', 'Un repaso corto y a la cama. {q} ya trae pijama.'],
+  ['Mañana es examen. Respira', 'Ya te dejé lo importante en tu plan. Son unos minutos.'],
+  ['{q} ya sacó punta a los lápices ✏️', 'Mañana es tu examen y hoy falta tu repaso. Te esperamos.']
+];
+const HOY = [
+  ['Hoy es tu examen 🐝', 'Si todavía no entras, repasa cinco minutos. Si ya saliste, respira: ya pasó.'],
+  ['Día de examen 🚢', 'Si te falta entrar, échale un ojo a tus apuntes. Si ya terminaste, te ganaste un descanso.'],
+  ['{q} cruzó los dedos por ti 🤞', 'Y eso que no tiene. Si tu examen es más tarde, todavía cabe un repaso corto.'],
+  ['Hoy te toca a ti pasar por la aduana', 'Es tu examen. ¿Aún no entras? Abre tu plan y dale una última leída.'],
+  ['Examen hoy. Yo traigo los nervios', 'Tú trae lo que estudiaste. Si tienes un rato antes, repasa lo que más te cuesta.'],
+  ['Nada que declarar, mucho que contestar 📄', 'Hoy es tu examen. Si falta, repasa un poco. Si ya fue, bien hecho por llegar.']
+];
+
 const dia = (s) => Math.round(Date.parse(s + 'T12:00Z') / 864e5);
 const suma = (t) => [...String(t)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 // Avanza por la lista sin repetir. El salto 7 no comparte divisores con ningún tamaño, así pasa por todos.
@@ -83,10 +103,12 @@ const elige = (L, d, quien) => L[(d * (L.length % 7 ? 7 : 5) + suma(quien)) % L.
 
 // Qué decirle hoy, o null si no hace falta molestar. id solo sirve para que no todos reciban lo mismo.
 export const mensaje = (S, hoy, id = '') => {
-  if (!S?.last || S.last >= hoy) return null;
+  const ex = S?.plan && !S.plan.x && (S.last || '') < hoy ? dia(S.plan.e || '') - dia(hoy) : NaN; // mañana o hoy hay examen: importa más que la racha
+  if (ex !== 0 && ex !== 1 && (!S?.last || S.last >= hoy)) return null;
   const d = dia(hoy), faltas = d - dia(S.last) - 1, quedan = (S.shields || 0) - faltas, n = S.streak || 0, q = String(S.mote || NOMBRES[S.prod] || 'Nico').slice(0, 12);
   let m = null;
-  if (n > 0 && quedan >= 0) m = (!faltas && ESPECIAL[n + 1]) || elige(quedan > 0 ? COMODIN : [...RACHA, ...(PROPIAS[S.prod] || [])], d, id);
+  if (ex === 0 || ex === 1) m = elige(ex ? MANANA : HOY, d, id);
+  else if (n > 0 && quedan >= 0) m = (!faltas && ESPECIAL[n + 1]) || elige(quedan > 0 ? COMODIN : [...RACHA, ...(PROPIAS[S.prod] || [])], d, id);
   else if (faltas === 2) m = elige(TRES, d, id);
   else if (faltas === 6) m = elige(SIETE, d, id);
   if (!m) return null;
