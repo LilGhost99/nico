@@ -139,7 +139,7 @@ window.VECINOS = (() => {
     return { grupo: g, toques, lejos: false };
   };
   // De lejos: el retrato va en la esquina del número de la ciudad
-  const lejos = (k) => { if (k.o.corto) return null; const g = new k.T.Group(); for (const [i, L] of lugares(k.o.curso)) if (k.n[i]) { const s = letrero(k, quien(L[0].a), { mas: L.length - 1, riv: L[0].riv, punta: 0, px: 42 }); s.center.set(.03, -.57); s.position.copy(k.n[i]).multiplyScalar(k.RP + k.k * 4.3); s.renderOrder = 2; g.add(s); } return { grupo: g, cerca: false }; };
+  const lejos = (k) => { if (k.o.corto) return null; const g = new k.T.Group(); for (const [i, L] of lugares(k.o.curso)) if (k.n[i]) { const s = letrero(k, quien(L[0].a), { mas: L.length - 1, riv: L[0].riv, punta: 0, px: 42 }); s.center.set(window.EVENTO?.lugar?.() === i ? 1.25 : .03, -.57); s.position.copy(k.n[i]).multiplyScalar(k.RP + k.k * 4.3); s.renderOrder = 2; g.add(s); } return { grupo: g, cerca: false }; };
   const refresca = () => { if (clave() !== firma) { PLANETA.refresca('vecinos'); PLANETA.refresca('vecinos-lejos'); } };
   const aqui = (i) => { const L = lugares(S().curso).get(i); return L ? `<small class="vc-q">${esc(nombres(L))} ${L.length > 1 ? 'andan' : 'anda'} aquí</small>` : ''; };
   const enParada = (i) => { const L = lugares(S().curso).get(i); return L ? `<div class="vc-g"><h3>Quién anda aquí</h3>${L.slice(0, 12).map(x => fila(x.a)).join('')}</div>` : ''; };

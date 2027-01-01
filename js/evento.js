@@ -171,8 +171,8 @@ window.EVENTO = (() => {
   };
   // De lejos: un globo con signo de admiración sobre la parada
   const creaSena = (kit) => {
-    K = kit; T = kit.T; if (!X || kit.o.curso !== X.S.curso || kit.o.corto || fijo) return null; const h = hoy(), n = K.n[dondeEs(h.e.l)]; if (!n || h.n) return null; const g = new T.Group(), s = disco('!', '#fff', '#F0433A', .03), p = n.clone().multiplyScalar(K.RP + K.k * 4.3); s.center.set(.5, -1.9); s.position.copy(p); g.add(s); let t = 0;
-    return { grupo: g, cerca: false, toques: [{ p, r: 40, al: va }], cuadro: (dt, z) => { if (z > .5) { t += dt; s.center.y = -1.9 - Math.abs(Math.sin(t * 2.4)) * .28; } } };
+    K = kit; T = kit.T; if (!X || kit.o.curso !== X.S.curso || kit.o.corto || fijo) return null; const h = hoy(), n = K.n[dondeEs(h.e.l)]; if (!n || h.n) return null; const g = new T.Group(), s = disco('!', '#fff', '#F0433A', .03), p = n.clone().multiplyScalar(K.RP + K.k * 4.3); s.center.set(-.1, -.95); s.position.copy(p); g.add(s); let t = 0;
+    return { grupo: g, cerca: false, toques: [{ p, r: 40, al: va }], cuadro: (dt, z) => { if (z > .5) { t += dt; s.center.y = -.95 - Math.abs(Math.sin(t * 2.4)) * .28; } } };
   };
   const COLR = ['#FFD23F', '#FF7A45', '#B45CFF'];
   const punto = (q) => { let p = q; if (typeof q === 'string') p = PLANETA.SITIO[ev.c][q]; const a = p[0] * Math.PI / 180, b = p[1] * Math.PI / 180; return new T.Vector3(Math.cos(a) * Math.cos(b), Math.sin(a), -Math.cos(a) * Math.sin(b)); };
@@ -296,5 +296,5 @@ window.EVENTO = (() => {
     X = x; ({ $, $$, esc, stage } = x); PLANETA.extra({ id: 'evento', crea: creaEscena }); PLANETA.extra({ id: 'evento-seña', crea: creaSena }); PLANETA.extra({ id: 'evento-ruta', crea: creaRuta });
     document.addEventListener('visibilitychange', () => { if (document.hidden || !dia || dia === X.key() || !X.stage.hidden) return; const b = $('#evb'); if (b) { b.outerHTML = aviso(); conecta(); PLANETA.refresca('evento'); PLANETA.refresca('evento-seña'); } }); // pasó la medianoche con la app abierta
   };
-  return { usa, aviso, conecta, abre, menu, une, hoy: () => hoy(), get estado() { return { k: k3, de: ev?.id }; }, logica: { toca, baraja, numero, suma, une, lista }, ESC, IC };
+  return { usa, lugar: () => { const { e, n } = hoy(); return n ? -1 : dondeEs(e.l); }, aviso, conecta, abre, menu, une, hoy: () => hoy(), get estado() { return { k: k3, de: ev?.id }; }, logica: { toca, baraja, numero, suma, une, lista }, ESC, IC };
 })();
