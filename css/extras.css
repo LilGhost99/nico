@@ -147,3 +147,10 @@ body.cima::after{opacity:0}body[data-modo=ruta] #view{background:var(--bg)}body[
 .tj{position:relative;width:88px;height:76px;max-width:100%;display:grid;place-items:center;margin-bottom:8px}.tj svg{width:68px;height:68px}.tj .cmi-f{width:100%}.tj .cmi-f svg{width:100%;height:100%;padding:0}
 .tj i{position:absolute;top:0;right:8px;width:14px;height:14px;border-radius:50%;background:#FF4D63;box-shadow:0 0 0 3px var(--sup)}
 .teja b{font-size:17px;line-height:22px}.teja small{color:var(--mut)}
+
+/* ciudad por dentro: nubes de paso y letrero */
+.mq-n{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}.mq-n i{position:absolute;top:-6%;height:112%;width:78%;animation:nubeA .52s cubic-bezier(.3,.7,.3,1) both}.mq-n svg{width:100%;height:100%;display:block}
+.mq-n .a,.mq-n .c{left:0;--d:-1}.mq-n .b,.mq-n .d{right:0;--d:1}.mq-n .b svg,.mq-n .d svg{transform:scaleX(-1)}.mq-n .c,.mq-n .d{width:70%;animation-delay:.05s}
+.mq-n.abre i{animation:nubeB .8s cubic-bezier(.5,0,.5,1) both}.mq-n.abre .a,.mq-n.abre .b{animation-delay:.07s}
+@keyframes nubeA{from{transform:translateX(calc(var(--d)*104%)) scale(1.1)}to{transform:none}}@keyframes nubeB{from{transform:none}to{transform:translateX(calc(var(--d)*112%)) scale(1.35)}}
+.mq.dentro .mq-v{display:grid}.mq.dentro .mq-v[hidden]{display:none}.mq-g .mq-l{font-weight:700;color:#1E2026}

@@ -197,8 +197,8 @@ window.EVENTO = (() => {
   const aviso = () => { const { e, n } = hoy(); dia = X.key(); return `<button class="ev-av ${n ? 'ya' : ''}" id="evb" aria-label="${n ? `Evento de hoy resuelto: ${esc(dos(e.t).at(-1))}. Mañana llega otro` : `Evento de hoy: ${esc(dos(e.t).at(-1))}`}"><i>${n ? X.ic.ok : icono(e)}</i><b>${n ? 'Mañana hay otro' : esc(e.av)}</b></button>`; };
   const conecta = () => { const b = $('#evb'); if (b) b.onclick = va; };
   const va = () => {
-    if (salta) return; const { e, n } = hoy(), i = dondeEs(e.l); if (window.scrollY > 40) window.scrollTo({ top: 0 }); PLANETA.ve(i);
-    const ya = PLANETA.estado.foco === i && !PLANETA.estado.raf, sin = !!$('.hero .mq.sin'); salta = setTimeout(() => { salta = 0; if (!X.stage.hidden || !$('#evb')) return; if (n) return sin ? abre({ ver: 1 }) : PLANETA.letrero(`<b>Resuelto: ${esc(dos(e.t).at(-1))}</b><small>Mañana llega otro. Toca para repasar este.</small>`, () => abre({ ver: 1 })); abre(); }, quieto() || ya || sin ? 30 : 850);
+    if (salta) return; const { e, n } = hoy(), i = dondeEs(e.l), dentro = PLANETA.dentro; if (window.scrollY > 40) window.scrollTo({ top: 0 }); PLANETA.ve(i);
+    const ya = PLANETA.estado.foco === i && !PLANETA.estado.raf, sin = !!$('.hero .mq.sin'); salta = setTimeout(() => { salta = 0; if (!X.stage.hidden || !$('#evb')) return; if (n) return sin ? abre({ ver: 1 }) : PLANETA.letrero(`<b>Resuelto: ${esc(dos(e.t).at(-1))}</b><small>Mañana llega otro. Toca para repasar este.</small>`, () => abre({ ver: 1 })); abre(); }, quieto() || ya || sin ? 30 : dentro ? 1900 : 850);
   };
 
   /* ---------- el reto ---------- */
@@ -283,7 +283,7 @@ window.EVENTO = (() => {
   const abre = ({ id, ver } = {}) => {
     prueba = !!id; dia = X.key(); const h = hoy(); ev = fijo = id ? E.find(e => e.id === id) : h.e; hecho = ver || (!id && h.n) ? h.n || 1 : 0; trazo = null; const i = dondeEs(ev.l);
     X.views.evento = () => {
-      stage.onpointermove = stage.onpointerup = stage.onpointercancel = null; X.R.evento = 1; X.R.lock = true; stage.innerHTML = `<div class="evm">${PLANETA.pinta(X.mapa())}<button id="close" aria-label="Salir">${X.ic.x}</button></div>`; $('#close').onclick = X.quit;
+      stage.onpointermove = stage.onpointerup = stage.onpointercancel = null; X.R.evento = 1; X.R.lock = true; stage.innerHTML = `<div class="evm">${PLANETA.pinta({ ...X.mapa(), cerca: 1 })}<button id="close" aria-label="Salir">${X.ic.x}</button></div>`; $('#close').onclick = X.quit;
       PLANETA.usa($('.evm', stage), { ir() { }, toca() { }, rotulo: () => '' }).then(() => { if (!ev || !$('.evm', stage)) return; if ($('.mq.sin', stage)) return $('.evm', stage).classList.add('sin'); PLANETA.prueba(i); PLANETA.refresca('evento'); PLANETA.refresca('evento-seña'); });
       const o = ev.o?.find?.(x => x[2] === 2 || x[3] === 2); hecho ? fin(hecho, ev.bien || (ev.k === 'ruta' ? o[2] : o[1]), '', true) : situacion();
     };

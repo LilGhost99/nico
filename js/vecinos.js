@@ -123,8 +123,8 @@ window.VECINOS = (() => {
     if (k.o.corto) return null; firma = clave(); const { T } = k, c = k.o.curso, g = new T.Group(), toques = [], P = [], esMar = (i) => !PLANETA.LUGARES[k.o.paradas[i].lugar]?.[0]; let n = 0;
     // libre: ese punto no cae sobre otra ciudad ni sobre el camino de la tuya
     const libre = (i, a, r) => { const v = k.alrededor(k.n[i], a, k.k * r / k.RP); return k.n.every((w, j) => j === i || Math.acos(Math.min(1, v.dot(w))) * k.RP / k.k > (j === k.act ? 5.5 : 4.1)); };
-    const orilla = (a) => libre(k.act, a, 5.2) ? 5.2 : k.RA * k.RP / k.k, frente = (i, m) => (m > 1 ? [0, .35, -.35, .7, -.7] : [0, .6, -.6, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4, Math.PI]).find(z => Array.from({ length: m }, (_, j) => z + (j - (m - 1) / 2) * .52).every(a => libre(i, a, 4.05)));
-    const sitio = (i, a, r) => ({ v: k.alrededor(k.n[i], a, k.k * r / k.RP), a }), pone2 = (L, i, a, r, o = {}) => { const mar = esMar(i), via = i === k.act && r < 5, d = sitio(i, a, r), q = o.q || quien(L[0].a), s = letrero(k, q, { mas: L.length - 1, riv: L[0]?.riv, ...o }), al = o.al || tocaron(L, c); s.position.copy(d.v).multiplyScalar(k.RP + k.k * 1.25); g.add(s);
+    const orilla = (a) => libre(k.act, a, 5.2) ? 5.2 : 4.05, frente = (i, m) => (m > 1 ? [0, .35, -.35, .7, -.7] : [0, .6, -.6, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4, Math.PI]).find(z => Array.from({ length: m }, (_, j) => z + (j - (m - 1) / 2) * .52).every(a => libre(i, a, 4.05)));
+    const sitio = (i, a, r) => ({ v: k.alrededor(k.n[i], a, k.k * r / k.RP), a }), pone2 = (L, i, a, r, o = {}) => { const mar = esMar(i), via = false, d = sitio(i, a, r), q = o.q || quien(L[0].a), s = letrero(k, q, { mas: L.length - 1, riv: L[0]?.riv, ...o }), al = o.al || tocaron(L, c); s.position.copy(d.v).multiplyScalar(k.RP + k.k * 1.25); g.add(s);
       const f = () => k.sobre(k.marco(d.v, mar ? .02 : .03, a), () => { if (!mar && !via) k.C(.84, .9, .14, k.noche ? '#C9CDDD' : '#FFFDF6', 0, 0, 0, { n: 28 }); k.en(0, mar ? 0 : via ? .02 : .12, 0, 0, () => camion(k, q, L[0]?.q.k, mar), via ? .68 : .84); }, k.k); if (o.yo) P.yo = f; else if (n++ < 12) P.push(f);
       for (const [h, z] of [[2.15, 30], [.6, 24]]) toques.push({ p: d.v.clone().multiplyScalar(k.RP + k.k * h), r: z, al }); };
     const M = lugares(c), f = carrera(), d = f.tipo === 'tu' && f.r?.d?.c === c && f.r.d, mio = d && { i: d.p - 1, l: d.l ? d.l - 1 : 7 };
@@ -140,7 +140,9 @@ window.VECINOS = (() => {
   };
   // De lejos: el retrato va en la esquina del número de la ciudad
   const lejos = (k) => { if (k.o.corto) return null; const g = new k.T.Group(); for (const [i, L] of lugares(k.o.curso)) if (k.n[i]) { const s = letrero(k, quien(L[0].a), { mas: L.length - 1, riv: L[0].riv, punta: 0, px: 42 }); s.center.set(window.EVENTO?.lugar?.() === i ? 1.25 : .03, -.57); s.position.copy(k.n[i]).multiplyScalar(k.RP + k.k * 4.3); s.renderOrder = 2; g.add(s); } return { grupo: g, cerca: false }; };
-  const refresca = () => { if (clave() !== firma) { PLANETA.refresca('vecinos'); PLANETA.refresca('vecinos-lejos'); } };
+  // dentro de una ciudad (js/ciudad.js): cada amigo va en la avenida, antes de la lección que le toca. Si dos van en la misma, comparten camión
+  const enCiudad = (i) => { const c = S().curso, E = new Map(); for (const x of lugares(c).get(i) || []) { const l = x.q.l ?? 0; E.has(l) || E.set(l, []); E.get(l).push(x); } firma = clave(); return [...E].slice(0, 7).map(([l, L]) => ({ l: Math.min(6, l), k: 0, mar: 0, dibuja: (k) => camion(k, quien(L[0].a), L[0].q.k, k.o && window.CIUDAD?.LISTA[k.o.lugar]?.mar), cara: (k) => letrero(k, quien(L[0].a), { mas: L.length - 1, riv: L[0].riv }), al: tocaron(L, c) })); };
+  const refresca = () => { if (clave() !== firma) { window.CIUDAD?.amigos?.(); PLANETA.refresca('vecinos'); PLANETA.refresca('vecinos-lejos'); } };
   const aqui = (i) => { const L = lugares(S().curso).get(i); return L ? `<small class="vc-q">${esc(nombres(L))} ${L.length > 1 ? 'andan' : 'anda'} aquí</small>` : ''; };
   const enParada = (i) => { const L = lugares(S().curso).get(i); return L ? `<div class="vc-g"><h3>Quién anda aquí</h3>${L.slice(0, 12).map(x => fila(x.a)).join('')}</div>` : ''; };
   const enPerfil = (p) => { const t = dondeVa(p); return t ? `<p class="vc-d">${esc(t)}.</p>` : ''; };
@@ -183,5 +185,5 @@ window.VECINOS = (() => {
     demo = { L: A.map(([n, foto, color, d, l, x], i) => ({ id: 'demo' + i, uid: 'demo' + i, ok: true, quien: { apodo: n, foto, color }, p: { apodo: n, foto, color, dice: 'Amigo de ejemplo', xp: 300 + i * 40, racha: i, semana: s, puntos: Math.max(0, yo + x), dias: [plus(-1)], carga: { mas: `c=${c};p=${Math.min(N, q.p + d)};l=${l};k=` } } })), riv: { ...S().riv, s, u: 'demo0', m: 0 } };
     pon(VISTO, JSON.stringify({ s, u: 'demo0', yo, el: 0, t: Date.now() - 1e3, r: S().riv?.r?.s || '' }));
   };
-  return { usa, llena, cuales, guarda, olvida, mas, une, carta, conecta, aqui, enParada, enPerfil, ejemplo, resultado, gano: () => (S().riv?.t || 0) > 0, get estado() { return { carrera: carrera(), riv: rv(), novedad: novedad(), gente: gente().length }; } };
+  return { usa, enCiudad, llena, cuales, guarda, olvida, mas, une, carta, conecta, aqui, enParada, enPerfil, ejemplo, resultado, gano: () => (S().riv?.t || 0) > 0, get estado() { return { carrera: carrera(), riv: rv(), novedad: novedad(), gente: gente().length }; } };
 })();
