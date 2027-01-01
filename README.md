@@ -89,6 +89,12 @@ Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`
 - Las metas se cuentan con datos que ya existen (`CUENTA`) y no deben repetir las del álbum.
 - El camión de otra persona se dibuja con `CAMION.modeloDe(codigo, kit)`. La placa no va en el código.
 
+## Evento del día
+`js/evento.js` (motor y escenas 3D), `js/eventos.js` (los 36 casos) y `css/evento.css`. Cada día sale uno por curso, el mismo para todos: depende de la fecha y no se repite hasta que salieron todos.
+- Para agregar uno, copia una entrada de `EVENTOS`; el formato de cada tipo está arriba del archivo. Agregar o quitar casos cambia el orden de los días que siguen.
+- Son casos inventados. Si usan una ley, el dato va en `EVENTOS_FUENTES` con su enlace.
+- Modo de prueba, "Eventos del día": abre cualquiera sin guardar.
+
 ## Torneo semanal
 `js/torneo.js` y `css/torneo.css`: el barco del grupo y la carrera contra otro grupo. Una caja son 10 puntos de la semana, la meta son 5 cajas por persona y gana quien complete más de su meta.
 - El barco es un documento por semana con un renglón por persona: abrir la pantalla cuesta una lectura, no una por persona. Las reglas obligan a que el total se mueva lo mismo que tu renglón.

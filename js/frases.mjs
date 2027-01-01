@@ -34,7 +34,9 @@ const RACHA = [
   ['Paquete urgente para ti 📦', 'Contiene una lección. Ábrelo hoy o tu racha de {n} regresa al remitente.'],
   ['Mi lupa no encuentra tu lección 🔎', 'Ya busqué hasta abajo del contenedor. Tu racha de {n} te espera.'],
   ['Tu yo del examen te da las gracias', 'Por adelantado. Una lección hoy y tu racha de {n} sigue.'],
-  ['Polinizando cerebros desde las 6 🐝', 'Nada más me falta el tuyo. Salva tu racha de {n}.']
+  ['Polinizando cerebros desde las 6 🐝', 'Nada más me falta el tuyo. Salva tu racha de {n}.'],
+  ['Pasó algo en tu ruta', 'Hay un evento nuevo en el planeta. Se resuelve en un minuto y cuida tu racha de {n}.'],
+  ['{q} vio algo raro en el camino', 'Abre Nico y resuélvelo. Con eso cuidas tus {n}.']
 ];
 // Cuatro por producto, para que siempre haya la misma cantidad
 const PROPIAS = {
