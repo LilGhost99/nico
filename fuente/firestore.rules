@@ -133,5 +133,26 @@ service cloud.firestore {
         allow delete: if dentro() && duenoSalon() == yo();
       }
     }
+
+    // Panel: la colección duenos se llena a mano en la consola; desde la app nadie la escribe
+    function jefe() { return dentro() && exists(/databases/$(database)/documents/duenos/$(yo())); }
+    match /duenos/{uid} {
+      allow get: if dentro() && yo() == uid;
+    }
+    match /panel/{d} {
+      allow get: if jefe();
+    }
+
+    // Reportes: cualquiera manda hasta diez al día y solo el dueño los lee
+    match /reportes/{r} {
+      allow create: if dentro() && r.matches('^[A-Za-z0-9]+_[0-9]+_[0-9]$') && r.split('_')[0] == yo()
+        && r.split('_')[1] == string(int(request.time.toMillis() / 86400000))
+        && nuevo().keys().hasOnly(['curso', 'donde', 'k', 'texto', 'resp', 'mia', 'motivo', 'nota', 'v', 'estado', 'nuevo', 't'])
+        && texto(nuevo().curso, 5) && texto(nuevo().donde, 40) && texto(nuevo().k, 12) && texto(nuevo().texto, 400) && texto(nuevo().resp, 200)
+        && texto(nuevo().mia, 120) && texto(nuevo().motivo, 12) && texto(nuevo().nota, 300) && texto(nuevo().v, 12)
+        && nuevo().estado == '' && nuevo().nuevo == true && nuevo().t == request.time;
+      allow read, delete: if jefe();
+      allow update: if jefe() && nuevo().diff(resource.data).affectedKeys().hasOnly(['estado']) && texto(nuevo().estado, 10);
+    }
   }
 }

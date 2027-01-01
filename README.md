@@ -59,6 +59,12 @@ Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`
 
 `js/intro.js` y `css/intro.css`: un mundo que se desliza, con cinco paradas y un ejemplo en cada una. Cada parada mide 360 y el piso está en 318. El movimiento es un resorte que se puede agarrar con el dedo. Con "reducir movimiento" todo aparece ya terminado. Los textos están en `TX`.
 
+## Nico Panel y reportes
+
+- `panel/` es otra app, con su propio ícono. Solo abre datos para quien tenga un documento con su uid en la colección `duenos` de Firestore, que se crea a mano en la consola. Su `?v=` también se sube en cada versión.
+- `.github/panel.mjs` calcula los números cada seis horas y guarda `panel/resumen`, sin nombres ni identificadores. Gasta una lectura por persona cada vez.
+- `js/reporte.js`: la bandera de cada pregunta manda a la colección `reportes` (diez al día por persona). `.github/avisos.mjs` avisa al dueño cuando llegan.
+
 ## Avisos de racha
 
 - `.github/workflows/avisos.yml` corre cada media hora y `.github/avisos.mjs` decide a quién avisar. Necesita el secreto `FIREBASE_CUENTA` (cuenta de servicio de Firebase) en GitHub > Settings > Secrets and variables > Actions. Nunca lo pongas en el código.

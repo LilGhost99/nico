@@ -1,0 +1,17 @@
+name: Números del panel
+on:
+  schedule:
+    - cron: '22 */6 * * *' # cada seis horas
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: panel
+jobs:
+  resumen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: node .github/panel.mjs
+        env:
+          FIREBASE_CUENTA: ${{ secrets.FIREBASE_CUENTA }}

@@ -202,7 +202,8 @@ const frame = (body, foot, pct = R.i / R.q.length) => {
   const val = R.clock ?? (R.combo > 2 ? 'x' + R.combo : ''), W = Math.round(pct * 100) + '%', viejo = $('.bar #close', stage);
   const cuerpo = `<div class="body"><div>${body}</div></div><div class="foot"><div>${foot}</div></div>`;
   if (viejo) { $$('.body,.foot', stage).forEach(e => e.remove()); stage.insertAdjacentHTML('beforeend', cuerpo); $('.bar .meter i').style.width = W; const c = $('.bar strong'); if (c.textContent !== String(val)) { c.textContent = val; c.className = ''; if (R.combo > 2) { void c.offsetWidth; c.className = 'racha'; } } }
-  else stage.innerHTML = `<div class="bar"><button id="close" aria-label="Salir">${ic.x}</button><div class="meter"><i style="width:${W}"></i></div><strong>${val}</strong></div>` + cuerpo;
+  else stage.innerHTML = `<div class="bar"><button id="close" aria-label="Salir">${ic.x}</button><div class="meter"><i style="width:${W}"></i></div><strong>${val}</strong><button id="rep" aria-label="Algo está mal en esta pregunta">${ic.bandera}</button></div>` + cuerpo;
+  $('#rep').hidden = !!R.over || !R.q[R.i]; $('#rep').onclick = REPORTE.actual;
   if (viejo && !R.sprint) A.go($('.body>div'), [{ transform: 'translateX(20px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 180 }); // se ve muchas veces: corto
   $('#close').onclick = () => {
     if (R.i < 2 || R.over) return quit();
@@ -265,7 +266,7 @@ const miss = (x, html) => {
 const inOrder = (a, b) => { const T = [...Array(a.length + 1)].map(() => Array(b.length + 1).fill(0)); for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) T[i][j] = a[i] === b[j] ? 1 + T[i + 1][j + 1] : Math.max(T[i + 1][j], T[i][j + 1]); const k = new Set(); for (let i = 0, j = 0; i < a.length && j < b.length;) if (a[i] === b[j]) { k.add(i); i++; j++; } else if (T[i + 1][j] >= T[i][j + 1]) i++; else j++; return k; };
 const settle = (ok, x, note = '') => {
   if (R.lock) return; R.lock = true;
-  SALON.cuenta(x, ok);
+  SALON.cuenta(x, ok); REPORTE.cuenta(x, ok);
   if (R.mudo) { const mia = R.mia ?? ($('#ans')?.value || $$('.line .tile').map(e => e.textContent).join(x.parts ? ', ' : ' ')); R.mia = undefined; R.log.push({ x, ok: !!ok, mia }); if (x.w) { grade(x.w, !!ok); if (!ok) S.miss = [x.w, ...S.miss.filter(m => m !== x.w)].slice(0, 80); save(); } R.i++; return next(); }
   if (ok === null) { R.q.splice(R.i, 1); R.total--; return next(); }
   if (ok) { if (!R.slip) { R.good += !x.retry; R.combo++; } } else if (!R.slip) count(x);
@@ -553,6 +554,7 @@ const unir = (a, b) => {
   if (a.exs || b.exs) o.exs = [...new Map([...(a.exs || []), ...(b.exs || [])].map(x => [JSON.stringify(x), x])).values()].sort((x, y) => x.d < y.d ? 1 : -1).slice(0, 10);
   SALON.une(o, a, b, viejo, nuevo);
   if (a.hist || b.hist) o.hist = mayor(a.hist, b.hist); // mejor final de cada historia
+  if (a.preg || b.preg) o.preg = REPORTE.une(a.preg, b.preg);
   if (a.metas || b.metas) o.metas = { ...a.metas, ...b.metas };
   if (a.album || b.album) o.album = ALBUM.une(a.album, b.album);
   if (a.ubic || b.ubic) o.ubic = { ...a.ubic, ...b.ubic };
@@ -580,7 +582,7 @@ const sinc = async () => {
   })();
   try { await ocupada; } catch { return false; } finally { ocupada = null; }
   SALON.sinc();
-  publica(); pubPerfil(); cuidaAviso(); setTimeout(invitado, 600); if (S.cod && Date.now() - AM.t > 3e5) traeAmigos().then(() => stage.hidden && $('#sheet').hidden && pintaAmigos());
+  publica(); pubPerfil(); cuidaAviso(); REPORTE.manda(); setTimeout(invitado, 600); if (S.cod && Date.now() - AM.t > 3e5) traeAmigos().then(() => stage.hidden && $('#sheet').hidden && pintaAmigos());
   return true;
 };
 const pronto = () => { if (yo) { clearTimeout(reloj); reloj = setTimeout(() => R && !R.over && Date.now() - ultNube < 3e5 ? pronto() : sinc(), 5000); } }; // a media lección espera: guarda al terminar, al salir de la app o cada 5 minutos
@@ -1303,6 +1305,7 @@ recupera();
 })();
 try { sessionStorage.removeItem('cruce:rescate'); } catch {}
 COMPARTIR.con({ get S() { return S; }, get CURSO() { return CURSO; }, CURSOS, perfil, cargaDe, here, sheet });
+REPORTE.usa({ $, $$, esc, D, lee, pon, sheet, closeSheet, calla, cargaNube, DEV, VERSION, get S() { return S; }, get R() { return R; }, get CURSO() { return CURSO; }, get yo() { return yo; } });
 PORQUE.liga({ get curso() { return S.curso; }, get WORDS() { return WORDS; }, get byId() { return byId; }, palabras: wordsOf, cursos: Object.fromEntries(CLAVES.map(c => [c, CURSOS[c].units])), esc, sheet, closeSheet, say, sayBtn, canSay, calla, prod, hojaRespuestas });
 window.__cruce = { get S() { return S; }, get R() { return R; }, get WORDS() { return WORDS; }, get CURSO() { return CURSO; }, lesson, unir, sinc, puerta };
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});

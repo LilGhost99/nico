@@ -465,7 +465,7 @@ window.HISTORIA = (() => {
     para(); calla(); const x = h.esc[e.en], o = x.o[i], de = { d: e.d, t: e.t, c: e.c }; e = paso(h, e, i);
     const ops = $('.hi-ops', stage), sano = o[5] > 0 || o[1][2] >= 0, yo = $('.hi-esc .hi-yo', stage), chips = ['d', 't', 'c'].map((k, j) => o[1][j] ? `<span class="${(k === 't' ? -1 : 1) * o[1][j] > 0 ? 'si' : k === 'c' || k === 'd' ? 'no' : ''}">${SIG[k](o[1][j])}</span>` : '').join('');
     ops.outerHTML = `<p class="hi-mia"><small>Tú</small>${texto(o[0])}</p>`; $('.hi-h', stage).remove(); $('.hi-rec', stage).remove();
-    const r = $('.hi-res', stage); r.innerHTML = `<div class="hi-pasa"><p>${esc(ll(o[2]))}</p>${chips ? `<div class="hi-chips">${chips}</div>` : ''}</div><div class="hi-regla"><b>Por qué</b><p>${esc(ll(o[3]))}</p></div>`;
+    const r = $('.hi-res', stage); r.innerHTML = `<div class="hi-pasa"><p>${esc(ll(o[2]))}</p>${chips ? `<div class="hi-chips">${chips}</div>` : ''}</div><div class="hi-regla"><b>Por qué</b><p>${esc(ll(o[3]))}</p></div><button class="liga" data-donde="${h.id}" data-reporta="${esc(`${h.t}. ${ll(o[0])} ${ll(o[2])} ${ll(o[3])}`)}">Algo está mal aquí</button>`;
     A.escalon([$('.hi-mia', stage), ...r.children], 90); pinta(de); sano ? A.brinca(yo) : A.sacude(yo); $('.hi-esc', stage).classList.add(sano ? 'bien' : 'uy');
     const f = $('.foot', stage); f.hidden = false; f.firstChild.innerHTML = '<button class="btn" id="go">Continuar</button>'; $('#go').onclick = () => h.esc[e.en] ? escena() : final(); $('#go').focus({ preventScroll: true }); luego(60, () => ve(r));
   };

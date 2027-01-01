@@ -89,6 +89,16 @@ window.Nube = {
     pone: async (h, antes) => { const id = await registra(), r = doc(db, 'usuarios', yo()); await setDoc(r, { proximo: serverTimestamp(), avisos: { [id]: { h, z: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Mexico_City' } } }, { merge: true }); if (antes && antes !== id) await updateDoc(r, new FieldPath('avisos', antes), deleteField()); return id; },
     quita: async (id) => { if (id) await updateDoc(doc(db, 'usuarios', yo()), new FieldPath('avisos', id), deleteField()); try { await unregister(getMessaging(app)); } catch {} }
   },
+  // Reportes de "Algo está mal". El día y el número van en el nombre: las reglas dejan diez diarios por persona
+  reporte: { manda: (r, n) => setDoc(doc(db, 'reportes', `${yo()}_${Math.floor(Date.now() / 864e5)}_${n}`), { ...r, estado: '', nuevo: true, t: serverTimestamp() }) },
+  // Lo usa panel/. Solo responde a quien tenga un documento con su uid en la colección duenos, que se crea a mano en la consola
+  panel: {
+    soy: async () => (await getDoc(doc(db, 'duenos', yo()))).exists(),
+    resumen: async () => { const s = await getDoc(doc(db, 'panel', 'resumen')); return s.exists() ? JSON.parse(s.data().json) : null; },
+    reportes: async (n = 60) => (await todos(query(collection(db, 'reportes'), orderBy('t', 'desc'), limit(n)))).map(d => ({ ...d.data(), id: d.id, t: d.data().t?.toMillis?.() || 0 })),
+    estado: (id, estado) => updateDoc(doc(db, 'reportes', id), { estado }),
+    borra: (id) => deleteDoc(doc(db, 'reportes', id))
+  },
   // Google pide confirmar la identidad antes de borrar
   borrar: async (grupos = [], cod = '', salones = []) => { const u = auth.currentUser; if (Date.now() - new Date(u.metadata.lastSignInTime) > 24e4) await reauthenticateWithPopup(u, google); for (const c of grupos) await window.Nube.grupo.saca(c); for (const s of salones) await window.Nube.salon[s.mio ? 'borra' : 'saca'](s.c); if (cod) { for (const a of await window.Nube.amigos.lista()) await window.Nube.amigos.quita(a.id); await borraTodo(await todos(collection(db, 'bloqueos', u.uid, 'a'))); await deleteDoc(doc(db, 'codigos', cod)); await deleteDoc(doc(db, 'perfiles', u.uid)); } await deleteDoc(doc(db, 'usuarios', u.uid)); await deleteUser(u); }
 };

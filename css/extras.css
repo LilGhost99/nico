@@ -121,3 +121,7 @@ body:has(#voz) #sheet>div:has(.pq,.resp){padding-bottom:calc(96px + var(--safe))
 /* ----- fin compartir ----- */
 
 
+
+/* ===== reporte ===== */
+.bar #rep{background:none;color:var(--mut);margin:0 -8px 0 -8px}.bar #rep[hidden]{display:none}.bar #rep svg{width:22px;height:22px}#sheet textarea{width:100%;min-height:88px;padding:14px 18px;border:0;border-radius:20px;background:var(--sup);color:var(--ink);font:inherit;resize:vertical}.repq{overflow-wrap:anywhere}
+/* ----- fin reporte ----- */

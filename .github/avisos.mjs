@@ -17,12 +17,12 @@ export const local = (zona, d = new Date()) => {
 export const toca = (a, { hoy, min }) => Number.isInteger(a?.h) && a.u !== hoy && min >= a.h && min < a.h + 300;
 
 const b64 = (x) => Buffer.from(x).toString('base64url');
-const entra = async (c) => {
+export const entra = async (c) => {
   const t = Math.floor(Date.now() / 1000), x = b64(JSON.stringify({ alg: 'RS256', typ: 'JWT' })) + '.' + b64(JSON.stringify({ iss: c.client_email, scope: 'https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase.messaging', aud: 'https://oauth2.googleapis.com/token', iat: t, exp: t + 3600 }));
   const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: x + '.' + createSign('RSA-SHA256').update(x).sign(c.private_key, 'base64url') }) });
   if (!r.ok) throw new Error('Google no aceptó la llave: ' + r.status); return (await r.json()).access_token;
 };
-const lee = (v) => v.mapValue ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, lee(x)])) : v.integerValue !== undefined ? +v.integerValue : v.stringValue ?? v.booleanValue ?? v.doubleValue ?? null;
+export const lee = (v) => v.mapValue ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, lee(x)])) : v.integerValue !== undefined ? +v.integerValue : v.stringValue ?? v.booleanValue ?? v.doubleValue ?? null;
 
 // Minutos que faltan para la próxima hora elegida. Si la de hoy ya pasó o ya se atendió, cuenta para mañana.
 export const faltan = (h, min) => h > min ? h - min : h - min + 1440;
@@ -58,8 +58,22 @@ export const corre = async (c, ahora = new Date()) => {
   }
 };
 
+// Reportes nuevos de "Algo está mal": un solo aviso a los teléfonos de quien cuida Nico, de 8 a 22 h
+export const reportes = async (c, ahora = new Date()) => {
+  const { min } = local('America/Mexico_City', ahora); if (min < 480 || min >= 1320) return 0;
+  const H = { Authorization: 'Bearer ' + await entra(c), 'Content-Type': 'application/json' }, base = `https://firestore.googleapis.com/v1/projects/${c.project_id}/databases/(default)/documents`;
+  const pide = async (q) => { const r = await fetch(base + ':runQuery', { method: 'POST', headers: H, body: JSON.stringify({ structuredQuery: q }) }); if (!r.ok) throw new Error('No se pudieron leer los reportes: ' + r.status); return (await r.json()).map(x => x.document).filter(Boolean); };
+  const L = await pide({ from: [{ collectionId: 'reportes' }], where: { fieldFilter: { field: { fieldPath: 'nuevo' }, op: 'EQUAL', value: { booleanValue: true } } }, limit: 50 }); if (!L.length) return 0;
+  const D = await pide({ from: [{ collectionId: 'duenos' }], limit: 5 }); let van = 0;
+  const data = { titulo: L.length === 1 ? 'Te llegó un reporte 🐝' : `Te llegaron ${L.length}${L.length === 50 ? ' o más' : ''} reportes 🐝`, cuerpo: (L[0].fields.nota?.stringValue || L[0].fields.texto?.stringValue || '').slice(0, 90), tag: 'reporte', ir: './panel/' };
+  for (const d of D) { const r = await fetch(`${base}/usuarios/${d.name.split('/').pop()}?mask.fieldPaths=avisos`, { headers: H }); if (!r.ok) continue; const A = (await r.json()).fields?.avisos; for (const id of Object.keys(A ? lee(A) : {})) { const q = await fetch(`https://fcm.googleapis.com/v1/projects/${c.project_id}/messages:send`, { method: 'POST', headers: H, body: JSON.stringify({ message: { fid: id, webpush: { headers: { TTL: '43200' }, data } } }) }); if (q.ok) van++; } }
+  if (!D.length) return 0; // todavía no hay dueño: se quedan como nuevos
+  for (const d of L) await fetch(`https://firestore.googleapis.com/v1/${d.name}?updateMask.fieldPaths=nuevo&currentDocument.exists=true`, { method: 'PATCH', headers: H, body: JSON.stringify({ fields: { nuevo: { booleanValue: false } } }) });
+  return van;
+};
+
 if (process.argv[1]?.endsWith('avisos.mjs')) {
   if (!process.env.FIREBASE_CUENTA) console.log('Falta el secreto FIREBASE_CUENTA. No se mandó nada.');
   else { let c; try { c = JSON.parse(process.env.FIREBASE_CUENTA); } catch { console.log('FIREBASE_CUENTA no es el archivo completo. Cópialo otra vez, de la primera llave { a la última }.'); process.exit(1); }
-    const n = await corre(c); console.log(`Personas revisadas: ${n.personas}. Teléfonos: ${n.telefonos}. Enviados: ${n.enviados}. Quitados: ${n.quitados}. Fallas: ${n.fallas}.`); if (n.fallas) process.exit(1); }
+    const n = await corre(c); console.log(`Avisos de reportes: ${await reportes(c).catch(e => e.message)}.`); console.log(`Personas revisadas: ${n.personas}. Teléfonos: ${n.telefonos}. Enviados: ${n.enviados}. Quitados: ${n.quitados}. Fallas: ${n.fallas}.`); if (n.fallas) process.exit(1); }
 }
