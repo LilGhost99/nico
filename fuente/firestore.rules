@@ -97,5 +97,41 @@ service cloud.firestore {
         allow delete: if dentro() && miembro() && (resource.data.de == yo() || dueno() == yo());
       }
     }
+
+    // Salones: quien lo crea deja tareas y lee a sus alumnos; cada alumno solo ve y escribe su renglón
+    match /salones/{s} {
+      function duenoSalon() { return get(/databases/$(database)/documents/salones/$(s)).data.dueno; }
+      function salonAbierto() { return get(/databases/$(database)/documents/salones/$(s)).data.cerrado == false; }
+      function salonBien() {
+        return nuevo().keys().hasOnly(['nombre', 'dueno', 'creado', 'cerrado', 'tareas'])
+          && nuevo().dueno == yo() && texto(nuevo().nombre, 30) && nuevo().nombre.size() > 0
+          && nuevo().cerrado is bool && nuevo().tareas is list && nuevo().tareas.size() <= 20;
+      }
+      // avance "m3:43," temas "m3:8/10," entregas "tarea:calificación:fecha:previa,"
+      function alumnoBien() {
+        return nuevo().keys().hasOnly(['apodo', 'foto', 'color', 'avance', 'temas', 'entregas', 't'])
+          && texto(nuevo().apodo, 20) && texto(nuevo().foto, 20) && texto(nuevo().color, 10)
+          && texto(nuevo().avance, 500) && nuevo().avance.matches('^([a-z0-9]{1,6}:[0-9]{1,3},)*$')
+          && texto(nuevo().temas, 600) && nuevo().temas.matches('^([a-z0-9]{1,6}:[0-9]{1,3}/[0-9]{1,3},)*$')
+          && texto(nuevo().entregas, 600) && nuevo().entregas.matches('^([a-z0-9]{6}:[0-9]{1,3}:[0-9]{13}:[01],)*$')
+          && nuevo().t == request.time;
+      }
+
+      allow get: if dentro();
+      allow create: if dentro() && s.matches('^[A-Z2-9]+$') && s.size() == 8
+        && salonBien() && nuevo().creado == request.time && nuevo().tareas.size() == 0;
+      allow update: if dentro() && resource.data.dueno == yo() && salonBien()
+        && nuevo().diff(resource.data).affectedKeys().hasOnly(['nombre', 'cerrado', 'tareas']);
+      allow delete: if dentro() && resource.data.dueno == yo();
+
+      match /alumnos/{a} {
+        allow get: if dentro() && yo() == a;
+        allow read: if dentro() && duenoSalon() == yo();
+        allow create: if dentro() && yo() == a && duenoSalon() != yo() && salonAbierto() && alumnoBien();
+        allow update: if dentro() && yo() == a && alumnoBien();
+        allow delete: if dentro() && yo() == a;
+        allow delete: if dentro() && duenoSalon() == yo();
+      }
+    }
   }
 }

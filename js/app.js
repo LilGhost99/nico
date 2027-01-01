@@ -262,6 +262,7 @@ const miss = (x, html) => {
 const inOrder = (a, b) => { const T = [...Array(a.length + 1)].map(() => Array(b.length + 1).fill(0)); for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) T[i][j] = a[i] === b[j] ? 1 + T[i + 1][j + 1] : Math.max(T[i + 1][j], T[i][j + 1]); const k = new Set(); for (let i = 0, j = 0; i < a.length && j < b.length;) if (a[i] === b[j]) { k.add(i); i++; j++; } else if (T[i + 1][j] >= T[i][j + 1]) i++; else j++; return k; };
 const settle = (ok, x, note = '') => {
   if (R.lock) return; R.lock = true;
+  SALON.cuenta(x, ok);
   if (R.mudo) { const mia = R.mia ?? ($('#ans')?.value || $$('.line .tile').map(e => e.textContent).join(x.parts ? ', ' : ' ')); R.mia = undefined; R.log.push({ x, ok: !!ok, mia }); if (x.w) { grade(x.w, !!ok); if (!ok) S.miss = [x.w, ...S.miss.filter(m => m !== x.w)].slice(0, 80); save(); } R.i++; return next(); }
   if (ok === null) { R.q.splice(R.i, 1); R.total--; return next(); }
   if (ok) { if (!R.slip) { R.good += !x.retry; R.combo++; } } else if (!R.slip) count(x);
@@ -520,12 +521,12 @@ const finish = () => {
 /* ---------- avance ---------- */
 const parada = (ui, i) => i === 5 && mx() && CURSO[ui].caso ? ['chat', 'Resuelve el caso', 'Toma una decisión'] : STOPS[i];
 const lid = (ui, n) => CURSO[ui].id + '-' + n;
-const open = (ui) => ui === 0 || ui <= S.skips[S.curso] || [0, 1, 2, 3, 4, 5, 6].some(n => S.done[lid(ui, n)]) || !!S.done[lid(ui - 1, 6)];
+const open = (ui) => ui === 0 || SALON.abre(ui) || ui <= S.skips[S.curso] || [0, 1, 2, 3, 4, 5, 6].some(n => S.done[lid(ui, n)]) || !!S.done[lid(ui - 1, 6)];
 const can = (ui, n) => open(ui) && (n === 0 || !!S.done[lid(ui, n - 1)] || !!S.done[lid(ui, n)]);
 const here = () => { for (let u = Math.min(S.skips[S.curso], CURSO.length - 1); u < CURSO.length; u++) for (let n = 0; n < 7; n++) if (!S.done[lid(u, n)]) return [u, n]; for (let u = 0; u < CURSO.length; u++) for (let n = 0; n < 7; n++) if (!S.done[lid(u, n)]) return [u, n]; return null; };
 let nueva = 0; // acaba de abrirse una lección
 const intro = (ui, n, q) => { const u = CURSO[ui], [i, t, d] = parada(ui, n), conClas = n === 5 && mx() && !!u.clas; return { k: 'intro', i, ids: conClas ? u.clas : null, unit: `${u.title}, ${u.place}`, t, n: q.filter(x => x.k !== 'card' && x.k !== 'clase').length, exam: n === 6, d: n < 3 ? (es() ? 'Primero te lo explico y luego practicas:' : 'Vas a conocer y practicar:') : n === 6 ? `Comprueba que ya puedes: ${u.goal[0].toLowerCase() + u.goal.slice(1)} Si pasas, subes el contenedor ${ui + 1} a tu barco.` : conClas ? 'Te doy un producto y tú encuentras su código, paso a paso. Lee bien la descripción.' : n === 5 && u.caso ? u.caso[1] : n === 5 ? 'Un cliente te escribe y tú eliges la mejor respuesta.' : n === 4 ? 'Situaciones que te van a pasar en el trabajo. Piensa antes de contestar.' : es() ? 'Completa frases y pon procesos en orden.' : 'Completa, arma y escribe frases.', list: n < 3 ? WORDS.filter(w => w.ui === ui).slice(n * 4, n * 4 + 4).map(w => es() ? w.en : `${w.en}: ${w.es}`) : conClas ? u.clas.map(c => CLAS[c].n) : [] }; };
-const play = (ui, n) => { const q = lesson(ui, n); q.unshift(intro(ui, n, q)); return start({ q, exam: n === 6, xp: n === 6 ? 25 : 10, title: n === 6 ? 'Examen aprobado' : 'Lección completa', sube: n === 6 && (() => { const L = cargaDe(S.curso); return [...L.filter(x => x.n !== ui + 1), ...L.filter(x => x.n === ui + 1)]; }), text: n === 6 ? (CURSO[ui + 1] ? `Tu carga avanza. Siguiente parada: ${CURSO[ui + 1].place}.` : 'Llegaste al final de tu viaje.') : '', win: p => { S.done[lid(ui, n)] = Math.max(1, p, S.done[lid(ui, n)] || 0); if (n === 6) abierta = null; nueva = 1; } }); };
+const play = (ui, n) => { const q = lesson(ui, n); q.unshift(intro(ui, n, q)); return start({ ui, q, exam: n === 6, xp: n === 6 ? 25 : 10, title: n === 6 ? 'Examen aprobado' : 'Lección completa', sube: n === 6 && (() => { const L = cargaDe(S.curso); return [...L.filter(x => x.n !== ui + 1), ...L.filter(x => x.n === ui + 1)]; }), text: n === 6 ? (CURSO[ui + 1] ? `Tu carga avanza. Siguiente parada: ${CURSO[ui + 1].place}.` : 'Llegaste al final de tu viaje.') : '', win: p => { S.done[lid(ui, n)] = Math.max(1, p, S.done[lid(ui, n)] || 0); if (n === 6) abierta = null; nueva = 1; SALON.gana(); } }); };
 const jump = (ui) => start({ q: exam([...Array(ui).keys()], 15), exam: true, xp: 25, title: `Saltaste a ${CURSO[ui].title}`, text: 'Lo anterior sigue abierto por si quieres repasarlo.', win: () => { S.skips[S.curso] = Math.max(S.skips[S.curso], ui); } });
 
 /* ---------- cuenta: el avance también vive en la nube ---------- */
@@ -545,6 +546,7 @@ const unir = (a, b) => {
   const [p, q] = (a.last || '') >= (b.last || '') ? [a, b] : [b, a]; // p practicó más reciente
   if (a.retos || b.retos) o.retos = { ...viejo.retos, ...nuevo.retos };
   if (a.exs || b.exs) o.exs = [...new Map([...(a.exs || []), ...(b.exs || [])].map(x => [JSON.stringify(x), x])).values()].sort((x, y) => x.d < y.d ? 1 : -1).slice(0, 10);
+  SALON.une(o, a, b, viejo, nuevo);
   if (a.ubic || b.ubic) o.ubic = { ...a.ubic, ...b.ubic };
   o.perfil = (a.perfil?.t || 0) >= (b.perfil?.t || 0) ? a.perfil || b.perfil : b.perfil;
   o.last = p.last; o.shields = p.last === q.last ? Math.max(p.shields, q.shields) : p.shields;
@@ -568,6 +570,7 @@ const sinc = async () => {
     } catch (e) { estado = navigator.onLine ? 'No se pudo guardar en tu cuenta. Tu avance sigue en este teléfono.' : 'Sin internet. Se guardará en tu cuenta cuando vuelva.'; pinta(); throw e; }
   })();
   try { await ocupada; } catch { return false; } finally { ocupada = null; }
+  SALON.sinc();
   publica(); pubPerfil(); cuidaAviso(); setTimeout(invitado, 600); if (S.cod && Date.now() - AM.t > 3e5) traeAmigos().then(() => stage.hidden && $('#sheet').hidden && pintaAmigos());
   return true;
 };
@@ -595,7 +598,7 @@ const pinta = () => {
   if ($('#cg')) $('#cg').onclick = async () => { if (await entrar(di)) pinta(); };
   if ($('#cr')) $('#cr').onclick = () => recuperar(di);
   if ($('#cs')) $('#cs').onclick = async () => { if (!await sinc()) return di('Conéctate a internet antes de cerrar sesión, para no perder lo último.'); if (!await quitaAviso()) return di('No se pudieron quitar los avisos de este teléfono. Inténtalo otra vez.'); await Nube.salir(); yo = null; AM = { L: null, t: 0, mal: '' }; pon(SESION); puerta(); };
-  if ($('#cb')) $('#cb').onclick = () => { sheet('<div><h2>¿Borrar tu cuenta?</h2><p>Se borran tu perfil, tu correo y todo tu avance, en la nube y en este teléfono. No se puede deshacer.</p></div><p role="status" id="bm" class="mut"></p><button class="btn" id="bs">Borrar mi cuenta</button><button class="btn sec" id="bn">Cancelar</button>'); $('#bn').onclick = closeSheet; $('#bs').onclick = async () => { clearTimeout(reloj); $('#bs').disabled = true; $('#bm').textContent = 'Borrando…'; try { await quitaAviso(); await Nube.borrar((S.grupos || []).map(g => g.c), S.cod); yo = null; pon(DUENO); pon(SESION); pon('cruce:v1'); load(fresh()); guarda(); closeSheet(); puerta(); } catch (e) { $('#bs').disabled = false; $('#bm').textContent = falla(e) || 'No se borró nada.'; } }; };
+  if ($('#cb')) $('#cb').onclick = () => { sheet('<div><h2>¿Borrar tu cuenta?</h2><p>Se borran tu perfil, tu correo y todo tu avance, en la nube y en este teléfono. No se puede deshacer.</p></div><p role="status" id="bm" class="mut"></p><button class="btn" id="bs">Borrar mi cuenta</button><button class="btn sec" id="bn">Cancelar</button>'); $('#bn').onclick = closeSheet; $('#bs').onclick = async () => { clearTimeout(reloj); $('#bs').disabled = true; $('#bm').textContent = 'Borrando…'; try { await quitaAviso(); await Nube.borrar((S.grupos || []).map(g => g.c), S.cod, S.salones); yo = null; pon(DUENO); pon(SESION); pon('cruce:v1'); load(fresh()); guarda(); closeSheet(); puerta(); } catch (e) { $('#bs').disabled = false; $('#bm').textContent = falla(e) || 'No se borró nada.'; } }; };
 };
 // Si ya había sesión en este teléfono, la recupera sin estorbar el arranque (también sin internet).
 const recupera = () => { if (lee(SESION)) cargaNube().then(N => N.alCambiar(u => { const era = yo?.uid; yo = u; if (!u) { if (lee(SESION)) { pon(SESION); if (!R) puerta(); } } else if (era !== u.uid && !ocupada) sinc(); })).catch(() => {}); };
@@ -728,8 +731,8 @@ const preguntas = (uis, n) => { const id = x => (x.phrase || x.big || x.h) + '|'
 const hacerExamen = (uis, n, min) => {
   const q = preguntas(uis, n);
   start({ q, exam: true, mudo: true, log: [], xp: 20, final: () => {
-    const U = calif(), tot = R.q.length, ok = R.log.filter(l => l.ok).length, pct = Math.round(100 * ok / tot), pass = pct >= 80, mal = Object.entries(U).filter(([, v]) => v.ok / v.n < .8).sort((x, y) => x[1].ok / x[1].n - y[1].ok / y[1].n), L = [...R.log, ...R.q.slice(R.log.length).map(x => ({ x, ok: false }))], xp = Math.max(3, ok); earn(xp); S.exs = [{ c: S.curso, p: pct, n: tot, d: key() }, ...(S.exs || [])].slice(0, 10); save();
-    frame(`<div class="fin">${bot(pass ? 'trofeo' : 'piensa')}<h2>Sacaste ${(pct / 10).toFixed(1).replace('.0', '')}</h2><p>${ok} de ${tot} correctas.${R.tarde ? ' Se acabó el tiempo.' : ''} +${xp} puntos.</p><div class="card porT"><h3>Por tema</h3>${Object.entries(U).map(([i, v]) => `<div><span>${esc(CURSO[i].title)}</span><b>${v.ok}/${v.n}</b><div class="meter"><i style="width:${100 * v.ok / v.n}%"></i></div></div>`).join('')}</div>${mal.length ? `<div class="card porT"><h3>Qué estudiar primero</h3>${mal.slice(0, 3).map(([i]) => `<button class="btn sec chico" data-est="${i}">${esc(CURSO[i].title)}</button>`).join('')}</div>` : '<p>Dominas estos temas.</p>'}</div>`, '<div class="two"><button class="btn sec" id="vr">Ver respuestas</button><button class="btn" id="go">Terminar</button></div>', 1);
+    const U = calif(), tot = R.q.length, ok = R.log.filter(l => l.ok).length, pct = Math.round(100 * ok / tot), pass = pct >= 80, mal = Object.entries(U).filter(([, v]) => v.ok / v.n < .8).sort((x, y) => x[1].ok / x[1].n - y[1].ok / y[1].n), L = [...R.log, ...R.q.slice(R.log.length).map(x => ({ x, ok: false }))], xp = Math.max(3, ok); earn(xp); S.exs = [{ c: S.curso, p: pct, n: tot, d: key() }, ...(S.exs || [])].slice(0, 10); const sal = SALON.examen(pct); save();
+    frame(`<div class="fin">${bot(pass ? 'trofeo' : 'piensa')}<h2>Sacaste ${(pct / 10).toFixed(1).replace('.0', '')}</h2><p>${ok} de ${tot} correctas.${R.tarde ? ' Se acabó el tiempo.' : ''} +${xp} puntos.</p>${sal}<div class="card porT"><h3>Por tema</h3>${Object.entries(U).map(([i, v]) => `<div><span>${esc(CURSO[i].title)}</span><b>${v.ok}/${v.n}</b><div class="meter"><i style="width:${100 * v.ok / v.n}%"></i></div></div>`).join('')}</div>${mal.length ? `<div class="card porT"><h3>Qué estudiar primero</h3>${mal.slice(0, 3).map(([i]) => `<button class="btn sec chico" data-est="${i}">${esc(CURSO[i].title)}</button>`).join('')}</div>` : '<p>Dominas estos temas.</p>'}</div>`, '<div class="two"><button class="btn sec" id="vr">Ver respuestas</button><button class="btn" id="go">Terminar</button></div>', 1);
     $('#go').onclick = quit; $('#vr').onclick = () => hojaRespuestas(L); $$('[data-est]').forEach(b => b.onclick = () => { const i = +b.dataset.est; quit(); guide(i); }); if (pass) A.lluvia(stage, 44);
   } }); if (min) R.stop = reloja(min * 60);
 };
@@ -800,7 +803,7 @@ const salGrupo = (g) => seguro('¿Salir del grupo?', `Se borran tu renglón y tu
 const quita = (g, u) => seguro('¿Quitar a esta persona?', 'Sale de la tabla. Si todavía tiene el código, puede volver a entrar.', 'Quitar', async () => { await (await cargaNube()).grupo.saca(g.c, u); await traeGrupo(g); pintaGrupos(); });
 // invitación por enlace: se guarda y se ofrece cuando ya entró
 try { const u = new URL(location.href), c = u.searchParams.get('grupo'); if (c) { pon('nico:invita', c.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8)); u.searchParams.delete('grupo'); history.replaceState(null, '', u); } const m = u.searchParams.get('amigo'); if (m) { pon('nico:amigo', m.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8)); u.searchParams.delete('amigo'); history.replaceState(null, '', u); } } catch {}
-const invitado = () => { const c = lee('nico:invita'), am = lee('nico:amigo'); if (!(c || am) || !yo || !S.intro || !stage.hidden || !$('#sheet').hidden || $('#tour')) return; if (am) { pon('nico:amigo'); return am === S.cod ? 0 : agregar(am); } pon('nico:invita'); if (!(S.grupos || []).some(g => g.c === c)) conCodigo(c); };
+const invitado = () => { if (SALON.invita()) return; const c = lee('nico:invita'), am = lee('nico:amigo'); if (!(c || am) || !yo || !S.intro || !stage.hidden || !$('#sheet').hidden || $('#tour')) return; if (am) { pon('nico:amigo'); return am === S.cod ? 0 : agregar(am); } pon('nico:invita'); if (!(S.grupos || []).some(g => g.c === c)) conCodigo(c); };
 
 /* ---------- amigos: código, solicitudes y perfiles ---------- */
 let AM = { L: null, t: 0, mal: '' }, vistaYo = 'yo';
@@ -999,6 +1002,7 @@ const screens = {
     return `<div class="wrap hoja"><section class="hero"><div class="ht"><p>${h ? `Unidad ${h[0] + 1} de ${CURSO.length}` : 'Curso completo'}</p><h1>${h ? esc(u0.title) : `Llegaste a ${CURSOS[S.curso].fin}`}</h1>
         <p class="meta-u">${h ? esc(u0.goal) : 'Ya hiciste todas las lecciones. Sigue con Repaso y Casos.'}</p></div>
         <button class="pill" id="cont"><span><small>${h ? (S.done[lid(0, 0)] ? 'Continuar' : 'Empezar') : 'Ir a'}</small><b>${h ? parada(...h)[1] : 'Repaso'}</b></span><i>${ic.ir}</i></button>${bot(pose, 'asoma-hero')}</section>
+      <section id="tareas" hidden></section>
       ${S.prod ? '' : `<button class="elige" id="eli"><span>${Object.keys(PRODUCTOS.P).slice(0, 3).map(k => PRODUCTOS.dibuja(k)).join('')}</span><span><b>Elige tu primera carga</b><small>Un producto que viaja contigo. Las clases se cuentan con él.</small></span>${ic.ir}</button>`}${viaje()}
       <div class="duo"><section class="dato d1"><i>${ic.palabras}</i><span>Lecciones</span><b>${hl}<small> de ${ht}</small></b></section><section class="dato d2"><i>${ic.fuego}</i><span>Racha</span><b>${S.streak}<small> ${S.streak === 1 ? 'día' : 'días'}</small></b></section></div>
       <section class="hoy"><div><b>${t >= S.goal ? 'Meta cumplida' : 'Tu meta de hoy'}</b><span>${t} de ${S.goal} puntos</span></div><div class="meter gorda"><i style="width:${Math.min(100, 100 * t / S.goal)}%"></i></div>
@@ -1051,6 +1055,7 @@ const screens = {
     const pf = perfil(), ni = NIVEL.filter(n => S.xp >= n[0]).length - 1, sig = NIVEL[ni + 1], pc = sig ? 100 * (S.xp - NIVEL[ni][0]) / (sig[0] - NIVEL[ni][0]) : 100;
     return `<div class="cap yo-cap">${avatar(pf, 'gde')}<div><h1>${esc(pf.apodo || 'Tu perfil')}</h1><p>${esc(pf.dice || 'Aprendiendo comercio exterior')}</p><button class="btn chico" id="ed">Editar perfil</button></div></div><div class="pane"><div class="seg ${vistaYo === 'amigos' ? 'der' : ''}"><button data-y="yo" aria-pressed="${vistaYo === 'yo'}">Yo</button><button data-y="amigos" id="segam" aria-pressed="${vistaYo === 'amigos'}">Amigos</button></div>${vistaYo === 'amigos' ? '<section id="amigos"></section><section id="grupos"></section></div>' : `<section class="nivel"><div><b>${NIVEL[ni][1]}</b><span>${sig ? `Faltan ${sig[0] - S.xp} puntos para ${sig[1]}` : 'Nivel más alto'}</span></div><div class="meter gorda"><i style="width:${pc}%"></i></div></section><div class="tres"><div><i>${ic.fuego}</i><b>${S.streak}</b><span>${S.streak === 1 ? 'día' : 'días'} de racha</span></div><div><i>${ic.foco}</i><b>${known}</b><span>${es() ? 'conceptos' : 'palabras'} firmes</span></div><div><i>${ic.xp}</i><b class="${S.xp > 999 ? 'md' : ''}">${S.xp}</b><span>puntos</span></div></div>
       <div class="pct"><b>${Math.round(100 * hechas(S.curso)[0] / hechas(S.curso)[1])}<small>%</small></b><p>del curso ${CURSOS[S.curso].n}<br><span class="mut">${hechas(S.curso).join(' de ')} lecciones</span></p></div>
+      <section id="salon"></section>
       <h2>Logros</h2><ul class="logros">${LOGROS().map(([i, t, d, v, m]) => `<li class="${v >= m ? 'si' : ''}"><i>${ic[i]}</i><b>${t}</b><span>${v >= m ? 'Conseguido' : `${d}. ${Math.min(v, m)} de ${m}`}</span></li>`).join('')}</ul>
       <p>Tu mejor racha: ${S.best} ${S.best === 1 ? 'día' : 'días'}. Comodines: ${S.shields}. Cada uno salva un día que faltes; ganas otro cada 7 días seguidos.</p>
       <div class="semana"><h2>Esta semana</h2><div class="week">${W.map(([d, v]) => `<div class="${v ? 'si' : ''}"><u><p style="height:${v ? Math.max(24, 100 * v / max) : 0}%"><span>${v || ''}</span></p></u><span>${'dlmmjvs'[d.getDay()].toUpperCase()}</span></div>`).join('')}</div></div>
@@ -1133,7 +1138,7 @@ const wire = {
     const h = here();
     $('#cont').onclick = () => h ? play(...h) : (tab = 'repaso', render());
     if ($('#reto')) $('#reto').onclick = () => { if (ley()) { const t = ARTS.find(x => $('.reto p').textContent.endsWith(x[1])), o = take(ARTS.filter(x => x !== t), 3); return start({ q: [{ k: 'pick', h: '¿Qué artículo es?', phrase: t[1], a: 'Art. ' + t[0], o: mix([t, ...o]).map(x => 'Art. ' + x[0]), why: `Artículo ${t[0]}: ${low(t[1])}.` }], xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); } if (mx()) { const id = Object.keys(CLAS).find(k => $('.reto p').textContent === `Clasifica: ${low(CLAS[k].n)}`); return start({ q: M.clas(id, 3), xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); } const p = $('.reto p').textContent, r = RETOS.find(x => x[0] === p); start({ q: [mk.order(r[0], r[1])], xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); };
-    nueva = 0;
+    nueva = 0; SALON.tareas();
     if ($('#eli')) $('#eli').onclick = elegirCarga; if ($('#ubi')) $('#ubi').onclick = () => { sheet(`<div><h2>¿Dónde te conviene empezar?</h2><p>Son 8 preguntas, de fácil a difícil. Si no sabes una, elige "No lo sé". Así no te mando a un tema que todavía no viste.</p></div><button class="btn" id="uy">Empezar</button><button class="link" id="un">Mejor desde cero</button>`); $('#uy').onclick = () => { closeSheet(); ubicacion(); }; $('#un').onclick = () => { S.ubic = { ...S.ubic, [S.curso]: key() }; save(); closeSheet(); render(); }; };
     $$('[data-par]').forEach(b => b.onclick = () => verParada(+b.dataset.par)); $('#via').scrollLeft = (h ? h[0] : CURSO.length - 1) * 92 + 46 - $('#via').clientWidth / 2;
     $$('.uni').forEach(d => $('summary', d).onclick = e => { e.preventDefault(); const o = !d.classList.contains('abre'); $$('.uni.abre').forEach(x => { if (x !== d) A.pliega(x, false); }); A.pliega(d, o); abierta = o ? +d.dataset.u : -1; });
@@ -1177,6 +1182,7 @@ const wire = {
     $('#ed').onclick = editar; avisoChat();
     $$('[data-y]').forEach(b => b.onclick = () => { if (vistaYo === b.dataset.y) return; const d = b.dataset.y === 'amigos'; vistaYo = b.dataset.y; render(); const g = $('.seg'); if (!A.calm.matches) { g.classList.toggle('der', !d); void g.offsetWidth; } g.classList.toggle('der', d); });
     if (vistaYo === 'amigos') { pintaAmigos(); grupos(); return void traeAmigos().then(() => { pintaAmigos(); pintaGrupos(); }); }
+    SALON.pinta();
     $('#ver').onclick = tocaVersion; pinta(); $('#mani').onclick = manifiesto; $('#camb').onclick = elegirCarga; $('#rc').onclick = () => avisar(); $('#ay').onclick = ayuda; $('#ot').onclick = bienvenida;
     $('#goal').onchange = e => { S.goal = +e.target.value; save(); top(); };
     $('#tap').onchange = e => { S.tap = e.target.checked; save(); };
@@ -1262,6 +1268,7 @@ const render = (jumpTop) => {
   titulo();
 };
 document.addEventListener('visibilitychange', () => { if (yo && (document.hidden ? S.t > ultNube : Date.now() - ultNube > 6e4)) sinc(); if (!document.hidden && stage.hidden && $('#sheet').hidden && tab === 'ruta') render(); });
+SALON.usa({ $, $$, esc, cap, ic, lee, pon, save, perfil, avatar, seguroP, sheet, closeSheet, pregunta, seguro, noGrupo, cargaNube, stage, quit, tapa, render, key, plus, gap, CURSOS, CLAVES, play, hacerExamen, lid, usar, DEV, get S() { return S; }, get R() { return R; }, get CURSO() { return CURSO; }, get byId() { return byId; }, get yo() { return yo; }, get tab() { return tab; }, set tab(v) { tab = v; }, get abierta() { return abierta; }, set abierta(v) { abierta = v; }, get fueraChat() { return fueraChat; }, set fueraChat(v) { fueraChat = v; } });
 render();
 if (!lee(SESION)) puerta(); else if (!S.intro) bienvenida();
 recupera();
