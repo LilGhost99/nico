@@ -169,7 +169,7 @@ window.VECINOS = (() => {
     return { ve };
   };
   const anuncia = () => { // espera a que el planeta esté listo y el lugar del letrero, libre
-    clearTimeout(intento); if (!hay()) return; let n = 0; const ya = () => { const g = $('.hero .mq-g'), e = PLANETA.estado; if (!g || app.R || !$('#stage').hidden || !$('#sheet').hidden || $('#tour')) return; if (!$('.hero .mq-c.lista') || e.viaje || e.paseo || e.cola || !g.hidden) { if (n++ < 30) intento = setTimeout(ya, 400); return; } const x = novedad(); if (x.b) avisa(x.av, x.b, x.t, x.al); pon(VISTO, JSON.stringify(x.ve)); }; intento = setTimeout(ya, 500);
+    clearTimeout(intento); if (!hay()) return; let n = 0; const ya = () => { const g = $('.hero .mq-g'), e = PLANETA.estado; if (!g || app.R || !$('#stage').hidden || !$('#sheet').hidden || $('#tour')) return; if (!$('.hero .mq-c.lista') || e.viaje || e.paseo || e.cola || !g.hidden) { if (n++ < 30) intento = setTimeout(ya, 400); return; } const v = json(VISTO) || {}, L = app.AM.L; if (v.u && v.s === lunes() && !gente().length && (!L || L.length)) return; /* tus amigos aún no llegan: al llegar se vuelve a llamar */ const x = novedad(); if (x.b) avisa(x.av, x.b, x.t, x.al); pon(VISTO, JSON.stringify(x.ve)); }; intento = setTimeout(ya, 500);
   };
   const conecta = () => { arregla(); repinta(); refresca(); anuncia(); };
   const llega = () => { arregla(); if (app.tab === 'ruta') { repinta(); refresca(); if (!app.R) anuncia(); } };
