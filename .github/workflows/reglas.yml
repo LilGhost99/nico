@@ -1,6 +1,8 @@
 name: Publicar reglas
 on:
   workflow_dispatch:
+    inputs:
+      dueno: { description: 'Identificador de quien podrá abrir el panel (opcional)', required: false }
 permissions:
   contents: read
 concurrency: reglas

@@ -1,4 +1,4 @@
-/* Publica fuente/firestore.rules en Firebase y da permiso del panel al correo de LilGhost Studio. Se corre a mano: Actions > "Publicar reglas".
+/* Publica fuente/firestore.rules en Firebase y, si se escribe un identificador, le da permiso del panel. Se corre a mano: Actions > "Publicar reglas".
    Antes corre reglas-prueba.mjs en el emulador oficial; si un permiso falla, no se publica nada.
    El registro es público: no imprimir correos, identificadores ni datos. */
 import { readFileSync } from 'node:fs';
@@ -13,7 +13,11 @@ const antes = await pide('leer las reglas actuales', `${B}${P}/releases/cloud.fi
 if (texto(vieja.source) === texto(source)) console.log('Las reglas ya eran estas.');
 else { const n = await pide('guardar las reglas', `${B}${P}/rulesets`, 'POST', { source }); await pide('publicar las reglas', `${B}${P}/releases/cloud.firestore`, 'PATCH', { release: { name: `${P}/releases/cloud.firestore`, rulesetName: n.name } }); console.log('Reglas publicadas. Las anteriores quedan en el historial de Firebase.'); }
 
-// El correo sale de Firebase Authentication, no de los datos que cada quien puede escribir en su avance
-const correo = /mailto:([^"]+)/.exec(readFileSync('aviso.html', 'utf8'))[1], u = (await pide('buscar la cuenta', `https://identitytoolkit.googleapis.com/v1/${P}/accounts:lookup`, 'POST', { email: [correo] })).users?.find(x => x.emailVerified && x.email === correo);
-if (!u) console.log('La cuenta de LilGhost Studio todavía no ha entrado a Nico. No se dio permiso del panel.');
-else { await pide('dar permiso del panel', `https://firestore.googleapis.com/v1/${P}/databases/(default)/documents/duenos/${u.localId}`, 'PATCH', { fields: { ok: { stringValue: 'si' } } }); console.log('La cuenta de LilGhost Studio ya puede abrir el panel.'); }
+// Permiso del panel: el identificador se escribe al iniciar la tarea. Se lee del evento para que no salga en el registro.
+const dueno = String(JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')).inputs?.dueno || '').trim();
+if (dueno) {
+  const u = /^[A-Za-z0-9]{20,40}$/.test(dueno) && (await pide('buscar la cuenta', `https://identitytoolkit.googleapis.com/v1/${P}/accounts:lookup`, 'POST', { localId: [dueno] })).users?.[0];
+  if (!u) { console.log('Ese identificador no es de ninguna cuenta de Nico. No se dio permiso.'); process.exit(1); }
+  await pide('dar permiso del panel', `https://firestore.googleapis.com/v1/${P}/databases/(default)/documents/duenos/${dueno}`, 'PATCH', { fields: { ok: { stringValue: 'si' } } }); console.log('Listo: esa cuenta ya puede abrir el panel.');
+}
+const D = await pide('contar dueños', `https://firestore.googleapis.com/v1/${P}/databases/(default)/documents/duenos?pageSize=20&mask.fieldPaths=ok`); console.log(`Cuentas con acceso al panel: ${(D.documents || []).length}.`);
