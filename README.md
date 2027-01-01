@@ -43,6 +43,18 @@ Es material de estudio. Los códigos arancelarios del curso México todavía no 
 
 Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`nico:dev:v2`) y no sincroniza la cuenta. Cualquiera puede activarlo, pero solo cambia su propia copia.
 
+## Funciones de la versión 33
+
+`js/app.js` vive dentro de un bloque `{ }`, así que sus variables no se ven desde otros archivos. Cada función las recibe en una línea (`PLAN.usa`, `SALON.usa`, `HISTORIA.app`, `PORQUE.liga`, `COMPARTIR.con`) antes del primer `render()`. Los estilos van en `css/extras.css`, una sección por función.
+
+- `js/clases-us.js`: clases del curso de Estados Unidos. Las comillas dobles son solo para inglés y la pronunciación va entre paréntesis justo después: de eso depende el audio en dos idiomas.
+- `js/porque.js`: explica cada error con contenido de la app, sin red. Si cambias el orden de conceptos, preguntas o clases, revisa `DONDE`, `AMANO` y `GEMELOS`.
+- `js/plan.js`: plan de estudio para un examen. `PLAN.planear` es puro y se prueba en node. Los minutos están en `MIN` y `MOCK`.
+- `js/historias.js`: casos con decisiones. El formato está arriba del archivo. Cada escena lleva exactamente una opción marcada con 2, la mejor.
+- `js/salon.js`: salones. Los datos están explicados al inicio del archivo y necesitan las reglas de `fuente/firestore.rules`.
+- `js/compartir.js`: carteles. Cada tipo es una función en `CARTEL` y cada cielo una entrada en `TONOS`.
+- `js/album.js` y `js/productos.js`: cargas que se desbloquean.
+
 ## Intro animada
 
 `js/intro.js` y `css/intro.css`: un mundo que se desliza, con cinco paradas y un ejemplo en cada una. Cada parada mide 360 y el piso está en 318. El movimiento es un resorte que se puede agarrar con el dedo. Con "reducir movimiento" todo aparece ya terminado. Los textos están en `TX`.
