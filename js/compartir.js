@@ -56,7 +56,7 @@ window.COMPARTIR = (() => {
   /* ---------- imágenes ---------- */
   const trae = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('imagen')); i.src = src; });
   const abeja = async (c, piezas, x, y, a) => { try { const L = await Promise.all(piezas.map(p => trae(D.archivos.find(f => f.includes(`/${p}.`))))); L.forEach(i => c.drawImage(i, x, y, a, a)); } catch {} };
-  const pon = async (c, svg, H) => c.drawImage(await trae('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${svg}</svg>`)), 0, 0, W, H);
+  const pon = async (c, svg, H, W = 1080) => c.drawImage(await trae('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${svg}</svg>`)), 0, 0, W, H);
 
   /* ---------- los cinco carteles ---------- */
   const dias = (n) => `${n}\u00a0${n === 1 ? 'día' : 'días'}`;
@@ -184,5 +184,5 @@ window.COMPARTIR = (() => {
     const b = nodo('Compartir', o); b.classList.remove('chico'); b.setAttribute('aria-label', TIT[o.tipo]); go.parentElement.classList.add('two'); go.before(b);
   };
   const alGanar = (e, yo, rival) => { e.append(nodo('Compartir', { tipo: 'reto', yo, rival })); };
-  return { con: (x) => { X = x; }, boton, alFin, alGanar, abre, pinta, datos, TONOS, FORMAS, CARTEL };
+  return { con: (x) => { X = x; }, boton, alFin, alGanar, abre, pinta, datos, TONOS, FORMAS, CARTEL, piezas: { K, TINTA, CUR, IOS, fuente, aprieta, escribe, criatura, abeja, pon } }; // piezas: las usa js/constancia.js
 })();

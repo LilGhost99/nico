@@ -86,3 +86,7 @@ Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`
 - Cada unidad tiene `place` (la parada) y `por` (qué hace la carga ahí). Con eso se arma el mapa de Ruta.
 - Examen como en la escuela, examen de ubicación y retos viven en `js/app.js`, cada uno con su comentario.
 - Un reto viaja como mensaje de chat: `::reto|id|curso|semilla|unidades|aciertos|segundos`. La semilla arma las mismas preguntas en los dos teléfonos, así que los dos necesitan la misma versión de Nico. El resultado lo manda cada teléfono: no está protegido contra trampas.
+
+## La constancia
+
+`js/constancia.js` y `css/constancia.css`. Sale al terminar un curso: todas las lecciones hechas y los exámenes en 80 o más; lo saltado no cuenta. `SABE` resume la meta de cada unidad en el mismo orden: si cambia una meta o se agrega una unidad, cambia su renglón. La fecha real se guarda en `S.cons.f` al pasar el último examen. Siempre lleva el aviso de que no es un documento oficial, sin folio ni firma, y en modo de prueba dice que es una muestra: no quites eso.
