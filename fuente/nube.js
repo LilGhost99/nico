@@ -54,7 +54,8 @@ window.Nube = {
   grupo: {
     crear: async (nombre) => { const c = codigo(); await setDoc(G(c), { nombre, dueno: auth.currentUser.uid, creado: serverTimestamp() }); return c; },
     ver: async (c) => { const s = await getDoc(G(c)); return s.exists() ? { nombre: s.data().nombre, dueno: s.data().dueno } : null; },
-    publica: (c, m) => setDoc(MI(c), { ...m, t: serverTimestamp() }),
+    entra: (c, m) => setDoc(MI(c), { ...m, t: serverTimestamp() }),
+    publica: (c, m) => updateDoc(MI(c), { ...m, t: serverTimestamp() }), // update: si ya te sacaron, no te vuelve a meter
     lista: async (c) => (await getDocs(collection(db, 'grupos', c, 'miembros'))).docs.map(d => ({ ...d.data(), uid: d.id, t: 0 })),
     // al salir se van también tus mensajes y tu renglón del barco
     saca: async (c, u) => { await window.Nube.torneo.baja(c, u || yo()); if (!u || u === yo()) await borraTodo(await todos(query(MS('grupos/' + c), where('de', '==', yo())))); await deleteDoc(MI(c, u)); }
