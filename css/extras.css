@@ -92,6 +92,15 @@ body:has(#voz) #sheet>div:has(.pq,.resp){padding-bottom:calc(96px + var(--safe))
 
 
 /* ===== album ===== */
+.micarga .esc{display:block;width:100%}.micarga p+p{margin-top:4px}
+.album{display:grid;grid-template-columns:1fr 1fr;gap:8px}.album .carta{align-content:start;text-align:center}.album .carta small{line-height:18px}
+.album .carta em{margin-top:8px;padding:2px 10px;border-radius:12px;background:#1E2026;color:#fff;font:700 13px/20px var(--f)}
+.album .cerrada{background:var(--soft);color:var(--ink);grid-template-rows:auto auto 1fr auto}.album .cerrada>span{width:100%;padding:8px 8px 0;display:grid;gap:4px}.album .cerrada .meter{height:8px;background:var(--sup)}.album .cerrada>span small{color:var(--mut);font-weight:700}
+.cerrada .cria-c{filter:brightness(0);opacity:.28}.cerrada .cria ellipse:first-child{opacity:0}[data-theme=oscuro] .cerrada .cria-c{filter:brightness(0) invert(1)}
+.alcab{display:grid;grid-template-columns:112px 1fr;gap:20px;align-items:center}.alcab .esc{border-radius:24px;padding:12px;background:var(--t,var(--soft))}
+.micarga h2,.album b,.alcab h2{overflow-wrap:anywhere}.alcuenta{flex:1;text-align:center}.bar:has(.alcuenta)>i{width:48px}.fin.algana{gap:12px}.fin.algana h2{outline:0}.algana .alnueva{padding:4px 16px;border-radius:16px;background:var(--neg);color:#fff;font:700 15px/24px var(--f)}[data-theme=oscuro] .alnueva{background:#3A3D48}
+.alsale{position:relative;width:min(240px,60vw);aspect-ratio:1;display:grid;place-items:center;margin:0 auto 4px}.alsale>i{position:absolute;inset:0;border-radius:50%;background:var(--t)}.alsale .cria{position:relative;width:68%;transform-origin:50% 94%}.alcaja{position:absolute;width:92%;left:4%;bottom:0;overflow:visible;transform-origin:50% 100%}.alcaja .tapa{transform-box:fill-box}.alcaja .iz{transform-origin:0 50%}.alcaja .de{transform-origin:100% 50%}
+.algrupo{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%}.algrupo>div{width:84px;padding:12px 8px 8px;border-radius:24px;background:var(--t);color:#1E2026;text-align:center}.algrupo b{font-size:15px;line-height:20px}
 
 
 
