@@ -1360,10 +1360,10 @@ recupera();
 /* ---------- precarga: se quita el loader cuando ya está todo listo ---------- */
 (async () => {
   const listas = window.__nico = D.archivos.map(f => { const i = new Image(); i.src = f; return i; });
-  const todo = Promise.all([...listas.map(i => i.decode().catch(() => {})), ...[500, 700, 800].map(w => document.fonts.load(w + ' 16px Urbanist').catch(() => {})), cargaNube().catch(() => {})]);
+  const todo = Promise.all([...listas.map(i => i.decode().catch(() => {})), ...[500, 700, 800].map(w => document.fonts.load(w + ' 16px Urbanist').catch(() => {})), cargaNube().catch(() => {}), ...($('.hero .mq-c') ? [PLANETA.listo()] : [])]);
   const espera = (ms) => new Promise(r => setTimeout(r, ms));
   await Promise.race([todo, espera(6000)]); await espera(Math.max(0, 900 - performance.now()));
-  CAMION.mira(); const c = $('#carga'); if (!c) return; c.classList.add('fuera'); setTimeout(() => c.remove(), A.calm.matches ? 0 : 420);
+  PLANETA.abreYa(); CAMION.mira(); const c = $('#carga'); if (!c) return; c.classList.add('fuera'); setTimeout(() => c.remove(), A.calm.matches ? 0 : 420);
 })();
 try { sessionStorage.removeItem('cruce:rescate'); } catch {}
 COMPARTIR.con({ get S() { return S; }, get CURSO() { return CURSO; }, CURSOS, perfil, cargaDe, here, sheet });

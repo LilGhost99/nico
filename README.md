@@ -75,6 +75,7 @@ Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`
 - `img/mundo.webp`: mapa de Natural Earth (dominio público) con Norteamérica agrandada. Rojo es la distancia a la costa, verde el desierto y azul la nieve.
 - `js/tres.js` es three.js (MIT) recortado. Se compila de `fuente/tres.js` con esbuild. Sin WebGL queda el cielo con la tarjeta.
 - En Ruta el encabezado son dos botones: curso y racha. La ayuda está en las demás pestañas.
+- **Apertura:** al abrir la app, el planeta llega girando desde el espacio y la cámara baja a tu ciudad. Sale una vez por apertura, un toque la salta y dura `APD` segundos (`js/planeta.js`). Ciudad y planeta se arman detrás del cargador: `app.js` espera `PLANETA.listo()`, hasta 6 segundos, y la empieza con `PLANETA.abreYa()`. Con "reducir movimiento" no sale.
 
 ## Amigos en el planeta y carrera de la semana
 `js/vecinos.js` y `css/vecinos.css`. El camión de cada amigo sale en la ciudad donde va y cada lunes se escoge solo un rival parejo; sin amigos corres contra tu semana pasada. El formato de los datos está al inicio del archivo.
