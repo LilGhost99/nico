@@ -94,7 +94,7 @@ window.A = (() => {
   const mueve = (e) => {
     if (pend || calm.matches) return; const { clientX: x, clientY: y, target, buttons } = e;
     pend = requestAnimationFrame(() => {
-      pend = 0; if (!target?.closest) return;
+      pend = 0; if (!target?.closest) return; if (target.closest('.mq')) { luz?.classList.remove('ilum'); luz = null; return; } // sobre el mapa no: repintaría toda la pantalla en cada movimiento
       if (fino.matches || buttons) {
         const b = target.closest('#stage .btn:not(:disabled),.btn:not(:disabled),.pill,.redondo'); if (b !== iman) suelta();
         if (b) { iman = b; b.classList.add('iman'); const w = b.offsetWidth / 2, h = b.offsetHeight / 2, r = b.getBoundingClientRect(); b.style.translate = `${Math.max(-6, Math.min(6, (x - r.left - w) / w * 6))}px ${Math.max(-4, Math.min(4, (y - r.top - h) / h * 4))}px`; }

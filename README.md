@@ -77,6 +77,8 @@ Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`
 - En Ruta el encabezado son dos botones: curso y racha. La ayuda está en las demás pestañas.
 - **Apertura:** al abrir la app, el planeta llega girando desde el espacio y la cámara baja a tu ciudad. Sale una vez por apertura, un toque la salta y dura `APD` segundos (`js/planeta.js`). Ciudad y planeta se arman detrás del cargador: `app.js` espera `PLANETA.listo()`, hasta 6 segundos, y la empieza con `PLANETA.abreYa()`. Con "reducir movimiento" no sale.
 - **Entrar y salir:** al entrar a una parada la cámara se clava hacia ella (`clavate`) y las nubes se cierran a media caída, según el avance y no por reloj. Al salir despega (`CIUDAD.despega`). Dentro de la ciudad se arrastra como un mapa con un dedo; con dos se acerca y se gira. `ANCHO` es cuánto te puedes alejar de la avenida.
+- **Selector:** en el planeta, la parada que queda en la mira se marca y su letrero trae "Entrar" (`apunta`). Con dos dedos te acercas (`cz`) y nunca se entra solo.
+- No pongas brillos ni efectos de CSS que sigan al dedo encima del mapa: repintan toda la pantalla y lo traban.
 
 ## Amigos en el planeta y carrera de la semana
 `js/vecinos.js` y `css/vecinos.css`. El camión de cada amigo sale en la ciudad donde va y cada lunes se escoge solo un rival parejo; sin amigos corres contra tu semana pasada. El formato de los datos está al inicio del archivo.

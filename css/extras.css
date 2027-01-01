@@ -170,3 +170,10 @@ body.espacio .hero .mq::before{opacity:1;transition:none}
 body.apertura :is(.hero .ht,.hero .lt,.hero .ev-av,.hero .mq-b,.hero .mq-g,#top,#tabs){opacity:0;pointer-events:none;translate:0 28px}body.apertura :is(#top,.hero .mq-b,.hero .ev-av){translate:0 -20px}
 body.aterriza :is(.hero .ht,.hero .lt,.hero .ev-av,.hero .mq-b,#top,#tabs){animation:llegaUI .7s cubic-bezier(.2,.8,.2,1) .25s backwards}body.aterriza :is(#top,.hero .mq-b,.hero .ev-av){--y:-20px;animation-delay:.4s}body.aterriza #tabs{animation-delay:.15s}
 @keyframes llegaUI{from{opacity:0;translate:0 var(--y,28px)}}
+
+/* Selector del planeta: la mira y el letrero con "Entrar" */
+.mq-a{position:absolute;left:50%;z-index:2;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:3px solid #ffffffb3;box-shadow:0 0 0 1px #0a1b4d26;pointer-events:none;opacity:0;scale:1.25;transition:opacity .25s,scale .35s cubic-bezier(.2,.8,.2,1)}
+.mq.lejos .mq-a{opacity:.75;scale:1}.mq.lejos .mq-a.si{opacity:1;border-color:#FFC21F;scale:.82;animation:fija .42s cubic-bezier(.2,.8,.2,1)}@keyframes fija{0%{scale:1.15}55%{scale:.76}}
+.mq-g.sel{grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center;padding:10px 10px 10px 16px;border-radius:24px}.mq-g.sel>:not(em){grid-column:1}.mq-g.sel em{grid-column:2;grid-row:1/span 3;font-style:normal;font-weight:800;font-size:16px;line-height:44px;height:44px;padding:0 18px;border-radius:22px;background:#FFC21F;color:#1E2026}
+.evm .mq-a,.mq.sin .mq-a{display:none}
+.mq-g.sel b{line-height:19px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.mq-g.sel>small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:360px){.mq-g.sel>small{display:none}.mq-g.sel em{padding:0 14px}}

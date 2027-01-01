@@ -106,6 +106,7 @@ window.CIUDAD = (() => {
     if (vuela) { vuela = Math.min(1, vuela + dt / .7); vivo = true; }
     if (entra < 1) { entra = Math.min(1, entra + dt / 1.7); vivo = true; }
     const quieto = calm.matches, sigue = quieto ? 1 : 1 - Math.exp(-dt * 11), w0 = W, y0 = yaw; W = Math.abs(WT - W) < .01 ? WT : W + (WT - W) * (dedos.size ? 1 - Math.exp(-dt * 28) : sigue); yaw = Math.abs(yawT - yaw) < .0005 ? yawT : yaw + (yawT - yaw) * (dedos.size ? 1 - Math.exp(-dt * 28) : sigue); if (W !== w0 || yaw !== y0) vivo = true;
+    if (jx || jy) { const k = quieto || Math.hypot(jx, jy) < .15 ? 1 : 1 - Math.exp(-dt * 42), a = jx * k, b = jy * k; jx -= a; jy -= b; arrastra(a, b); if (!jx && !jy && !dedos.size && !vx && !vz) orilla(); vivo = true; }
     // el impulso del dedo se apaga solo; si te pasaste de la orilla, regresa suave
     if (!dedos.size && (vx || vz)) { if (quieto) vx = vz = 0; else { const f = arrastra(vx * dt, vz * dt), k = Math.exp(-dt * (f ? 14 : 4.2)); vx *= k; vz *= k; if (Math.hypot(vx, vz) < 9) { vx = vz = 0; orilla(); } } vivo = true; }
     // resorte sin rebote hacia el lugar que sigue: arranca y frena suave
@@ -122,23 +123,23 @@ window.CIUDAD = (() => {
   const abre = async (taller, q, { antes = null, cae = 0 } = {}) => {
     await carga(q.lugar); P = taller; T = P.T; inicia(); const k = JSON.stringify([q.lugar, q.sig, q.hechas.map(Boolean), q.noche, q.tarde, q.cria.length, q.cria.slice(0, 300), P.miCodigo()]); const nueva = antes && !calm.matches && antes.tot < q.hechas.filter(Boolean).length && q.sig !== 0; o = q; onda = paseo = null; t0 = 0; quieta = 0; dedos.clear(); vx = vz = rx = rz = 0;
     if (k !== clave || !C) { clave = k; if (nueva) { const i = q.sig < 0 ? 6 : q.sig - 1; o = { ...q, todas: q.hechas, hechas: q.hechas.map((h, j) => j === i ? false : h) }; arma(); o = q; C.pines[i].material.map = ALFILER(i); } else arma(); } else { lugar(); }
-    W = WT = CERCA; yaw = yawT = vuela = 0; entra = cae && !calm.matches && !robot ? 0 : 1;
+    W = WT = CERCA; yaw = yawT = vuela = jx = jy = 0; entra = cae && !calm.matches && !robot ? 0 : 1;
     if (nueva) { const i = q.sig < 0 ? 6 : q.sig - 1, v = C.u.getPointAt(C.D.paradas[i]); if (C.sitios[i].children.some(m => m.userData.papel)) { estaciona(C.D.paradas[i]); mira(i, 1); onda = { i, e: 0, x: v.x, z: v.z, fin: () => { if (q.sig > 0) { paseo = { de: C.D.paradas[i], a: C.D.paradas[q.sig], t: 0, d: 1.9, f: new T.Vector3(...[C.D.sitios[q.sig].p[0], 0, C.D.sitios[q.sig].p[1]]) }; P.di('avanza', { a: q.sig }); } } }; } }
     P.anda();
   };
   /* Se mueve como un mapa: con un dedo arrastras y lo que tocaste sigue bajo el dedo; con dos acercas, giras y arrastras a la vez */
-  const dedos = new Map(); let pinza = 0, giro = 0, movio = 0, rastro = [];
+  const dedos = new Map(); let pinza = 0, giro = 0, movio = 0, rastro = [], jx = 0, jy = 0; // jx, jy: lo que falta por mover. Se reparte entre cuadros porque los avisos del dedo no llegan al ritmo de la pantalla
   const entreDos = () => { const [a, b] = [...dedos.values()]; return [Math.hypot(a[0] - b[0], a[1] - b[1]), Math.atan2(b[1] - a[1], b[0] - a[0])]; };
-  const baja = (e) => { dedos.set(e.pointerId, [e.clientX, e.clientY]); rastro = []; vx = vz = rx = rz = 0; if (dedos.size === 1) { movio = 0; if (!paseo && !onda) focoT.copy(foco); } else { [pinza, giro] = entreDos(); movio = 99; } P.anda(); };
+  const baja = (e) => { dedos.set(e.pointerId, [e.clientX, e.clientY]); rastro = []; vx = vz = rx = rz = jx = jy = 0; if (dedos.size === 1) { movio = 0; if (!paseo && !onda) focoT.copy(foco); } else { [pinza, giro] = entreDos(); movio = 99; } P.anda(); };
   // qué tan lejos de la avenida queda un punto, medido contra sus tramos y no contra puntos sueltos: así la orilla es lisa
-  const ANCHO = 5, cerca = (x, z) => { const P0 = C.D.paradas; C.via ||= Array.from({ length: 49 }, (_, k) => C.u.getPointAt(P0[0] + (P0[6] - P0[0]) * k / 48)); let m = 1e9, X = x, Z = z; for (let k = 1; k < C.via.length; k++) { const a = C.via[k - 1], b = C.via[k], ux = b.x - a.x, uz = b.z - a.z, t = lim(((x - a.x) * ux + (z + .6 - a.z) * uz) / (ux * ux + uz * uz || 1), 0, 1), qx = a.x + ux * t, qz = a.z + uz * t - .6, d = Math.hypot(qx - x, qz - z); if (d < m) { m = d; X = qx; Z = qz; } } return [m, X, Z]; };
+  const ANCHO = 8, cerca = (x, z) => { const P0 = C.D.paradas; C.via ||= Array.from({ length: 49 }, (_, k) => C.u.getPointAt(P0[0] + (P0[6] - P0[0]) * k / 48)); let m = 1e9, X = x, Z = z; for (let k = 1; k < C.via.length; k++) { const a = C.via[k - 1], b = C.via[k], ux = b.x - a.x, uz = b.z - a.z, t = lim(((x - a.x) * ux + (z + .6 - a.z) * uz) / (ux * ux + uz * uz || 1), 0, 1), qx = a.x + ux * t, qz = a.z + uz * t - .6, d = Math.hypot(qx - x, qz - z); if (d < m) { m = d; X = qx; Z = qz; } } return [m, X, Z]; };
   // mueve la cámara lo que se movió el dedo, en pixeles. Pasando la orilla se pone dura. Devuelve si ya está afuera
-  const arrastra = (dx, dy) => { if (paseo || onda) return true; const a = (C.D.yaw ?? .42) + yaw, r = dx * C.px, n = dy * C.px / (C.incl || .68), mx = -Math.cos(a) * r - Math.sin(a) * n, mz = Math.sin(a) * r - Math.cos(a) * n, [m0] = cerca(foco.x, foco.z), [m1] = cerca(foco.x + mx, foco.z + mz), k = m1 > ANCHO && m1 > m0 ? 1 / (1 + (m1 - ANCHO) * 2.2) : 1; foco.x += mx * k; foco.z += mz * k; focoT.copy(foco); return m1 > ANCHO; };
+  const arrastra = (dx, dy) => { if (paseo || onda) return true; const a = (C.D.yaw ?? .42) + yaw, r = dx * C.px, n = dy * C.px / (C.incl || .68), mx = -Math.cos(a) * r - Math.sin(a) * n, mz = Math.sin(a) * r - Math.cos(a) * n, [m0] = cerca(foco.x, foco.z), [m1] = cerca(foco.x + mx, foco.z + mz), k = m1 > ANCHO && m1 > m0 ? 1 / (1 + (m1 - ANCHO) * .9) : 1; foco.x += mx * k; foco.z += mz * k; focoT.copy(foco); return m1 > ANCHO; };
   const orilla = () => { if (paseo || onda) return; const [m, x, z] = cerca(focoT.x, focoT.z); if (m > ANCHO) { focoT.x = x + (focoT.x - x) * ANCHO / m; focoT.z = z + (focoT.z - z) * ANCHO / m; } };
   const mueve = (e) => {
     const d = dedos.get(e.pointerId); if (!d) return; const dx = e.clientX - d[0], dy = e.clientY - d[1]; d[0] = e.clientX; d[1] = e.clientY; movio += Math.hypot(dx, dy); if (movio <= 6) return;
-    if (dedos.size === 1) { arrastra(dx, dy); rastro.push([e.timeStamp, dx, dy]); while (rastro.length && e.timeStamp - rastro[0][0] > 90) rastro.shift(); }
-    else if (dedos.size === 2) { arrastra(dx / 2, dy / 2); const [n, g] = entreDos(); let q = g - giro; if (q > Math.PI) q -= Math.PI * 2; if (q < -Math.PI) q += Math.PI * 2; yawT = lim(yawT + q, -GIRO * 1.12, GIRO * 1.12); giro = g; if (pinza) WT = lim(WT * pinza / Math.max(20, n), 8.5, LEJOS * 1.25); pinza = n; if (WT > LEJOS * 1.2) { dedos.clear(); P.sal(); } }
+    if (dedos.size === 1) { jx += dx; jy += dy; rastro.push([e.timeStamp, dx, dy]); while (rastro.length && e.timeStamp - rastro[0][0] > 90) rastro.shift(); }
+    else if (dedos.size === 2) { jx += dx / 2; jy += dy / 2; const [n, g] = entreDos(); let q = g - giro; if (q > Math.PI) q -= Math.PI * 2; if (q < -Math.PI) q += Math.PI * 2; yawT = lim(yawT + q, -GIRO * 1.12, GIRO * 1.12); giro = g; if (pinza) WT = lim(WT * pinza / Math.max(20, n), 8.5, LEJOS * 1.25); pinza = n; if (WT > LEJOS * 1.2) { dedos.clear(); P.sal(); } }
     P.anda();
   };
   const sube = (e) => {
