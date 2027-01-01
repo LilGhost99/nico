@@ -1,7 +1,7 @@
-name: Avisos de racha
+name: Avisos
 on:
   schedule:
-    - cron: '7,37 * * * *' # cada media hora; el programa decide a quién le toca según su hora local
+    - cron: '3-53/10 * * * *' # cada diez minutos, lejos de la hora en punto, que es cuando GitHub más se atrasa
   workflow_dispatch:
 permissions:
   contents: read

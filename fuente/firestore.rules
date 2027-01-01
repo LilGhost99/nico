@@ -76,6 +76,23 @@ service cloud.firestore {
     function enSemana(s) { return empezo(s) && request.time.toMillis() < s * 86400000 + 648000000; }
     function enPlazo(s) { return empezo(s) && request.time.toMillis() < s * 86400000 + 734400000; }
 
+    // Timbres (quien avisa _ a quién): solo a un amigo, o junto con una solicitud. Sin texto y nadie los lee desde la app.
+    // 'fue' lo pone .github/timbres.mjs tras avisar de una solicitud: dura 7 días y nadie lo quita, para que no se pueda repetir el aviso pidiendo y cancelando.
+    function parDe(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+    function amistadDe(a, b) { return get(/databases/$(database)/documents/amistades/$(parDe(a, b))).data; }
+    match /timbres/{id} {
+      allow create, update: if dentro()
+        && nuevo().keys().hasOnly(['de', 'para', 'k', 't', 'cuando'])
+        && nuevo().de == yo() && texto(nuevo().para, 128) && nuevo().para != yo() && id == yo() + '_' + nuevo().para
+        && nuevo().t == request.time && nuevo().cuando == request.time
+        && texto(nuevo().k, 4)
+        && ((nuevo().k.matches('^(msj|reto|resp)$') && amistadDe(yo(), nuevo().para).ok == true)
+          || (nuevo().k == 'sol' && resource == null && amistadDe(yo(), nuevo().para).ok == false && amistadDe(yo(), nuevo().para).de == yo()))
+        && !exists(/databases/$(database)/documents/bloqueos/$(nuevo().para)/a/$(yo()));
+      allow delete: if dentro() && (id.split('_')[0] == yo() || id.split('_')[1] == yo())
+        && (resource == null || resource.data.k != 'fue');
+    }
+
     // Grupos: hay que tener el código; no se pueden listar
     match /grupos/{g} {
       function miembro() { return exists(/databases/$(database)/documents/grupos/$(g)/miembros/$(yo())); }

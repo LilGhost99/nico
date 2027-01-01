@@ -78,11 +78,15 @@ Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`
 - `.github/panel.mjs` calcula los números cada seis horas y guarda `panel/resumen`, sin nombres ni identificadores. Gasta una lectura por persona cada vez.
 - `js/reporte.js`: la bandera de cada pregunta manda a la colección `reportes` (diez al día por persona). `.github/avisos.mjs` avisa al dueño cuando llegan.
 
-## Avisos de racha
+## Avisos
 
-- `.github/workflows/avisos.yml` corre cada media hora y `.github/avisos.mjs` decide a quién avisar. Necesita el secreto `FIREBASE_CUENTA` (cuenta de servicio de Firebase) en GitHub > Settings > Secrets and variables > Actions. Nunca lo pongas en el código.
+- `.github/workflows/avisos.yml` corre cada diez minutos y `.github/avisos.mjs` decide a quién avisar. Necesita el secreto `FIREBASE_CUENTA` (cuenta de servicio de Firebase) en GitHub > Settings > Secrets and variables > Actions. Nunca lo pongas en el código.
 - Los textos están en `js/frases.mjs`: cada día sale uno distinto. Para agregar, suma renglones.
 - `proximo` en cada usuario dice cuándo revisarlo: una lectura y una escritura por persona al día.
+- Mensajes, retos y solicitudes: al mandarlos, `fuente/nube.js` deja un timbre en `timbres/de_para` (quién, a quién, tipo y hora, sin texto) y `.github/timbres.mjs` avisa a los teléfonos que lo activaron (`avisos.<teléfono>.m`). Uno por conversación en cada vuelta, de 8 a 22 h de quien recibe; a las 24 h se descarta. Si `leido` en su avance ya alcanza la hora del timbre, no avisa. Los grupos no timbran.
+- Tras avisar de una solicitud, el timbre se queda 7 días como `fue`, para que pedir y cancelar no repita el aviso.
+- Costo sin nada pendiente: 3 lecturas por vuelta (racha, reportes y timbres), unas 430 al día de las 50,000 gratis. Cada mensaje entre amigos escribe un documento más.
+- `js/timbre.js`: interruptores, ofrecimiento único (`sugM`) y abrir con `?abre=`.
 - El registro de Actions es público: no imprimir nombres, correos ni identificadores.
 - GitHub apaga las tareas programadas de un repo público tras 60 días sin cambios. Se encienden otra vez en la pestaña Actions.
 

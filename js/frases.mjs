@@ -1,4 +1,4 @@
-/* Textos de los avisos. Los usa .github/avisos.mjs y el panel de prueba de la app.
+/* Textos de los avisos. Los usan .github/avisos.mjs, .github/timbres.mjs y el panel de prueba de la app.
    {q} es la carga de la persona, {n} su racha ("5 días"). El primer texto es el título y el segundo dice qué hacer.
    Cada día toca uno distinto; se repiten hasta que se acaba la lista. Agregar más: solo suma renglones. */
 export const NOMBRES = { termo: 'Vapi', balon: 'Rolo', guitarra: 'Lira', paraguas: 'Pluvi',
@@ -124,3 +124,66 @@ export const mensaje = (S, hoy, id = '') => {
   const [titulo, cuerpo] = m.map(t => t.replaceAll('{q}', q).replaceAll('{n}', `${n} ${n === 1 ? 'día' : 'días'}`));
   return { titulo, cuerpo };
 };
+
+/* Avisos de amigos. {a} es el apodo. Nunca dicen lo que trae el mensaje: eso se ve en la app. Los usa .github/timbres.mjs */
+export const TIMBRES = {
+  msj: [
+    ['{a} te escribió 💬', 'Su mensaje ya pasó la aduana. Te espera en el chat.'],
+    ['Llegó carta de {a} ✉️', 'Sin arancel y con entrega directa en tu chat.'],
+    ['Paquete de {a} 📦', 'Contiene: un mensaje. Valor: incalculable.'],
+    ['Mensaje de {a}', 'No lo leí. Pero el sobre se ve interesante.'],
+    ['Zum, zum: te escribió {a} 🐝', 'Volé con su mensaje lo más rápido que pude.'],
+    ['Semáforo verde para {a} 🚦', 'Su mensaje pasó sin revisión y ya está en tu chat.'],
+    ['{a} te mandó un mensaje', 'Origen: su teléfono. Destino: el tuyo.'],
+    ['Correo del puerto 🚢', '{a} te escribió. Lo dejé en tu chat.'],
+    ['Toc, toc. Es {a}', 'Dejó un mensaje en tu chat.'],
+    ['Tienes un mensaje de {a}', 'Lo cuidé todo el camino. Ni se dobló.']
+  ],
+  reto: [
+    ['{a} te retó 🏁', 'Diez preguntas, las mismas para los dos.'],
+    ['Reto de {a} ⚔️', 'Ya contestó sus diez preguntas. Ahora van las tuyas.'],
+    ['{a} dice que te gana', 'Bueno, no lo dijo. Pero te mandó un reto.'],
+    ['Carga de {a}: un reto 📦', 'Diez preguntas bien empacadas. Ábrelas en el chat.'],
+    ['{a} quiere ver qué tanto sabes 🔍', 'Te mandó un reto de diez preguntas.'],
+    ['Se armó: {a} te retó 🐝', 'Yo no tomo partido. Nada más llevo la cuenta.'],
+    ['Duelo en el puerto 🚢', '{a} te mandó un reto. Cabe en lo que se enfría un café.'],
+    ['{a} ya jugó. Sigues tú', 'Su resultado sale cuando termines el reto.'],
+    ['Te llegó un reto de {a} 📄', 'Viene con diez preguntas y cero trámites.'],
+    ['{a} te puso un reto', 'Si empatan, gana quien tardó menos.']
+  ],
+  resp: [
+    ['{a} ya contestó tu reto 🏁', 'Entra al chat para ver quién ganó.'],
+    ['Hay resultado con {a} 📄', 'Ya están los dos puntajes del reto. Yo ya los vi.'],
+    ['{a} terminó el reto', '¿Ganaste? Me pidieron guardar el suspenso.'],
+    ['El reto con {a} ya tiene final 🏆', 'Abre el chat y mira el marcador.'],
+    ['{a} aceptó tu reto 🐝', 'Y ya lo terminó. El resultado está en el chat.'],
+    ['Acta del reto con {a} 🔍', 'Dos puntajes, un ganador. Revísala en el chat.'],
+    ['Redoble de tambores 🥁', '{a} ya contestó tu reto.'],
+    ['{a} entregó sus respuestas', 'Ya puedes comparar resultados del reto.'],
+    ['Llegó el marcador 📦', 'Lo manda {a}, que ya jugó tu reto.'],
+    ['Reto cerrado con {a}', 'El resultado te espera en el chat.']
+  ],
+  sol: [
+    ['{a} te quiere agregar 🐝', 'Mira su solicitud y decide tú.'],
+    ['Solicitud de {a} 📄', 'Quiere estar en tu lista de amigos de Nico.'],
+    ['{a} pide permiso de entrada 🚦', 'A tu lista de amigos. Tú eres la aduana.'],
+    ['¿Conoces a {a}?', 'Te mandó una solicitud de amistad.'],
+    ['{a} quiere subir a tu barco 🚢', 'Como parte de tus amigos. Tú decides.'],
+    ['Trámite nuevo: amistad', 'Lo solicita {a}. Se resuelve con un toque.'],
+    ['{a} te encontró 🔍', 'Y te mandó una solicitud de amistad.'],
+    ['Alguien toca la puerta', 'Es {a}, con una solicitud de amistad.']
+  ]
+};
+const VARIOS = [
+  ['Tienes {n} novedades de tus amigos 🐝', 'Te las dejé ordenadas en Amigos.'],
+  ['Llegó un contenedor de mensajes 📦', 'Son {n} novedades de tus amigos.'],
+  ['Tus amigos andan con todo', '{n} novedades te esperan en Amigos.'],
+  ['Hora pico en el puerto 🚢', 'Hay {n} novedades de tus amigos.'],
+  ['{n} novedades en una sola entrega', 'Son de tus amigos. Las junté para no hacer ruido.']
+];
+// El apodo lo escribe cada quien: solo letras, números y signos sencillos, sin enlaces ni renglones escondidos
+export const apodoLimpio = (t) => String(t ?? '').normalize('NFKC').replace(/\s+/g, ' ').replace(/[^\p{L}\p{N} .'_-]/gu, '').replace(/\.(?=\S)/g, '').replace(/ +/g, ' ').trim().slice(0, 20).trim() || 'Alguien';
+// turno: número de diez minutos. Dos avisos seguidos nunca llevan el mismo texto
+const llena = (m, a, n) => ({ titulo: m[0].replaceAll('{a}', () => a).replaceAll('{n}', n), cuerpo: m[1].replaceAll('{a}', () => a).replaceAll('{n}', n) });
+export const deTimbre = (k, apodo, turno, de = '') => llena(elige(TIMBRES[k] || TIMBRES.msj, turno, de), apodoLimpio(apodo), '');
+export const variosTimbres = (n, turno, para = '') => llena(elige(VARIOS, turno, para), '', String(n));

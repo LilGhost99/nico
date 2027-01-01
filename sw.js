@@ -1,12 +1,17 @@
 /* Al publicar cambios: sube V aquí y el ?v= de index.html al mismo número. Así nunca se mezclan versiones. */
 const V = '37', P = 'nico:' + new URL('./', location).pathname + ':', CACHE = P + V; // una caché por carpeta
 const POSES = ['cuerpo', 'alaI', 'alaD', 'brazoI', 'brazoD', 'cejaI', 'cejaD', 'caja', 'caja-ala', 'calc', 'calc-ala', 'llama', 'llama-ala', 'trofeo', 'trofeo-ala', 'lupa', 'lupa-alaI', 'lupa-alaD', 'casco', 'casco-ala', 'casco-brazo'].map(p => `img/n/${p}.webp?v=${V}`);
-const FILES = ['./', ...['css/style.css', 'css/anim.css', 'css/intro.css', 'css/extras.css', 'js/curso-1.js', 'js/curso-2.js', 'js/curso-mx.js', 'js/curso-ley.js', 'js/clases.js', 'js/otra.js', 'js/clases-us.js', 'js/productos.js', 'js/pedimento.js', 'js/taller.js', 'js/barco.js', 'js/dibujos.js', 'js/anim.js', 'js/intro.js', 'js/porque.js', 'js/maqueta.js', 'js/tres.js', 'js/plan.js', 'js/historias.js', 'js/salon.js', 'js/album.js', 'js/reporte.js', 'js/compartir.js', 'css/constancia.css', 'js/constancia.js', 'css/torneo.css', 'js/torneo.js', 'js/app.js'].map(f => f + '?v=' + V), 'js/nube.js?v=' + V, 'aviso.html', 'manifest.webmanifest', 'icons/icon-192.png', 'fonts/urbanist.woff2', ...POSES];
+const FILES = ['./', ...['css/style.css', 'css/anim.css', 'css/intro.css', 'css/extras.css', 'js/curso-1.js', 'js/curso-2.js', 'js/curso-mx.js', 'js/curso-ley.js', 'js/clases.js', 'js/otra.js', 'js/clases-us.js', 'js/productos.js', 'js/pedimento.js', 'js/taller.js', 'js/barco.js', 'js/dibujos.js', 'js/anim.js', 'js/intro.js', 'js/porque.js', 'js/maqueta.js', 'js/tres.js', 'js/plan.js', 'js/historias.js', 'js/salon.js', 'js/album.js', 'js/reporte.js', 'js/compartir.js', 'css/constancia.css', 'js/constancia.js', 'css/torneo.css', 'js/torneo.js', 'css/timbre.css', 'js/timbre.js', 'js/app.js'].map(f => f + '?v=' + V), 'js/nube.js?v=' + V, 'aviso.html', 'manifest.webmanifest', 'icons/icon-192.png', 'fonts/urbanist.woff2', ...POSES];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => (n.startsWith(P) || n.startsWith('cruce-')) && n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));
-// Avisos de racha
+// Avisos: racha, amigos y reportes
 self.addEventListener('push', e => { let d = {}; try { d = e.data.json().data || {}; } catch {} e.waitUntil(self.registration.showNotification(d.titulo || 'Nico', { body: d.cuerpo || 'Una lección dura unos cinco minutos.', icon: 'icons/icon-192.png', tag: d.tag || 'racha', lang: 'es', data: { ir: d.ir || './' } })); });
-self.addEventListener('notificationclick', e => { e.notification.close(); const casa = new URL(e.notification.data?.ir || './', location).href, panel = casa.includes('/panel/'); e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(L => { const c = L.find(x => x.url.startsWith(casa) && x.url.includes('/panel/') === panel); return c ? c.focus() : self.clients.openWindow(casa); })); });
+// Abre solo direcciones de esta app. Si ya está abierta, le dice a dónde ir en vez de abrir otra
+self.addEventListener('notificationclick', e => {
+  e.notification.close(); const raiz = new URL('./', location); let u; try { u = new URL(e.notification.data?.ir || './', raiz); } catch { u = raiz; } if (!u.href.startsWith(raiz.href)) u = raiz;
+  const casa = u.origin + u.pathname, abre = u.searchParams.get('abre'), panel = casa.includes('/panel/');
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(L => { const c = L.find(x => x.url.startsWith(casa) && x.url.includes('/panel/') === panel); if (!c) return self.clients.openWindow(u.href); if (abre) c.postMessage({ abre }); return c.focus(); }));
+});
 // Primero la red, preguntando siempre si hay algo nuevo; sin internet, lo guardado.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;

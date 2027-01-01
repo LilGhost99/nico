@@ -30,6 +30,9 @@ const registra = async () => {
   const M = getMessaging(app), sw = await navigator.serviceWorker.ready;
   return new Promise((ok, mal) => { const t = setTimeout(() => mal({ code: 'aviso/tarde' }), 2e4), fin = (f) => (v) => { clearTimeout(t); f(v); }; oyeId?.(); oyeId = onRegistered(M, fin(ok)); register(M, { vapidKey: VAPID, serviceWorkerRegistration: sw }).catch(fin(mal)); });
 };
+// Timbres: avisan de un mensaje, reto o solicitud a la otra persona, sin el texto. Uno por par y sentido, se sobrescribe. Los manda y borra .github/timbres.mjs
+const TI = (de, para) => doc(db, 'timbres', de + '_' + para), timbre = (para, k) => ({ de: yo(), para, k, t: serverTimestamp(), cuando: serverTimestamp() });
+const ultReto = {}; let sinTimbre = false; // las reglas todavía no los aceptan: no insistir en esta visita
 const quien = (u) => u && { uid: u.uid, nombre: u.displayName || '', correo: u.email || '' };
 
 window.Nube = {
@@ -107,21 +110,31 @@ window.Nube = {
     publica: (p) => setDoc(doc(db, 'perfiles', yo()), { ...p, t: serverTimestamp() }),
     perfil: async (u) => { const s = await getDoc(doc(db, 'perfiles', u)); return s.exists() ? { ...s.data(), t: 0 } : null; },
     lista: async () => (await todos(query(collection(db, 'amistades'), where('u', 'array-contains', yo())))).map(d => ({ id: d.id, uid: d.data().u.find(x => x !== yo()), mia: d.data().de === yo(), ok: d.data().ok, quien: d.data().quien })),
-    pide: async (o, m) => { const u = par(o); await deleteDoc(doc(db, 'bloqueos', yo(), 'a', o)); await setDoc(doc(db, 'amistades', u.join('_')), { u, de: yo(), ok: false, quien: m, t: serverTimestamp() }); },
+    pide: async (o, m) => { const u = par(o); await deleteDoc(doc(db, 'bloqueos', yo(), 'a', o)); await setDoc(doc(db, 'amistades', u.join('_')), { u, de: yo(), ok: false, quien: m, t: serverTimestamp() }); setDoc(TI(yo(), o), timbre(o, 'sol')).catch(() => {}); },
     acepta: (id) => updateDoc(doc(db, 'amistades', id), { ok: true }),
     // borra la conversación completa y luego la amistad
-    quita: async (id) => { await borraTodo(await todos(MS('amistades/' + id))); await deleteDoc(doc(db, 'amistades', id)); },
+    quita: async (id) => { await borraTodo(await todos(MS('amistades/' + id))); await deleteDoc(doc(db, 'amistades', id)); const [a, b] = id.split('_'); await Promise.allSettled([deleteDoc(TI(a, b)), deleteDoc(TI(b, a))]); },
     bloquea: (o) => setDoc(doc(db, 'bloqueos', yo(), 'a', o), { t: serverTimestamp() })
   },
   chat: { // ruta: amistades/ID o grupos/CODIGO
-    manda: (ruta, x) => addDoc(MS(ruta), { de: yo(), x, t: serverTimestamp() }),
+    // Entre amigos el mensaje y su timbre van en un solo paso, con la misma hora: así el envío sabe si ya lo leíste. k: 'resp' si contestas un reto
+    manda: async (ruta, x, k = x.startsWith('::reto|') ? 'reto' : 'msj') => {
+      const m = { de: yo(), x, t: serverTimestamp() }, [tipo, id] = ruta.split('/');
+      if (tipo === 'amistades' && !sinTimbre) {
+        if (k === 'reto') ultReto[id] = Date.now(); else if (k === 'msj' && Date.now() - ultReto[id] < 6e5) k = 'reto'; // un "ándale" después no tapa el reto
+        try { const o = id.split('_').find(u => u !== yo()); return await runTransaction(db, (t) => Promise.all([t.set(doc(db, tipo, id, 'mensajes', codigo() + codigo()), m), t.set(TI(yo(), o), timbre(o, k))])); }
+        catch (e) { if (!/permission/.test(e?.code || '')) throw e; }
+        await addDoc(MS(ruta), m); sinTimbre = true; return;
+      }
+      await addDoc(MS(ruta), m);
+    },
     trae: async (ruta, desde, n = 60) => (await todos(query(MS(ruta), ...(desde ? [where('t', '>', desde)] : []), orderBy('t'), limitToLast(n)))).map(d => ({ id: d.id, de: d.data().de, x: d.data().x, t: d.data().t.toMillis(), _t: d.data().t })),
     borra: (ruta, id) => deleteDoc(doc(db, ...ruta.split('/'), 'mensajes', id))
   },
   // proximo: cuándo toca revisar a esta persona. Así el envío lee solo a quien le toca, no a todos
-  // Avisos de racha: { h: minutos desde medianoche, z: zona horaria } por teléfono. Los manda .github/avisos.mjs
+  // Avisos por teléfono: { h: minutos desde medianoche para la racha o null, z: zona horaria, m: avisar de mensajes y retos }. Los mandan .github/avisos.mjs y timbres.mjs
   avisos: {
-    pone: async (h, antes) => { const id = await registra(), r = doc(db, 'usuarios', yo()); await setDoc(r, { proximo: serverTimestamp(), avisos: { [id]: { h, z: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Mexico_City' } } }, { merge: true }); if (antes && antes !== id) await updateDoc(r, new FieldPath('avisos', antes), deleteField()); return id; },
+    pone: async (h, antes, m = false) => { const id = await registra(), r = doc(db, 'usuarios', yo()); await setDoc(r, { ...(h != null && { proximo: serverTimestamp() }), avisos: { [id]: { h, m, z: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Mexico_City' } } }, { merge: true }); if (antes && antes !== id) await updateDoc(r, new FieldPath('avisos', antes), deleteField()); return id; },
     quita: async (id) => { if (id) await updateDoc(doc(db, 'usuarios', yo()), new FieldPath('avisos', id), deleteField()); try { await unregister(getMessaging(app)); } catch {} }
   },
   // Reportes de "Algo está mal". El día y el número van en el nombre: las reglas dejan diez diarios por persona

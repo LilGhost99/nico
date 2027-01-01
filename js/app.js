@@ -55,7 +55,7 @@ const RETOS = [
 const DEV = (() => { try { return localStorage.getItem('nico:dev') === '1'; } catch { return false; } })(), FALLAS = [];
 if (DEV) { const f = (m) => { FALLAS.push(String(m).slice(0, 300)); if (FALLAS.length > 20) FALLAS.shift(); }; addEventListener('error', e => f(`${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno})`)); addEventListener('unhandledrejection', e => f(e.reason?.stack || e.reason?.code || e.reason)); }
 const KEY = DEV ? 'nico:dev:v2' : 'nico:v2'; // aquí vive el avance; no cambiarlo. El 'cruce:v1' de antes se dejó intacto cuando todo empezó de cero
-const fresh = () => ({ xp: 0, days: {}, streak: 0, best: 0, last: '', shields: 1, done: {}, skips: { mx: 0, ley: 0, us: 0 }, curso: 'mx', intro: 0, words: {}, miss: [], goal: 30, sfx: true, tap: true, modo: 'auto', mic: true, reto: '', casos: 0, sprint: 0, perfil: null, cons: {}, era: 2 });
+const fresh = () => ({ xp: 0, days: {}, streak: 0, best: 0, last: '', shields: 1, done: {}, skips: { mx: 0, ley: 0, us: 0 }, curso: 'mx', intro: 0, words: {}, miss: [], goal: 30, sfx: true, tap: true, modo: 'auto', mic: true, reto: '', casos: 0, sprint: 0, perfil: null, cons: {}, era: 2, sugM: 0 });
 let S = fresh();
 const load = (o) => { S = { ...fresh(), ...o }; if (typeof S.skip === 'number') { S.skips = { mx: 0, us: S.skip }; delete S.skip; } S.skips = { ...fresh().skips, ...S.skips }; if (PRODUCTOS.cuenta(S.prod)) for (const [c, L] of [['ley', CURSO_LEY], ['mx', CURSO_MX]]) wordsOf[c] = espanol(c, L); usar(CURSOS[S.curso] ? S.curso : 'mx'); };
 try { load(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { load({}); }
@@ -548,7 +548,7 @@ const unir = (a, b) => {
   o.days = mayor(a.days, b.days); o.done = mayor(a.done, b.done); o.skips = mayor(a.skips, b.skips);
   o.words = { ...a.words }; for (const k in b.words) { const w = o.words[k], v = b.words[k]; if (!w || (v.d || '') > (w.d || '') || (v.d === w.d && v.b > w.b)) o.words[k] = v; }
   o.xp = Math.max(a.xp, b.xp, Object.values(o.days).reduce((s, n) => s + n, 0));
-  for (const k of ['best', 'casos', 'sprint', 'clas', 'imp', 'arts', 'leyes', 'peds', 'intro', 'sugA']) o[k] = Math.max(a[k] || 0, b[k] || 0);
+  for (const k of ['best', 'casos', 'sprint', 'clas', 'imp', 'arts', 'leyes', 'peds', 'intro', 'sugA', 'sugM']) o[k] = Math.max(a[k] || 0, b[k] || 0);
   const [p, q] = (a.last || '') >= (b.last || '') ? [a, b] : [b, a]; // p practicó más reciente
   if (a.retos || b.retos) o.retos = { ...viejo.retos, ...nuevo.retos };
   if (a.exs || b.exs) o.exs = [...new Map([...(a.exs || []), ...(b.exs || [])].map(x => [JSON.stringify(x), x])).values()].sort((x, y) => x.d < y.d ? 1 : -1).slice(0, 10);
@@ -880,11 +880,11 @@ let fueraChat = null;
 const chat = (ruta, nombre, gente) => {
   if (!yo) return; const regreso = scrollY; tapa(); window.scrollTo(0, 0);
   stage.innerHTML = `<div class="bar chatbar"><button id="atras" aria-label="Regresar">${ic.volver}</button><h1>${esc(nombre)}</h1></div><div class="body" id="hilo"><div class="chat" role="log" aria-live="polite"><p class="mut" id="cv">Cargando…</p></div></div><div class="foot chatpie"><div><div class="caras" role="group" aria-label="Mandar una cara de Nico">${CARAS.map(([k, t]) => `<button data-cara="${k}" aria-label="${t}">${D.cara(k)}</button>`).join('')}<button class="retar" id="retar">${ic.reloj}Retar</button></div><form id="cf"><input type="text" id="cm" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Escribe un mensaje" aria-label="Mensaje"><button class="redon" aria-label="Enviar">${ic.ir}</button></form><p role="status" id="cs2" class="mut"></p></div></div>`;
-  const hilo = $('#hilo'), caja = $('.chat', hilo), vistos = new Set(), mio = yo.uid, dueno = GR[ruta.split('/')[1]]?.dueno === mio; let desde = null, ult = 0, dia = '', vivo = true, reloj2 = 0, mov = Date.now(), van = 0, corre = false;
+  const hilo = $('#hilo'), caja = $('.chat', hilo), vistos = new Set(), mio = yo.uid, dueno = GR[ruta.split('/')[1]]?.dueno === mio; let desde = null, ult = 0, dia = '', vivo = true, reloj2 = 0, mov = Date.now(), van = 0, corre = false, escribi = false;
   const di = (t) => { if ($('#cs2')) $('#cs2').textContent = t; }, abajo = () => { hilo.scrollTop = hilo.scrollHeight; };
   // retos: el primer mensaje pone la tarjeta y los demás resultados la actualizan
   const RT = {}, otraVez = () => chat(ruta, nombre, gente), nom = (u) => u === mio ? 'Tú' : gente[u]?.apodo || 'Alguien';
-  const juega = (o) => { cierra(); quit(); jugarReto(o, async x => { try { await (await cargaNube()).chat.manda(ruta, x); return true; } catch { return false; } }, otraVez); };
+  const juega = (o) => { cierra(); quit(); jugarReto(o, async x => { try { await (await cargaNube()).chat.manda(ruta, x, o.res ? 'resp' : undefined); return true; } catch { return false; } }, () => { otraVez(); if (ruta.startsWith('ami')) TIMBRE.ofrece(nombre, ruta); }); };
   const pintaReto = (o) => { const e = $(`[data-reto="${o.id}"]`, caja); if (!e) return; const L = Object.entries(o.res).sort((a, b) => b[1].ok - a[1].ok || a[1].t - b[1].t), ya = o.res[mio], g = L[0], emp = L[1] && L[1][1].ok === g[1].ok && L[1][1].t === g[1].t; if (ya && L[1] && !emp && g[0] === mio) ALBUM.gana('oso');
     e.innerHTML = `<h3>Reto: ${CURSOS[o.c].n}</h3>${ya ? `<ol>${L.map(([u, v]) => `<li><span>${esc(nom(u))}</span><b>${v.ok} de 10</b><small>${v.t} s</small></li>`).join('')}</ol><p>${L.length < 2 ? 'Falta que contesten.' : emp ? 'Empate exacto.' : g[0] === mio ? 'Ganaste.' : `Ganó ${esc(nom(g[0]))}.`}</p>` : `<p>10 preguntas iguales para todos. ${esc(L.map(([u]) => nom(u)).join(', '))} ${L.length > 1 ? 'ya contestaron. Sus resultados salen' : 'ya contestó. Su resultado sale'} cuando termines.</p><button class="btn chico">Jugar</button>`}`; const b = $('button', e); if (b) b.onclick = (z) => { z.stopPropagation(); juega(o); }; if (ya && L.length > 1 && !emp && g[0] === mio) COMPARTIR.alGanar(e, g[1].ok, L[1][1].ok); };
   const pon1 = (m) => {
@@ -899,20 +899,20 @@ const chat = (ruta, nombre, gente) => {
   };
   const trae = async () => {
     clearTimeout(reloj2); if (!vivo) return;
-    if (!document.hidden && !van) { van = 1; try { const L = await (await cargaNube()).chat.trae(ruta, desde); if (!vivo) return; const pega = !corre || hilo.scrollHeight - hilo.scrollTop - hilo.clientHeight < 120; L.forEach(pon1); if (pega) abajo(); if (L.length) { const z = L.at(-1); desde = z._t; ult = z.t; UL[ruta] = z; S.leido = { ...S.leido, [ruta]: Math.max(ult, S.leido?.[ruta] || 0) }; save(); mov = Date.now(); } if (!vistos.size && $('#cv')) $('#cv').textContent = 'Aquí empieza la conversación. Saluda.'; corre = true; di(''); } catch (e) { di(/permission/.test(e?.code || '') ? 'Ya no puedes ver este chat.' : 'Sin conexión. Reintentando…'); } van = 0; }
+    if (!document.hidden && !van) { van = 1; try { const L = await (await cargaNube()).chat.trae(ruta, desde); if (!vivo) return; const pega = !corre || hilo.scrollHeight - hilo.scrollTop - hilo.clientHeight < 120; L.forEach(pon1); if (pega) abajo(); if (L.length) { const z = L.at(-1); desde = z._t; ult = z.t; UL[ruta] = z; S.leido = { ...S.leido, [ruta]: Math.max(ult, S.leido?.[ruta] || 0) }; save(); mov = Date.now(); TIMBRE.leido(ruta); } if (!vistos.size && $('#cv')) $('#cv').textContent = 'Aquí empieza la conversación. Saluda.'; corre = true; di(''); } catch (e) { di(/permission/.test(e?.code || '') ? 'Ya no puedes ver este chat.' : 'Sin conexión. Reintentando…'); } van = 0; }
     if (vivo) reloj2 = setTimeout(trae, Date.now() - mov < 6e4 ? 3500 : 12000); // más lento si nadie escribe
   };
-  const manda = async (x) => { mov = Date.now(); try { await (await cargaNube()).chat.manda(ruta, x); await trae(); return true; } catch (e) { di(/permission/.test(e?.code || '') ? 'No se pudo enviar. Puede que ya no sean amigos.' : 'No se envió. Revisa tu internet.'); return false; } };
+  const manda = async (x) => { mov = Date.now(); try { await (await cargaNube()).chat.manda(ruta, x); escribi = true; await trae(); return true; } catch (e) { di(/permission/.test(e?.code || '') ? 'No se pudo enviar. Puede que ya no sean amigos.' : 'No se envió. Revisa tu internet.'); return false; } };
   const cierra = () => { vivo = false; clearTimeout(reloj2); document.removeEventListener('visibilitychange', trae); fueraChat = null; };
   fueraChat = cierra; document.addEventListener('visibilitychange', trae);
-  $('#atras').onclick = () => { cierra(); quit(); window.scrollTo(0, regreso); avisoChat(); };
+  $('#atras').onclick = () => { cierra(); quit(); window.scrollTo(0, regreso); avisoChat(); if (escribi && ruta.startsWith('ami')) TIMBRE.ofrece(nombre); };
   $('#retar').onclick = () => { sheet(`<div><h2>Reta a ${esc(nombre)}</h2><p>Tú contestas primero 10 preguntas. Después les llegan las mismas y se comparan.</p></div><h3>¿De qué curso?</h3><div class="opts">${CLAVES.map(c => `<button class="opt" data-rc="${c}"><b>${CURSOS[c].n}</b></button>`).join('')}</div><button class="btn sec" id="ok">Cancelar</button>`); $('#ok').onclick = closeSheet; $$('[data-rc]').forEach(b => b.onclick = () => { const c = b.dataset.rc, U = CURSOS[c].units; let u = 1; U.forEach((x, i) => { if (i <= (S.skips[c] || 0) || STOPS.some((_, n) => S.done[x.id + '-' + n])) u = i + 1; }); closeSheet(); juega({ id: Math.random().toString(36).slice(2, 10).padEnd(4, 'x'), c, s: Math.floor(Math.random() * 1e9), u }); }); };
   $('#cf').onsubmit = async (e) => { e.preventDefault(); const i = $('#cm'), t = i.value.trim(); if (!t) return; i.value = ''; if (!await manda(t.startsWith('::') ? (' ' + t).slice(0, 500) : t) && i.isConnected && !i.value) i.value = t; };
   $$('[data-cara]').forEach(b => b.onclick = () => { A.brinca(b); manda('::' + b.dataset.cara); }); trae();
 };
 setInterval(() => { if (yo && S.cod && !document.hidden && stage.hidden) traeAmigos(true).then(() => { if (!$('#sheet').hidden) return; pintaAmigos(); }); }, 36e4);
 
-/* ---------- avisos de racha: notificaciones de verdad, una por día y solo si no has practicado ---------- */
+/* ---------- avisos: la racha, una vez al día y solo si no has practicado, y los mensajes y retos (js/timbre.js) ---------- */
 const AVISO = 'nico:aviso', avisoYa = () => { try { return JSON.parse(lee(AVISO)); } catch { return null; } }, horaT = (m) => `${(m / 60 | 0) % 12 || 12}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'a. m.' : 'p. m.'}`;
 // Se ofrece solo dos veces: al terminar la primera lección y, si dijo que no, al llegar a 3 días de racha
 const ofrece = () => {
@@ -922,27 +922,31 @@ const ofrece = () => {
   setTimeout(() => { if (!stage.hidden || !$('#sheet').hidden || $('#tour')) return; S.sugA = (S.sugA || 0) + 1; save(); avisar(true); }, 500);
 };
 const avisar = (sug) => {
+  // Guardado en el teléfono: h es la hora de la racha o null si no la quiere; m, los mensajes. Sin m todavía no se le ha preguntado
   const d0 = new Date(), hoyH = Math.max(420, Math.min(1320, Math.floor((d0.getHours() * 60 + d0.getMinutes()) / 30) * 30));
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), ya = avisoYa(), puede = 'Notification' in window && 'PushManager' in window && 'serviceWorker' in navigator, nego = puede && Notification.permission === 'denied';
   const traba = !yo ? 'Entra con tu cuenta para activar los avisos.' : !puede ? (ios ? 'En iPhone primero agrega Nico a tu inicio: toca Compartir, luego "Agregar a inicio", y ábrelo desde ese ícono. Necesitas iOS 16.4 o más nuevo.' : 'Este navegador no recibe avisos. Prueba con Chrome.') : nego ? 'Bloqueaste los avisos de Nico. Actívalos en los ajustes de tu teléfono, en las notificaciones de Nico o de tu navegador, y regresa.' : '';
-  sheet(`${sug ? `<div class="dice"><div><h2>${S.streak >= 3 ? `Ya van ${S.streak} días. ¿Te ayudo a cuidarlos?` : '¿Te aviso mañana?'}</h2><p>Te escribo si se te olvida practicar, para que no pierdas tu racha. Máximo un aviso al día.</p></div>${D.cara('wow')}</div>` : '<div><h2>Avisos de racha</h2><p>Uno al día como máximo, y solo si no has practicado. Puede tardar un poco después de la hora que elijas.</p></div>'}${traba ? `<p class="ejem">${traba}</p>` : `<label for="ah">¿A qué hora?</label><select id="ah">${[...Array(31)].map((_, i) => 420 + i * 30).map(m => `<option value="${m}" ${m === (ya?.h ?? (sug ? hoyH : 1200)) ? 'selected' : ''}>${horaT(m)}</option>`).join('')}</select><button class="btn" id="aa">${ya ? 'Guardar hora' : 'Activar avisos'}</button>`}<p role="status" id="am2" class="mut"></p>${ya ? '<button class="btn sec" id="aq">Quitar avisos de este teléfono</button>' : ''}${sug ? '<button class="btn sec" id="an">Ahora no</button>' : '<button class="liga" id="ac">Prefiero un evento en mi calendario</button>'}`);
+  sheet(`${sug ? `<div class="dice"><div><h2>${S.streak >= 3 ? `Ya van ${S.streak} días. ¿Te ayudo a cuidarlos?` : '¿Te aviso mañana?'}</h2><p>Te escribo si se te olvida practicar, para que no pierdas tu racha. Máximo un aviso al día.</p></div>${D.cara('wow')}</div>` : '<div><h2>Avisos</h2><p>Tú eliges cuáles. Los puedes cambiar o quitar cuando quieras.</p></div>'}${traba ? `<p class="ejem">${traba}</p>` : `${sug ? '' : TIMBRE.racha(!ya || ya.h != null)}<div id="ahd" class="tbh"><label for="ah">¿A qué hora?</label><select id="ah">${[...Array(31)].map((_, i) => 420 + i * 30).map(m => `<option value="${m}" ${m === (ya?.h ?? (sug ? hoyH : 1200)) ? 'selected' : ''}>${horaT(m)}</option>`).join('')}</select></div>${sug ? '' : TIMBRE.mensajes(!ya || !!ya.m)}<button class="btn" id="aa">${ya ? 'Guardar' : 'Activar avisos'}</button>`}<p role="status" id="am2" class="mut"></p>${ya ? '<button class="btn sec" id="aq">Quitar avisos de este teléfono</button>' : ''}${sug ? '<button class="btn sec" id="an">Ahora no</button>' : '<button class="liga" id="ac">Prefiero un evento en mi calendario</button>'}`);
   const di = (t) => { if ($('#am2')) $('#am2').textContent = t; };
+  TIMBRE.conecta();
   if ($('#ac')) $('#ac').onclick = () => { closeSheet(); recordar(); }; if ($('#an')) $('#an').onclick = closeSheet;
   if ($('#aa')) $('#aa').onclick = async () => {
-    const h = +$('#ah').value, b = $('#aa'); b.disabled = true;
+    const h = $('#tbr')?.checked === false ? null : +$('#ah').value, m = sug ? ya?.m : $('#tbm').checked, b = $('#aa');
+    if (h === null && !m) { if (!avisoYa()) return di('Prende al menos uno.'); b.disabled = true; if (await quitaAviso()) { closeSheet(); render(); } else { b.disabled = false; di('No se pudo quitar. Revisa tu internet.'); } return; }
+    b.disabled = true;
     try {
       const p = await Notification.requestPermission(); // el permiso va primero: iPhone solo lo muestra justo al tocar
       if (p !== 'granted') { b.disabled = false; return di('Sin tu permiso no te puedo avisar.'); }
-      di('Activando…'); const id = await (await cargaNube()).avisos.pone(h, ya?.id); pon(AVISO, JSON.stringify({ h, id, d: key(), v: 2 }));
-      if (!ya) (await navigator.serviceWorker.ready).showNotification('Así se ven los avisos de Nico', { body: `Te escribo a las ${horaT(h)} si ese día no has practicado.`, icon: 'icons/icon-192.png', tag: 'racha', lang: 'es' });
-      if (tab === 'yo' && stage.hidden) render(); if ($('#aa')) { b.disabled = false; if (sug) { $('#an')?.remove(); b.textContent = 'Listo'; b.onclick = closeSheet; } di(`Listo, tu aviso es a las ${horaT(h)}`); }
+      di('Activando…'); const id = await (await cargaNube()).avisos.pone(h, ya?.id, !!m); pon(AVISO, JSON.stringify({ h, id, d: key(), v: 2, m }));
+      if (!ya) (await navigator.serviceWorker.ready).showNotification('Así se ven los avisos de Nico', { body: h === null ? 'Te aviso cuando un amigo te escriba o te rete.' : `Te escribo a las ${horaT(h)} si ese día no has practicado.`, icon: 'icons/icon-192.png', tag: 'racha', lang: 'es' });
+      if (tab === 'yo' && stage.hidden) render(); if ($('#aa')) { b.disabled = false; if (sug) { $('#an')?.remove(); b.textContent = 'Listo'; b.onclick = closeSheet; } di(h === null ? 'Listo. Solo te aviso de mensajes y retos.' : `Listo, tu aviso de racha es a las ${horaT(h)}${m ? ' y también te aviso de mensajes y retos' : ''}.`); }
     } catch (e) { b.disabled = false; di(navigator.onLine ? 'No se pudieron activar. Inténtalo otra vez en un momento.' : 'Necesitas internet para activarlos.'); }
   };
   if ($('#aq')) $('#aq').onclick = async () => { $('#aq').disabled = true; if (await quitaAviso()) { closeSheet(); render(); } else { $('#aq').disabled = false; di('No se pudo quitar. Revisa tu internet.'); } };
 };
 const quitaAviso = async () => { const ya = avisoYa(); if (!ya) return true; try { await (await cargaNube()).avisos.quita(ya.id); pon(AVISO); return true; } catch { return false; } };
 // El identificador del teléfono puede cambiar: se renueva una vez al día
-const cuidaAviso = async () => { const ya = avisoYa(); if (!ya || (ya.d === key() && ya.v === 2) || !yo || !('Notification' in window) || Notification.permission !== 'granted') return; try { const id = await (await cargaNube()).avisos.pone(ya.h, ya.id); if (avisoYa()) pon(AVISO, JSON.stringify({ h: ya.h, id, d: key(), v: 2 })); } catch {} };
+const cuidaAviso = async () => { const ya = avisoYa(); if (!ya || (ya.d === key() && ya.v === 2) || !yo || !('Notification' in window) || Notification.permission !== 'granted') return; try { const id = await (await cargaNube()).avisos.pone(ya.h, ya.id, !!ya.m); if (avisoYa()) pon(AVISO, JSON.stringify({ ...avisoYa(), id, d: key(), v: 2 })); } catch {} };
 
 /* ---------- modo de prueba: siete toques en la versión, al final de Perfil ---------- */
 const VERSION = document.querySelector('script[src*="app.js"]')?.src.split('v=')[1] || '?';
@@ -955,7 +959,7 @@ const panel = () => {
     ${x ? `<div><h3>Esta lección</h3>${x.a ? `<p class="mut">Respuesta: <b>${esc(x.a)}</b></p>` : ''}<div class="fichas">${B('d1', 'Pasar esta')}${B('d2', 'Terminar con 100%')}${B('d3', 'Terminar reprobado')}</div></div>` : ''}
     <div><h3>Viaje</h3><label for="dp" class="oculta">Paradas terminadas</label><select id="dp">${[...Array(N + 1)].map((_, i) => `<option value="${i}" ${i === pasadas() ? 'selected' : ''}>${i === N ? 'Curso terminado' : `${i} paradas terminadas`}</option>`).join('')}</select><div class="fichas">${B('d4', 'Abrir todas las unidades')}</div></div>
     <div><h3>Racha y repaso</h3><div class="fichas">${B('d5', 'Racha de 5, hoy sin practicar')}${B('d6', 'Que pase un día')}${B('d7', 'Todo listo para repasar')}</div></div>
-    <div><h3>Ver pantallas</h3><div class="fichas">${B('d8', 'Bienvenida')}${B('d9', 'Recorrido')}${B('d10', 'Examen de ubicación')}${B('d11', 'Un aviso')}${B('d16', 'Sugerir avisos')}${B('d17', 'Ganar una carga')}${B('d18', 'Presentar una meta')}${B('d19', 'Ver la constancia')}${B('dtor', 'Torneo de ejemplo')}</div></div>
+    <div><h3>Ver pantallas</h3><div class="fichas">${B('d8', 'Bienvenida')}${B('d9', 'Recorrido')}${B('d10', 'Examen de ubicación')}${B('d11', 'Un aviso')}${B('d16', 'Sugerir avisos')}${B('dtb', 'Sugerir avisos de mensajes')}${B('d17', 'Ganar una carga')}${B('d18', 'Presentar una meta')}${B('d19', 'Ver la constancia')}${B('dtor', 'Torneo de ejemplo')}</div></div>
     <div><h3>Fallas</h3><p class="mut">${FALLAS.length ? esc(FALLAS.at(-1)) : 'Ninguna desde que abriste Nico.'}</p><div class="fichas">${B('d12', 'Copiar datos de la falla')}</div></div>
     <p role="status" id="dm" class="mut"></p><div class="fichas">${B('d13', 'Empezar de cero')}${B('d14', 'Volver a copiar mi avance')}</div><button class="btn" id="d15">Salir del modo de prueba</button>`);
   const di = (t) => { $('#dm').textContent = t; }, on = (id, f) => { if ($('#' + id)) $('#' + id).onclick = f; }, listo = () => { save(); lleva(); abierta = null; render(); };
@@ -969,7 +973,7 @@ const panel = () => {
   on('d7', () => { for (const w of WORDS) S.words[w.id] = { b: S.words[w.id]?.b || 1, d: key() }; S.miss = take(WORDS, 12).map(w => w.id); listo(); });
   on('d8', () => { lleva(); bienvenida(); }); on('d9', () => { lleva(); recorrido(); }); on('d10', () => { lleva(); ubicacion(); });
   on('d11', async () => { try { if (await Notification.requestPermission() !== 'granted') return di('Falta tu permiso para mostrar avisos.'); const { mensaje } = await import('./frases.mjs?v=' + VERSION), m = mensaje({ ...S, streak: S.streak || 5, shields: 0, last: plus(-1) }, key(), String(Math.random())); (await navigator.serviceWorker.ready).showNotification(m.titulo, { body: m.cuerpo, icon: 'icons/icon-192.png', tag: 'racha', lang: 'es' }); di('Enviado. Esto prueba el permiso, no el envío de GitHub.'); } catch { di('Este navegador no muestra avisos. En iPhone abre Nico desde tu pantalla de inicio.'); } });
-  on('d16', () => { lleva(); avisar(true); });
+  on('d16', () => { lleva(); avisar(true); }); on('dtb', () => { lleva(); TIMBRE.hoja('tu amigo'); });
   on('d18', () => { lleva(); const L = ['tenis', 'oso', 'lampara', 'taza', 'audifonos'], v = S.metas || {}; ALBUM.presenta(L.find(k => !v[k]) || L[Math.random() * L.length | 0]); });
   on('d19', () => { lleva(); CONSTANCIA.abre(S.curso, { prueba: true }); });
   on('dtor', () => { lleva(); TORNEO.demo(); });
@@ -1089,7 +1093,7 @@ const screens = {
       <div class="card" id="cuenta"></div>
       <div class="card" id="aj"><h2>Ajustes</h2>
         <div class="set"><label for="goal">Meta diaria</label><select id="goal">${[[15, 'Leve, 15'], [30, 'Normal, 30'], [50, 'Fuerte, 50'], [80, 'Con todo, 80']].map(([v, n]) => `<option value="${v}" ${S.goal === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-        <div class="set"><span>Avisos de racha</span><button class="btn sec chico" id="rc">${avisoYa() ? horaT(avisoYa().h) : 'Activar'}</button></div><div class="set"><label for="modo">Tema</label><select id="modo">${[['auto', 'Como el teléfono'], ['claro', 'Claro'], ['oscuro', 'Oscuro']].map(([v, n]) => `<option value="${v}" ${S.modo === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+        <div class="set"><span>Avisos</span><button class="btn sec chico" id="rc">${!avisoYa() ? 'Activar' : avisoYa().h == null ? 'Mensajes' : horaT(avisoYa().h)}</button></div><div class="set"><label for="modo">Tema</label><select id="modo">${[['auto', 'Como el teléfono'], ['claro', 'Claro'], ['oscuro', 'Oscuro']].map(([v, n]) => `<option value="${v}" ${S.modo === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
         <div class="set"><label for="tap">${es() ? 'Leer las piezas al armar oraciones' : 'Decir la palabra al tocarla'}</label><input type="checkbox" id="tap" ${S.tap ? 'checked' : ''}></div>
         <div class="set"><label for="sfx">Sonidos</label><input type="checkbox" id="sfx" ${S.sfx ? 'checked' : ''}></div>
         ${SR ? `<div class="set"><label for="mic">Ejercicios de hablar</label><input type="checkbox" id="mic" ${S.mic ? 'checked' : ''}></div>` : ''}</div>
@@ -1302,6 +1306,7 @@ const irMeta = (d) => { if (d === 'cont') { const h = here(); return h ? play(..
 ALBUM.usa({ ic, D, ir: irMeta, get S() { return S; }, get R() { return R; }, get CURSO() { return CURSO; }, $, $$, esc, stage, CURSOS, CLAVES, KEY, lee, pon, key, save, sheet, closeSheet, tapa, quit, render, ofrece, pasadas, mote, barras, ponProd });
 CONSTANCIA.usa({ get S() { return S; }, get R() { return R; }, get yo() { return yo; }, CURSOS, DEV, KEY, ic, stage, key, lee, save, quit, tapa });
 TORNEO.usa({ $, $$, esc, ic, D, A, lee, pon, perfil, avatar, seguroP, sheet, closeSheet, pregunta, seguro, cargaNube, stage, quit, tapa, key, plus, lunes, ir: irMeta, DEV, hora: () => new Date().getHours(), tabla: (c) => GR[c], get S() { return S; }, get yo() { return yo; }, get fueraChat() { return fueraChat; }, set fueraChat(v) { fueraChat = v; } });
+TIMBRE.usa({ $, esc, D, lee, pon, key, save, sheet, closeSheet, cargaNube, stage, render, quit, AVISO, avisoYa, traeAmigos, chat, seguroP, get S() { return S; }, get R() { return R; }, get yo() { return yo; }, get AM() { return AM; }, get enChat() { return !!fueraChat; }, amigos: () => { tab = 'yo'; vistaYo = 'amigos'; render(true); } });
 render();
 if (!lee(SESION)) puerta(); else if (!S.intro) bienvenida();
 recupera();
