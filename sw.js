@@ -1,5 +1,5 @@
 /* Al publicar cambios: sube V aquí y el ?v= de index.html al mismo número. Así nunca se mezclan versiones. */
-const V = '33', P = 'nico:' + new URL('./', location).pathname + ':', CACHE = P + V; // una caché por carpeta
+const V = '34', P = 'nico:' + new URL('./', location).pathname + ':', CACHE = P + V; // una caché por carpeta
 const POSES = ['cuerpo', 'alaI', 'alaD', 'brazoI', 'brazoD', 'cejaI', 'cejaD', 'caja', 'caja-ala', 'calc', 'calc-ala', 'llama', 'llama-ala', 'trofeo', 'trofeo-ala', 'lupa', 'lupa-alaI', 'lupa-alaD', 'casco', 'casco-ala', 'casco-brazo'].map(p => `img/n/${p}.webp?v=${V}`);
 const FILES = ['./', ...['css/style.css', 'css/anim.css', 'css/intro.css', 'css/extras.css', 'js/curso-1.js', 'js/curso-2.js', 'js/curso-mx.js', 'js/curso-ley.js', 'js/clases.js', 'js/otra.js', 'js/clases-us.js', 'js/productos.js', 'js/pedimento.js', 'js/taller.js', 'js/barco.js', 'js/dibujos.js', 'js/anim.js', 'js/intro.js', 'js/porque.js', 'js/plan.js', 'js/historias.js', 'js/salon.js', 'js/album.js', 'js/compartir.js', 'js/app.js'].map(f => f + '?v=' + V), 'js/nube.js?v=' + V, 'aviso.html', 'manifest.webmanifest', 'icons/icon-192.png', 'fonts/urbanist.woff2', ...POSES];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); });
