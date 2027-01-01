@@ -543,6 +543,8 @@ const jump = (ui) => start({ q: exam([...Array(ui).keys()], 15), exam: true, xp:
 /* ---------- cuenta: el avance también vive en la nube ---------- */
 const SESION = 'nico:sesion2';
 const DUENO = 'nico:uid'; // de qué cuenta es el avance de este teléfono
+// Grupos, torneo y salones están escondidos (pedido de Josh, ene 2027). No se borró nada: para verlos, localStorage 'nico:grupos' = '1' o regresa true aquí
+const GRUPOS = () => lee('nico:grupos') === '1';
 const lee = (k) => { try { return localStorage.getItem(k); } catch { return null; } }, pon = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
 let yo = null, nubeLista = null, reloj = 0, ocupada = null, estado = '', ultNube = 0;
 // Junta dos avances sin perder nada: gana lo más avanzado de cada parte; los ajustes, los más recientes.
@@ -588,7 +590,7 @@ const sinc = async () => {
     } catch (e) { estado = navigator.onLine ? 'No se pudo guardar en tu cuenta. Tu avance sigue en este teléfono.' : 'Sin internet. Se guardará en tu cuenta cuando vuelva.'; pinta(); throw e; }
   })();
   try { await ocupada; } catch { return false; } finally { ocupada = null; }
-  SALON.sinc(); TORNEO.sinc();
+  if (GRUPOS()) { SALON.sinc(); TORNEO.sinc(); }
   publica(); pubPerfil(); cuidaAviso(); REPORTE.manda(); setTimeout(invitado, 600); if (S.cod && Date.now() - AM.t > 3e5) traeAmigos().then(() => stage.hidden && $('#sheet').hidden && pintaAmigos());
   return true;
 };
@@ -797,7 +799,7 @@ const manifiesto = () => { sheet(`<div><h2>Lo que lleva tu barco</h2><p>El núme
 const GR = {}; // lo último que se leyó de cada grupo
 const lunes = () => plus(-((new Date().getDay() + 6) % 7));
 const miRenglon = () => { const p = perfil(), l = lunes(); return { apodo: (p.apodo || 'Alguien').slice(0, 20), foto: p.foto, color: p.color, semana: l, puntos: Object.entries(S.days).reduce((s, [d, n]) => s + (d >= l ? n : 0), 0), racha: S.streak, dias: Object.keys(S.days).filter(d => S.days[d]).sort().slice(-35) }; };
-const publica = async (fuerza) => { if (!yo || DEV) return; const m = miRenglon(), j = JSON.stringify(m); for (const g of S.grupos || []) if (fuerza || GR[g.c]?.pub !== j) { try { await (await cargaNube()).grupo.publica(g.c, m); (GR[g.c] ||= {}).pub = j; } catch {} } };
+const publica = async (fuerza) => { if (!yo || DEV || !GRUPOS()) return; const m = miRenglon(), j = JSON.stringify(m); for (const g of S.grupos || []) if (fuerza || GR[g.c]?.pub !== j) { try { await (await cargaNube()).grupo.publica(g.c, m); (GR[g.c] ||= {}).pub = j; } catch {} } };
 const noGrupo = (e) => /permission/.test(e?.code || e?.message || '') ? 'Esta parte todavía no está activada. Ya casi.' : 'No se pudo. Revisa tu internet e intenta otra vez.';
 const juntos = (L) => { if (L.length < 2) return 0; const D = L.map(m => new Set(m.dias)), todos = d => D.every(x => x.has(d)); let n = 0, i = todos(key()) ? 0 : -1; while (todos(plus(i))) { n++; i--; } return n; };
 const tabla = (L) => L.map(m => ({ ...m, pts: m.semana === lunes() ? m.puntos : 0, hoy: (m.dias || []).includes(key()) })).sort((a, b) => b.pts - a.pts || (a.apodo > b.apodo ? 1 : -1));
@@ -806,7 +808,7 @@ const traeGrupo = async (g) => {
   try { const [v, L] = await Promise.all([N.ver(g.c), N.lista(g.c)]); Object.assign(GR[g.c] ||= {}, { L, dueno: v?.dueno, t: Date.now(), mal: '' }); TORNEO.tabla(g.c, GR[g.c]); } catch (e) { (GR[g.c] ||= {}).mal = noGrupo(e); }
 };
 const pintaGrupos = () => {
-  const c = $('#grupos'); if (!c) return; const mios = S.grupos || [];
+  const c = $('#grupos'); if (!c || !GRUPOS()) return; const mios = S.grupos || [];
   c.innerHTML = `<h2>Reto en grupo</h2>${mios.map((g, i) => { const d = GR[g.c] || {}, L = tabla(d.L || []), j = juntos(d.L || []); return `<div class="card grupo" data-i="${i}"><div><h3>${esc(g.n)}</h3><p>${d.mal ? esc(d.mal) : !d.L ? 'Buscando a tu grupo…' : L.length < 2 ? 'Invita a alguien para empezar.' : j ? `Llevan ${j} ${j === 1 ? 'día' : 'días'} practicando juntos.` : 'Racha juntos: cuenta los días en que todos practican.'}</p></div><div data-torneo="${g.c}"></div>
     ${L.length ? `<ol>${L.map((m, k) => `<li class="${m.uid === yo?.uid ? 'yo' : ''}"><b>${k + 1}</b>${m.uid === yo?.uid ? '<div class="quien">' : `<button class="quien" data-per="${esc(m.uid)}">`}${avatar(seguroP(m))}<span>${esc(seguroP(m).apodo)}<small>${m.hoy ? 'Ya practicó hoy' : 'Hoy todavía no'}</small></span>${m.uid === yo?.uid ? '</div>' : '</button>'}<em>${+m.pts || 0}</em>${d.dueno === yo?.uid && m.uid !== yo?.uid ? `<button data-saca="${esc(m.uid)}" aria-label="Quitar a ${esc(String(m.apodo))}">${ic.x}</button>` : ''}</li>`).join('')}</ol><small class="mut">Puntos de esta semana. El lunes empieza de cero.</small>` : ''}${L.length ? `<button class="btn chico ${sinLeer('grupos/' + g.c) ? 'pend' : ''}" data-gch>Chat del grupo</button>` : ''}<div class="two"><button class="btn sec chico" data-inv>Invitar</button><button class="btn sec chico" data-sal>Salir</button></div></div>`; }).join('')}
     ${mios.length ? '' : '<p>Compite con tus amigos o tu salón: tabla de puntos de la semana y una racha que se cuida entre todos.</p>'}${mios.length < 5 ? `<div class="two"><button class="btn ${mios.length ? 'sec' : ''} chico" id="gn">Crear grupo</button><button class="btn sec chico" id="gu">Tengo un código</button></div>` : ''}<p role="status" id="gm" class="mut"></p>`;
@@ -815,7 +817,7 @@ const pintaGrupos = () => {
   $$('.grupo').forEach(e => { const g = mios[e.dataset.i]; $('[data-inv]', e).onclick = () => invita(g, di); if ($('[data-gch]', e)) $('[data-gch]', e).onclick = () => chat('grupos/' + g.c, g.n, Object.fromEntries((GR[g.c].L || []).map(m => [m.uid, seguroP(m)]))); $$('[data-per]', e).forEach(b => b.onclick = () => { const a = (AM.L || []).find(x => x.uid === b.dataset.per); if (a?.ok) return verPerfil(a); const m = GR[g.c].L.find(x => x.uid === b.dataset.per); seguro(`¿Agregar a ${esc(seguroP(m).apodo)}?`, VEA, 'Mandar solicitud', async () => { const t = await pideA(m.uid, seguroP(m).apodo); if (t) di(t); pintaAmigos(); }); }); $('[data-sal]', e).onclick = () => salGrupo(g); $$('[data-saca]', e).forEach(b => b.onclick = () => quita(g, b.dataset.saca)); });
   TORNEO.pinta();
 };
-const grupos = async () => { pintaGrupos(); if (!yo) return; for (const g of S.grupos || []) if (!GR[g.c]?.L) { const v = TORNEO.tabla(g.c); if (v) Object.assign(GR[g.c] ||= {}, v); } await Promise.all((S.grupos || []).filter(g => !(Date.now() - GR[g.c]?.t < TORNEO.rato(GR[g.c]))).map(traeGrupo)); pintaGrupos(); };
+const grupos = async () => { pintaGrupos(); if (!yo || !GRUPOS()) return; for (const g of S.grupos || []) if (!GR[g.c]?.L) { const v = TORNEO.tabla(g.c); if (v) Object.assign(GR[g.c] ||= {}, v); } await Promise.all((S.grupos || []).filter(g => !(Date.now() - GR[g.c]?.t < TORNEO.rato(GR[g.c]))).map(traeGrupo)); pintaGrupos(); };
 const enlace = (c) => location.origin + location.pathname.replace(/index\.html$/, '') + '?grupo=' + c;
 const invita = async (g, di) => { const t = `Únete a mi grupo "${g.n}" en Nico, la app para aprender comercio exterior: ${enlace(g.c)} Si ya la tienes en tu pantalla de inicio, ve a Perfil, "Tengo un código" y pon ${g.c}`; try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); di('Invitación copiada. Pégala en un mensaje.'); } } catch (e) { if (e.name !== 'AbortError') di(`Comparte este código: ${g.c}`); } };
 const VEN = 'En el grupo se ve tu apodo, tu dibujo, tus puntos, tu racha y qué días practicas. Tu correo no.';
@@ -828,7 +830,7 @@ const salGrupo = (g) => seguro('¿Salir del grupo?', `Se borran tu renglón y tu
 const quita = (g, u) => seguro('¿Quitar a esta persona?', 'Sale de la tabla. Si todavía tiene el código, puede volver a entrar.', 'Quitar', async () => { await (await cargaNube()).grupo.saca(g.c, u); await traeGrupo(g); pintaGrupos(); });
 // invitación por enlace: se guarda y se ofrece cuando ya entró
 try { const u = new URL(location.href), c = u.searchParams.get('grupo'); if (c) { pon('nico:invita', c.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8)); u.searchParams.delete('grupo'); history.replaceState(null, '', u); } const m = u.searchParams.get('amigo'); if (m) { pon('nico:amigo', m.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8)); u.searchParams.delete('amigo'); history.replaceState(null, '', u); } } catch {}
-const invitado = () => { if (SALON.invita() || TORNEO.invita()) return; const c = lee('nico:invita'), am = lee('nico:amigo'); if (!(c || am) || !yo || !S.intro || !stage.hidden || !$('#sheet').hidden || $('#tour')) return; if (am) { pon('nico:amigo'); return am === S.cod ? 0 : agregar(am); } pon('nico:invita'); if (!(S.grupos || []).some(g => g.c === c)) conCodigo(c); };
+const invitado = () => { if (GRUPOS() && (SALON.invita() || TORNEO.invita())) return; const c = GRUPOS() && lee('nico:invita'), am = lee('nico:amigo'); if (!(c || am) || !yo || !S.intro || !stage.hidden || !$('#sheet').hidden || $('#tour')) return; if (am) { pon('nico:amigo'); return am === S.cod ? 0 : agregar(am); } pon('nico:invita'); if (!(S.grupos || []).some(g => g.c === c)) conCodigo(c); };
 
 /* ---------- amigos: código, solicitudes y perfiles ---------- */
 let AM = { L: null, t: 0, mal: '' }, vistaYo = 'yo';
@@ -845,13 +847,13 @@ const traeAmigos = async (fuerza) => {
     await Promise.all(L.filter(a => a.ok).map(async a => { const g = PF[a.uid]; if (g && Date.now() - g.t < 6e5) a.p = g.p; else try { a.p = await N.amigos.perfil(a.uid); PF[a.uid] = { p: a.p, t: Date.now() }; } catch {} await ultimo('amistades/' + a.id); }));
     if (yo?.uid === uid) AM = { ...AM, L, t: Date.now(), mal: '' };
   } catch (e) { AM.mal = noGrupo(e); }
-  await Promise.all((S.grupos || []).map(g => ultimo('grupos/' + g.c))); avisoChat();
+  await Promise.all((GRUPOS() ? S.grupos || [] : []).map(g => ultimo('grupos/' + g.c))); avisoChat();
 };
 // mensajes sin leer: se compara el último con la última vez que abriste ese chat
 const UL = {};
 const ultimo = async (ruta) => { try { UL[ruta] = (await (await cargaNube()).chat.trae(ruta, null, 1))[0]; } catch {} };
 const sinLeer = (ruta) => { const u = UL[ruta]; return !!u && u.de !== yo?.uid && u.t > ((S.leido || {})[ruta] || 0); };
-const avisoChat = () => { const n = yo ? [...(AM.L || []).map(a => a.ok ? sinLeer('amistades/' + a.id) : !a.mia), ...(S.grupos || []).map(g => sinLeer('grupos/' + g.c))].filter(Boolean).length : 0; const b = $('#tabs [data-t=yo]'); if (!b) return; b.classList.toggle('pend', n > 0); b.setAttribute('aria-label', n ? `Perfil, ${n} ${n === 1 ? 'novedad' : 'novedades'} de tus amigos` : 'Perfil'); $('#segam')?.classList.toggle('pend', n > 0); };
+const avisoChat = () => { const n = yo ? [...(AM.L || []).map(a => a.ok ? sinLeer('amistades/' + a.id) : !a.mia), ...(GRUPOS() ? S.grupos || [] : []).map(g => sinLeer('grupos/' + g.c))].filter(Boolean).length : 0; const b = $('#tabs [data-t=yo]'); if (!b) return; b.classList.toggle('pend', n > 0); b.setAttribute('aria-label', n ? `Perfil, ${n} ${n === 1 ? 'novedad' : 'novedades'} de tus amigos` : 'Perfil'); $('#segam')?.classList.toggle('pend', n > 0); };
 const pts7 = (p) => p?.semana === lunes() ? +p.puntos || 0 : 0;
 const seguroP = (p) => ({ apodo: String(p?.apodo || 'Alguien').slice(0, 20), foto: String(p?.foto || ''), color: String(p?.color || '') });
 const pintaAmigos = () => {
@@ -1183,7 +1185,7 @@ const wire = {
     $('#cont').onclick = () => h ? play(...h) : (tab = 'repaso', render());
     PLANETA.usa($('.hero'), { ir: () => $('#cont')?.click(), toca: (k, i) => k === 'parada' ? verParada(i) : S.done[lid(h ? h[0] : CURSO.length - 1, i)] ? play(h ? h[0] : CURSO.length - 1, i) : 0, rotulo: (k, i) => { if (k === 'parada') return `<b>${esc(CURSO[i].place)}</b><small>${S.done[lid(i, 6)] ? 'Lista' : `Parada ${i + 1}`}: ${esc(CURSO[i].title)}</small>`; const ui = h ? h[0] : CURSO.length - 1, ya = S.done[lid(ui, i)]; return `<b>${parada(ui, i)[1]}</b><small>${ya ? 'Lista. Toca aquí para repetirla' : `Lección ${i + 1} de 7`}</small>`; } });
     if ($('#reto')) $('#reto').onclick = () => { if (ley()) { const t = ARTS.find(x => $('.reto p').textContent.endsWith(x[1])), o = take(ARTS.filter(x => x !== t), 3); return start({ q: [{ k: 'pick', h: '¿Qué artículo es?', phrase: t[1], a: 'Art. ' + t[0], o: mix([t, ...o]).map(x => 'Art. ' + x[0]), why: `Artículo ${t[0]}: ${low(t[1])}.` }], xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); } if (mx()) { const id = Object.keys(CLAS).find(k => $('.reto p').textContent === `Clasifica: ${low(CLAS[k].n)}`); return start({ q: M.clas(id, 3), xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); } const p = $('.reto p').textContent, r = RETOS.find(x => x[0] === p); start({ q: [mk.order(r[0], r[1])], xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); };
-    nueva = 0; ALBUM.conecta(); PLAN.conecta(); SALON.tareas();
+    nueva = 0; ALBUM.conecta(); PLAN.conecta(); if (GRUPOS()) SALON.tareas();
     if ($('#eli')) $('#eli').onclick = elegirCarga; if ($('#ubi')) $('#ubi').onclick = () => { sheet(`<div><h2>¿Dónde te conviene empezar?</h2><p>Son 8 preguntas, de fácil a difícil. Si no sabes una, elige "No lo sé". Así no te mando a un tema que todavía no viste.</p></div><button class="btn" id="uy">Empezar</button><button class="link" id="un">Mejor desde cero</button>`); $('#uy').onclick = () => { closeSheet(); ubicacion(); }; $('#un').onclick = () => { S.ubic = { ...S.ubic, [S.curso]: key() }; save(); closeSheet(); render(); }; };
     $$('[data-par]').forEach(b => b.onclick = () => verParada(+b.dataset.par)); $('#via').scrollLeft = (h ? h[0] : CURSO.length - 1) * 92 + 46 - $('#via').clientWidth / 2;
     $$('.uni').forEach(d => $('summary', d).onclick = e => { e.preventDefault(); const o = !d.classList.contains('abre'); $$('.uni.abre').forEach(x => { if (x !== d) A.pliega(x, false); }); A.pliega(d, o); abierta = o ? +d.dataset.u : -1; });
@@ -1227,7 +1229,7 @@ const wire = {
     $('#ed').onclick = editar; avisoChat();
     $$('[data-y]').forEach(b => b.onclick = () => { if (vistaYo === b.dataset.y) return; const d = b.dataset.y === 'amigos'; vistaYo = b.dataset.y; render(); const g = $('.seg'); if (!A.calm.matches) { g.classList.toggle('der', !d); void g.offsetWidth; } g.classList.toggle('der', d); });
     if (vistaYo === 'amigos') { pintaAmigos(); grupos(); return void traeAmigos().then(() => { pintaAmigos(); pintaGrupos(); }); }
-    SALON.pinta();
+    if (GRUPOS()) SALON.pinta();
     $('#ver').onclick = tocaVersion; pinta(); $('#mani').onclick = manifiesto; $('#camb').onclick = $('#alb').onclick = ALBUM.abre; $('#rc').onclick = () => avisar(); $('#ay').onclick = ayuda; $('#ot').onclick = bienvenida;
     $('#goal').onchange = e => { S.goal = +e.target.value; save(); top(); };
     $('#tap').onchange = e => { S.tap = e.target.checked; save(); };

@@ -4,7 +4,7 @@ window.TIMBRE = (() => {
   let app, va = null, enRuta = '';
   const fila = (id, t, s, on) => `<div class="set tbf"><label for="${id}">${t}<small>${s}</small></label><input type="checkbox" id="${id}" ${on ? 'checked' : ''}></div>`;
   const racha = (on) => fila('tbr', 'Cuidar mi racha', 'Uno al día como máximo, y solo si no has practicado. Puede tardar un poco después de la hora que elijas.', on);
-  const mensajes = (on) => fila('tbm', 'Mensajes y retos', 'Cuando un amigo te escribe, te reta o te quiere agregar. Puede tardar unos minutos. De 10 de la noche a 8 de la mañana no suena. Los chats de grupo no avisan.', on);
+  const mensajes = (on) => fila('tbm', 'Mensajes y retos', 'Cuando un amigo te escribe, te reta o te quiere agregar. Puede tardar unos minutos. De 10 de la noche a 8 de la mañana no suena.', on);
   const conecta = () => { const { $ } = app, r = $('#tbr'); if (r) (r.onchange = () => { $('#ahd').hidden = !r.checked; })(); };
 
   const puede = () => 'Notification' in window && 'PushManager' in window && 'serviceWorker' in navigator && Notification.permission !== 'denied';

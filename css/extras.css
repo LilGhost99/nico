@@ -139,3 +139,4 @@ body[data-modo=ruta] #top{position:fixed;left:0;right:0;background:none;box-shad
 body.cima::after{opacity:0}body[data-modo=ruta] #view{background:var(--bg)}body[data-modo=ruta] #view .hero{margin-top:-8px}.hola .mq{width:100%;border-radius:28px}.hola .mq-c{aspect-ratio:1;height:auto;max-height:46svh;width:100%}.mq.sin .mq-c{background:none}
 @media(max-width:374px){.hero .hbtn{font-size:16px;padding:0 16px 0 18px}.hero .hbtn span{white-space:nowrap}}
 @media(max-height:640px){.hero .ht{padding:12px 16px 14px}.hero .ht h1{font-size:21px;line-height:25px}.hnico{width:56px;top:-40px}.hpas{margin-top:6px}}
+#grupos:empty,#salon:empty{display:none}
