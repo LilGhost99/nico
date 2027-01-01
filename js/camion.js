@@ -15,12 +15,13 @@ window.CAMION = (() => {
   // c: cabina, o: su tono oscuro, f: claro para pintar encima, g: acento
   const COLOR = {
     rojo: ['#E8535F', '#B2384A', '#FFF3DC', '#FFC94F'], azul: ['#3D63C9', '#294595', '#FFF3DC', '#FFC94F'], verde: ['#2F9C7A', '#1F6E56', '#FFF6E0', '#FFB061'], mango: ['#F5B338', '#CF7F1C', '#FFFBF0', '#E8535F'], rosa: ['#F0568F', '#B22F66', '#FFF3F6', '#FFD05C'], crema: ['#F4E8CF', '#B98C55', '#D9455F', '#2F8F9C'],
-    turquesa: ['#2FB5B8', '#1B7A80', '#FFF8E8', '#FF8466'], lila: ['#8A78E0', '#5A49B0', '#FBF3FF', '#FFC94F'], barro: ['#D9703F', '#9E4722', '#FFF0DC', '#58BDAE'], noche: ['#39425E', '#20273F', '#F6D48A', '#5FD0C5'], cielo: ['#7DB6F0', '#3F78BC', '#FFFFFF', '#F4586B'], pistache: ['#A3CB76', '#648E3F', '#FFFDF0', '#E8535F']
+    turquesa: ['#2FB5B8', '#1B7A80', '#FFF8E8', '#FF8466'], lila: ['#8A78E0', '#5A49B0', '#FBF3FF', '#FFC94F'], barro: ['#D9703F', '#9E4722', '#FFF0DC', '#58BDAE'], noche: ['#39425E', '#20273F', '#F6D48A', '#5FD0C5'], cielo: ['#7DB6F0', '#3F78BC', '#FFFFFF', '#F4586B'], pistache: ['#A3CB76', '#648E3F', '#FFFDF0', '#E8535F'],
+    oro: ['#F2C14B', '#A9781A', '#FFFBEA', '#1E2026'], cobre: ['#C8794F', '#82432A', '#FFF1E2', '#FFD58A'], perla: ['#EEF0F4', '#9AA3B8', '#FFFFFF', '#E3A93B']
   };
   const FRASE = { no: '', regla: 'Ando en regla', lento: 'Voy despacio, pero voy', aduana: 'Primero la aduana', duda: 'Si dudas, clasifica', verde: 'Semáforo verde, corazón contento', papeles: 'Sin prisa, pero con papeles', ganas: 'Mi mejor carga: las ganas', vuelta: 'Ya di la vuelta al mundo' };
   // cada opción: [id, nombre, meta]. La meta es [qué se cuenta, cuánto]
   const PIEZAS = [
-    { k: 'color', n: 'Color', o: [['rojo', 'Rojo jitomate'], ['azul', 'Azul talavera'], ['verde', 'Verde nopal'], ['mango', 'Mango'], ['rosa', 'Rosa mexicano'], ['crema', 'Crema'], ['turquesa', 'Turquesa', ['lec', 8]], ['lila', 'Jacaranda', ['dias', 4]], ['barro', 'Barro', ['exa', 2]], ['noche', 'Medianoche', ['racha', 5]], ['cielo', 'Cielo', ['ped', 1]], ['pistache', 'Pistache', ['insp', 5]]] },
+    { k: 'color', n: 'Color', o: [['rojo', 'Rojo jitomate'], ['azul', 'Azul talavera'], ['verde', 'Verde nopal'], ['mango', 'Mango'], ['rosa', 'Rosa mexicano'], ['crema', 'Crema'], ['turquesa', 'Turquesa', ['lec', 8]], ['lila', 'Jacaranda', ['dias', 4]], ['barro', 'Barro', ['exa', 2]], ['noche', 'Medianoche', ['racha', 5]], ['cielo', 'Cielo', ['ped', 1]], ['pistache', 'Pistache', ['insp', 5]], ['oro', 'Oro', ['pre', 1]], ['cobre', 'Cobre', ['pre', 1]], ['perla', 'Perla', ['pre', 1]]] },
     { k: 'cabina', n: 'Cabina', o: [['clasica', 'Clásica'], ['chata', 'Chata'], ['trompuda', 'Trompuda', ['exa', 3]], ['alta', 'Con dormitorio', ['dias', 15]]] },
     { k: 'caja', n: 'Caja', o: [['batea', 'De batea'], ['redilas', 'De redilas'], ['plataforma', 'Plataforma'], ['seca', 'De techo corredizo', ['lec', 15]], ['contenedor', 'Portacontenedor', ['exa', 4]], ['tanque', 'Tanque', ['cla', 5]], ['frio', 'Refrigerada', ['racha', 14]]] },
     { k: 'pintura', n: 'Pintura', o: [['lisa', 'Sin adornos'], ['franjas', 'Franjas'], ['flores', 'Flores'], ['olas', 'Olas', ['ped', 2]], ['flamas', 'Flamas', ['racha', 10]], ['estrellas', 'Estrellas', ['insp', 15]], ['cerros', 'Sol y cerros', ['dias', 25]], ['azulejo', 'Azulejos', ['fir', 60]], ['grecas', 'Grecas', ['exa', 6]]] },
@@ -45,6 +46,7 @@ window.CAMION = (() => {
     insp: { t: (n) => `Acierta ${n} revisiones en el juego de inspector`, u: 'revisiones', v: () => app.S.insp?.ok || 0 },
     hist: { t: (n) => `Termina ${varios(n, 'una historia', 'historias')} de Tú decides`, u: 'historias', v: () => Object.keys(app.S.hist || {}).length },
     fir: { t: (n) => `Ten ${n} conceptos firmes en Repaso`, u: 'conceptos', v: () => Object.values(app.S.words || {}).filter(w => w.b >= 3).length },
+    pre: { t: () => 'Viene con Nico Premium', u: 'activado', v: () => window.TANQUE?.premium() ? 1 : 0 },
     esc: { t: () => 'Presenta un examen como en la escuela', u: 'exámenes', v: () => (app.S.exs || []).length }
   };
   let todo = false; // modo de prueba: todo abierto
@@ -439,5 +441,5 @@ window.CAMION = (() => {
   document.addEventListener('pointermove', (e) => { if (pr && Math.hypot(e.clientX - pr.x, e.clientY - pr.y) > 8) suelta(); }, true);
   for (const t of ['pointerup', 'pointercancel', 'scroll']) document.addEventListener(t, suelta, true);
 
-  return { usa, modelo, modeloDe, codigo, colores, une, abre, mira, revisa, perfil, fila, teja, conecta, cuantas, total, PIEZAS, leeCodigo: leeC, escribe, limpia, proxima, get taller() { return Y?.E?.info || null; }, set prueba(q) { Y?.E?.pon(q); } };
+  return { usa, modelo, modeloDe, codigo, colores, une, abre, mira, revisa, perfil, fila, teja, retrato, conecta, cuantas, total, PIEZAS, leeCodigo: leeC, escribe, limpia, proxima, get taller() { return Y?.E?.info || null; }, set prueba(q) { Y?.E?.pon(q); } };
 })();

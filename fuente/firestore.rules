@@ -242,6 +242,25 @@ service cloud.firestore {
       allow get: if jefe();
     }
 
+    // Nico Premium: cada quien ve el suyo; solo el dueño lo activa. Borrarlo sí se puede, al borrar la cuenta
+    match /premium/{uid} {
+      allow read: if dentro() && yo() == uid || jefe();
+      allow create, update: if jefe() && nuevo().keys().hasOnly(['hasta', 'plan', 'apodo', 'correo', 't']) && nuevo().hasta is int && texto(nuevo().plan, 10) && texto(nuevo().apodo, 20) && texto(nuevo().correo, 200);
+      allow delete: if dentro() && yo() == uid || jefe();
+    }
+    // Pedidos de Premium: uno por persona, con su propio correo
+    match /pedidos/{uid} {
+      allow read, delete: if dentro() && yo() == uid || jefe();
+      allow create, update: if dentro() && yo() == uid && nuevo().keys().hasOnly(['plan', 'apodo', 'clave', 'correo', 't'])
+        && nuevo().plan.matches('^(mes|ano)$') && texto(nuevo().apodo, 20) && texto(nuevo().clave, 12)
+        && nuevo().correo == request.auth.token.email && nuevo().t == request.time;
+    }
+    // Precios y cómo pagar: los ve quien entra, los cambia el dueño
+    match /ajustes/premium {
+      allow get: if dentro();
+      allow write: if jefe() && nuevo().keys().hasOnly(['mes', 'ano', 'como']) && nuevo().mes is int && nuevo().mes > 0 && nuevo().ano is int && nuevo().ano > 0 && texto(nuevo().como, 600);
+    }
+
     // Reportes: cualquiera manda hasta diez al día y solo el dueño los lee
     match /reportes/{r} {
       allow create: if dentro() && r.matches('^[A-Za-z0-9]+_[0-9]+_[0-9]$') && r.split('_')[0] == yo()

@@ -141,13 +141,29 @@ window.Nube = {
   },
   // Reportes de "Algo está mal". El día y el número van en el nombre: las reglas dejan diez diarios por persona
   reporte: { manda: (r, n) => setDoc(doc(db, 'reportes', `${yo()}_${Math.floor(Date.now() / 864e5)}_${n}`), { ...r, estado: '', nuevo: true, t: serverTimestamp() }) },
+  // Nico Premium: la persona lo pide; solo quien cuida Nico lo activa desde el panel
+  premium: {
+    ver: async () => { const s = await getDoc(doc(db, 'premium', yo())); return s.exists() ? s.data() : null; },
+    ajustes: async () => { const s = await getDoc(doc(db, 'ajustes', 'premium')); return s.exists() ? s.data() : {}; },
+    pedido: async () => { const s = await getDoc(doc(db, 'pedidos', yo())); return s.exists() ? s.data() : null; },
+    pide: (d) => setDoc(doc(db, 'pedidos', yo()), { ...d, correo: auth.currentUser.email || '', t: serverTimestamp() }),
+    cancela: () => deleteDoc(doc(db, 'pedidos', yo()))
+  },
   // Lo usa panel/. Solo responde a quien tenga un documento con su uid en la colección duenos, que se crea a mano en la consola
   panel: {
     soy: async () => (await getDoc(doc(db, 'duenos', yo()))).exists(),
     resumen: async () => { const s = await getDoc(doc(db, 'panel', 'resumen')); return s.exists() ? JSON.parse(s.data().json) : null; },
     reportes: async (n = 60) => (await todos(query(collection(db, 'reportes'), orderBy('t', 'desc'), limit(n)))).map(d => ({ ...d.data(), id: d.id, t: d.data().t?.toMillis?.() || 0 })),
     estado: (id, estado) => updateDoc(doc(db, 'reportes', id), { estado }),
-    borra: (id) => deleteDoc(doc(db, 'reportes', id))
+    borra: (id) => deleteDoc(doc(db, 'reportes', id)),
+    pedidos: async () => (await todos(query(collection(db, 'pedidos'), orderBy('t', 'desc'), limit(100)))).map(d => ({ ...d.data(), uid: d.id, t: d.data().t?.toMillis?.() || 0 })),
+    premiums: async () => (await todos(query(collection(db, 'premium'), orderBy('hasta', 'desc'), limit(200)))).map(d => ({ ...d.data(), uid: d.id })),
+    busca: async (cod) => { const s = await getDoc(doc(db, 'codigos', cod)); return s.exists() ? s.data() : null; },
+    // suma días a lo que le quede y quita el pedido, todo junto
+    activa: (uid, dias, d) => terca(async (t) => { const r = doc(db, 'premium', uid), s = await t.get(r), h = Math.max(Date.now(), s.exists() ? s.data().hasta : 0) + dias * 864e5; t.set(r, { hasta: Math.round(h), plan: d.plan, apodo: d.apodo || '', correo: d.correo || s.data()?.correo || '', t: serverTimestamp() }); t.delete(doc(db, 'pedidos', uid)); return h; }),
+    quitaPremium: (uid) => deleteDoc(doc(db, 'premium', uid)),
+    quitaPedido: (uid) => deleteDoc(doc(db, 'pedidos', uid)),
+    precios: (d) => setDoc(doc(db, 'ajustes', 'premium'), d)
   },
   // Google pide confirmar la identidad antes de borrar
   // `alista` corre al abrir la hoja: así `confirma` abre la ventana de Google en el mismo toque (Safari la bloquea si hay espera antes).
@@ -162,6 +178,7 @@ window.Nube = {
     for (const a of await N.amigos.lista()) await N.amigos.quita(a.id);
     await borraTodo(await todos(collection(db, 'bloqueos', u.uid, 'a')));
     if (cod) await salta(() => deleteDoc(doc(db, 'codigos', cod)));
+    await salta(() => deleteDoc(doc(db, 'pedidos', u.uid))); await salta(() => deleteDoc(doc(db, 'premium', u.uid)));
     await deleteDoc(doc(db, 'perfiles', u.uid)); await deleteDoc(doc(db, 'usuarios', u.uid));
     try { await deleteUser(u); } catch (e) { vieja = true; throw e; }
   }
