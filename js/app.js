@@ -1296,7 +1296,8 @@ const titulo = () => {
   const r = h.getBoundingClientRect(), b = $('#top').getBoundingClientRect().bottom, c = Math.max(0, Math.min(1, (b + 8 - r.top) / Math.min(48, r.height)));
   document.documentElement.style.setProperty('--enc', c.toFixed(3)); $('#top').classList.toggle('mini', c > .6);
 };
-const cima = () => document.body.classList.toggle('cima', tab === 'ruta' && scrollY < innerHeight * .3); // arriba de Ruta no va el velo del menú
+// Arriba de Ruta no va el velo del menú, y la franja de la hora toma el color del cielo si la letra del teléfono se alcanza a leer
+const cima = () => { const h = new Date().getHours(), noche = h >= 19 || h < 6, si = tab === 'ruta' && scrollY < innerHeight * .3, c = si && noche === matchMedia('(prefers-color-scheme: dark)').matches ? noche ? '#0B1230' : h >= 16 ? '#FFB79A' : '#A9D6FF' : ''; document.body.classList.toggle('cima', si); document.documentElement.style.backgroundColor = document.body.style.backgroundColor = c; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = c || getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); };
 let cuadro = 0;
 addEventListener('scroll', () => { cuadro ||= requestAnimationFrame(() => { cuadro = 0; titulo(); cima(); }); }, { passive: true });
 
