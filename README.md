@@ -17,7 +17,7 @@ La mascota es un títere: las piezas están en `img/n/` y las poses en `js/dibuj
 
 Al publicar cambios, sube `V` en `sw.js` y los `?v=` de `index.html` al mismo número. La clave `nico:v2` guarda el avance de los usuarios: no la cambies.
 
-Es material de estudio. Los códigos arancelarios del curso México todavía no se revisan uno por uno contra la tarifa vigente.
+Es material de estudio. Las fracciones, las tasas y las subpartidas del curso México se compararon con la tarifa vigente el 1 de enero de 2027 (LIGIE, con los decretos del DOF hasta el 13-10-2026). Las tasas y las cuotas cambian: vuelve a revisarlas cuando salga un decreto.
 
 ## Movimiento
 `js/anim.js` y `css/anim.css` siguen 19 reglas:
@@ -35,7 +35,7 @@ Es material de estudio. Los códigos arancelarios del curso México todavía no 
 - `js/pedimento.js`: simulador de pedimento. Claves del Anexo 22 de las RGCE 2026. Está simplificado.
 - `js/taller.js`: enseña el pedimento parte por parte antes del simulador, y la ayuda de cada campo.
 - `avisos/*.ics`: recordatorio diario para el calendario, uno por cada media hora.
-- `fuente/firestore.rules`: reglas de Firestore. Se pegan a mano en la consola de Firebase; subirlas al repo no las activa.
+- `fuente/firestore.rules`: reglas de Firestore. Subirlas al repo no las activa: corre Actions > "Publicar reglas", que primero las prueba y solo publica si todo pasa.
 - `js/barco.js`: el barco de los exámenes. Un contenedor por examen aprobado, en orden de carga.
 - Amigos, perfiles y chat: `js/app.js` y `fuente/nube.js`. No hay tiempo real: el chat abierto pregunta cada 3.5 s, y cada 12 s si nadie escribe, para no gastar la cuota gratis.
 
