@@ -4,7 +4,7 @@
 import { initializeApp } from 'firebase/app';
 import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, reauthenticateWithPopup, signOut, deleteUser } from 'firebase/auth';
 import { getMessaging, isSupported, onRegistered, register, unregister } from 'firebase/messaging';
-import { getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, collection, query, where, orderBy, limit, limitToLast, runTransaction, deleteDoc, serverTimestamp, FieldPath, deleteField } from 'firebase/firestore/lite';
+import { getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, collection, query, where, orderBy, limit, limitToLast, getCount, runTransaction, deleteDoc, serverTimestamp, FieldPath, deleteField } from 'firebase/firestore/lite';
 
 const app = initializeApp({
   apiKey: 'AIzaSyCQ7CwbDH6o8my8Cv2ktxPEYlpIodf36Pc', authDomain: 'nico-817dc.firebaseapp.com', projectId: 'nico-817dc',
@@ -17,6 +17,9 @@ google.setCustomParameters({ prompt: 'select_account' });
 const G = (c) => doc(db, 'grupos', c), MI = (c, u = auth.currentUser.uid) => doc(db, 'grupos', c, 'miembros', u);
 const codigo = () => { const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; return [...crypto.getRandomValues(new Uint8Array(8))].map(n => L[n % L.length]).join(''); };
 const SA = (c) => doc(db, 'salones', c), AL = (c, u = auth.currentUser.uid) => doc(db, 'salones', c, 'alumnos', u), ALS = (c) => collection(db, 'salones', c, 'alumnos');
+const BA = (g, s) => doc(db, 'grupos', g, 'barco', String(s)), LA = (c, l) => doc(db, 'torneos', c, 'lados', l), barco0 = (s) => ({ s, t: 0, z: 3, m: {}, r: '', l: '', u: '' });
+// si alguien más cargó al mismo tiempo, el total ya no cuadra y las reglas lo rechazan: se lee otra vez y se repite
+const terca = async (f) => { for (let i = 0; ; i++) try { return await runTransaction(db, f); } catch (e) { if (i > 2 || !/permission|aborted|precondition/.test(e.code)) throw e; await new Promise(r => setTimeout(r, 150 + Math.random() * 400 * (i + 1))); } };
 const par = (o) => [auth.currentUser.uid, o].sort(), yo = () => auth.currentUser.uid, MS = (ruta) => collection(db, ...ruta.split('/'), 'mensajes');
 const todos = async (q) => (await getDocs(q)).docs, borraTodo = async (L) => { for (const d of L) await deleteDoc(d.ref); };
 // Clave pública de Web Push. La privada se queda en Firebase.
@@ -50,8 +53,40 @@ window.Nube = {
     ver: async (c) => { const s = await getDoc(G(c)); return s.exists() ? { nombre: s.data().nombre, dueno: s.data().dueno } : null; },
     publica: (c, m) => setDoc(MI(c), { ...m, t: serverTimestamp() }),
     lista: async (c) => (await getDocs(collection(db, 'grupos', c, 'miembros'))).docs.map(d => ({ ...d.data(), uid: d.id, t: 0 })),
-    // al salir se van también tus mensajes
-    saca: async (c, u) => { if (!u || u === yo()) await borraTodo(await todos(query(MS('grupos/' + c), where('de', '==', yo())))); await deleteDoc(MI(c, u)); }
+    // al salir se van también tus mensajes y tu renglón del barco
+    saca: async (c, u) => { await window.Nube.torneo.baja(c, u || yo()); if (!u || u === yo()) await borraTodo(await todos(query(MS('grupos/' + c), where('de', '==', yo())))); await deleteDoc(MI(c, u)); }
+  },
+  // Torneo semanal: el barco del grupo es un solo documento, así todo el grupo se lee de un jalón. El rival solo ve torneos/C/lados (fuente/firestore.rules)
+  torneo: {
+    ver: async (g, s) => { const d = await getDoc(BA(g, s)); return d.exists() ? d.data() : null; },
+    rival: async (c, l) => { const d = await getDoc(LA(c, l === 'a' ? 'b' : 'a')); return d.exists() ? d.data() : null; },
+    mira: async (c) => { const d = await getDoc(doc(db, 'torneos', c)); return d.exists() ? { s: d.data().s, n: d.data().n } : null; },
+    // f: {n, a, f, k}. z: cuántas personas cuentan para la meta; nunca baja. Devuelve cómo quedó el barco
+    carga: (g, s, nombre, f, z) => terca(async (t) => {
+      const d = await t.get(BA(g, s)), v = d.exists() ? d.data() : barco0(s), antes = v.m[yo()]?.n || 0, m = { ...v.m, [yo()]: { ...f, n: Math.max(antes, f.n) } };
+      const b = { ...v, m, u: '', t: v.t + m[yo()].n - antes, z: Math.min(100, Math.max(v.z, z, Object.keys(m).length)) };
+      t.set(BA(g, s), b); if (v.r) t.set(LA(v.r, v.l), { n: nombre, t: b.t, z: b.z }); return b;
+    }),
+    // quien reta es el lado a y quien acepta es el b
+    entra: (g, s, nombre, z, c) => terca(async (t) => {
+      const k = c || codigo(), l = c ? 'b' : 'a', d = await t.get(BA(g, s)), b = { ...(d.exists() ? d.data() : { ...barco0(s), z: Math.min(100, Math.max(3, z)) }), r: k, l };
+      if (!c) t.set(doc(db, 'torneos', k), { s, n: nombre, creado: serverTimestamp() });
+      t.set(doc(db, 'torneos', k, 'llaves', l), { g }); t.set(BA(g, s), b); t.set(LA(k, l), { n: nombre, t: b.t, z: b.z }); return b;
+    }),
+    cancela: (g, s, c) => terca(async (t) => { const d = await t.get(BA(g, s)), b = { ...d.data(), r: '', l: '' }; t.set(BA(g, s), b); t.delete(LA(c, 'a')); t.delete(doc(db, 'torneos', c, 'llaves', 'a')); t.delete(doc(db, 'torneos', c)); return b; }),
+    // quita a una persona de todos los barcos del grupo. Si la semana ya cerró, sus cajas se quedan sin nombre
+    baja: async (g, u) => {
+      let L = []; try { L = (await todos(collection(db, 'grupos', g, 'barco'))).filter(d => d.data().m[u]); } catch (e) { if (!/permission/.test(e.code)) throw e; }
+      for (const x of L) await terca(async (t) => {
+        const d = await t.get(x.ref), v = d.exists() && d.data(); if (!v?.m?.[u]) return; const m = { ...v.m }, abierta = Date.now() < v.s * 864e5 + 7344e5, n = v.r && abierta && (await t.get(G(g))).data().nombre; delete m[u];
+        const b = { ...v, m, u: u === yo() ? '' : u, t: v.t - (abierta ? v.m[u].n : 0), z: abierta ? Math.max(3, Object.keys(m).length, v.z - 1) : v.z };
+        t.set(x.ref, b); if (n) t.set(LA(v.r, v.l), { n, t: b.t, z: b.z });
+      });
+    },
+    // cuántas personas practicaron desde ese lunes: la cuenta la hace Firebase y cuesta una lectura, no una por persona
+    cuantos: async (g, desde) => (await getCount(query(collection(db, 'grupos', g, 'miembros'), where('semana', '>=', desde)))).data().count,
+    // los barcos de hace más de tres semanas se borran
+    limpia: async (g, s) => { for (const d of await todos(query(collection(db, 'grupos', g, 'barco'), where('s', '<', s - 21)))) await deleteDoc(d.ref); }
   },
   // Salones: quien lo crea lee a todos; cada alumno solo su renglón. avance, temas y entregas van en texto corto para que las reglas revisen su forma
   salon: {

@@ -66,6 +66,12 @@ Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`
 - Solo dibuja cuando algo se mueve. Todo lo quieto se junta en una malla.
 - `js/tres.js` es three.js (MIT) recortado. Se compila de `fuente/tres.js` con esbuild y se carga al abrir Ruta. Sin WebGL queda solo Nico con el texto.
 
+## Torneo semanal
+`js/torneo.js` y `css/torneo.css`: el barco del grupo y la carrera contra otro grupo. Una caja son 10 puntos de la semana, la meta son 5 cajas por persona y gana quien complete más de su meta.
+- El barco es un documento por semana con un renglón por persona: abrir la pantalla cuesta una lectura, no una por persona. Las reglas obligan a que el total se mueva lo mismo que tu renglón.
+- El código de un grupo permite entrar a él, así que nunca va en `torneos/` a la vista: vive en `llaves`, que nadie puede leer.
+- Los puntos los manda cada teléfono: las reglas limitan (30 cajas por persona a la semana), pero no impiden que alguien invente sus propias cajas.
+
 ## Nico Panel y reportes
 
 - `panel/` es otra app, con su propio ícono. Solo abre datos para quien tenga un documento con su uid en la colección `duenos` de Firestore, que se crea a mano en la consola. Su `?v=` también se sube en cada versión.

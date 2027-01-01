@@ -71,6 +71,11 @@ service cloud.firestore {
       }
     }
 
+    // Semana del torneo: s es su lunes en días desde 1970. Hay margen por zona horaria y el lunes siguiente entran las cajas del domingo
+    function empezo(s) { return request.time.toMillis() > s * 86400000 - 50400000; }
+    function enSemana(s) { return empezo(s) && request.time.toMillis() < s * 86400000 + 648000000; }
+    function enPlazo(s) { return empezo(s) && request.time.toMillis() < s * 86400000 + 734400000; }
+
     // Grupos: hay que tener el código; no se pueden listar
     match /grupos/{g} {
       function miembro() { return exists(/databases/$(database)/documents/grupos/$(g)/miembros/$(yo())); }
@@ -95,6 +100,83 @@ service cloud.firestore {
         allow read: if dentro() && miembro();
         allow create: if dentro() && miembro() && mensaje();
         allow delete: if dentro() && miembro() && (resource.data.de == yo() || dueno() == yo());
+      }
+
+      // Barco de la semana: un documento por semana con un renglón por persona. El id es el lunes, en días desde 1970.
+      // t (total) solo puede moverse lo mismo que tu renglón; z (personas) fija la meta; r y l dicen qué torneo y qué lado le toca.
+      match /barco/{b} {
+        function barcoBien() {
+          return nuevo().keys().hasOnly(['s', 't', 'z', 'm', 'r', 'l', 'u'])
+            && nuevo().s is int && nuevo().s % 7 == 4 && b == string(nuevo().s)
+            && nuevo().m is map && nuevo().t is int && nuevo().t >= 0
+            && nuevo().z is int && nuevo().z >= 3 && nuevo().z <= 100 && nuevo().z >= nuevo().m.size();
+        }
+        function filaBien(f) {
+          return f.keys().hasOnly(['n', 'a', 'f', 'k']) && f.n is int && f.n > 0 && f.n <= 30
+            && texto(f.a, 20) && texto(f.f, 20) && texto(f.k, 10);
+        }
+        function llevaba(u) { return u in resource.data.m ? resource.data.m[u].n : 0; }
+        function cambia(campos) { return nuevo().diff(resource.data).affectedKeys().hasOnly(campos); }
+        function soloFila(u) { return nuevo().m.diff(resource.data.m).affectedKeys().hasOnly([u]); }
+        function sinReto() { return nuevo().r == '' && nuevo().l == ''; }
+        function reta() {
+          return dueno() == yo() && enSemana(nuevo().s)
+            && getAfter(/databases/$(database)/documents/torneos/$(nuevo().r)/llaves/$(nuevo().l)).data.g == g;
+        }
+        // quién se baja: tú, o a quien saca el dueño. Ya cerrada la semana, las cajas se quedan sin nombre para no cambiar el resultado
+        function baja(u) {
+          return u in resource.data.m && !(u in nuevo().m) && soloFila(u)
+            && (nuevo().t == resource.data.t - llevaba(u) || (nuevo().t == resource.data.t && !enPlazo(nuevo().s)))
+            && (nuevo().z == resource.data.z || nuevo().z == resource.data.z - 1);
+        }
+
+        allow read: if dentro() && miembro();
+        allow create: if dentro() && miembro() && barcoBien() && enPlazo(nuevo().s) && nuevo().u == ''
+          && (nuevo().m.size() == 0 ? nuevo().t == 0 : nuevo().m.size() == 1 && filaBien(nuevo().m[yo()]) && nuevo().t == nuevo().m[yo()].n)
+          && (sinReto() || reta());
+        allow update: if dentro() && miembro() && barcoBien() && enPlazo(nuevo().s) && cambia(['t', 'z', 'm', 'u']) && nuevo().u == ''
+          && soloFila(yo()) && filaBien(nuevo().m[yo()]) && nuevo().m[yo()].n >= llevaba(yo())
+          && nuevo().t == resource.data.t + nuevo().m[yo()].n - llevaba(yo()) && nuevo().z >= resource.data.z;
+        allow update: if dentro() && barcoBien() && cambia(['r', 'l']) && dueno() == yo()
+          && (sinReto() || (resource.data.r == '' && reta()));
+        allow update: if dentro() && miembro() && barcoBien() && cambia(['t', 'z', 'm', 'u']) && nuevo().u == '' && baja(yo());
+        allow update: if dentro() && barcoBien() && cambia(['t', 'z', 'm', 'u']) && texto(nuevo().u, 128) && dueno() == yo() && baja(nuevo().u);
+        allow delete: if dentro() && miembro() && request.time.toMillis() > resource.data.s * 86400000 + 1814400000;
+      }
+    }
+
+    // Torneo entre dos grupos. Lo público (torneos/CODIGO) es el nombre de quien reta. El código de cada grupo vive en llaves,
+    // que nadie puede leer: solo lo usan estas reglas. lados trae lo único que ve el rival: nombre, personas y total.
+    match /torneos/{c} {
+      function llave(l) { return get(/databases/$(database)/documents/torneos/$(c)/llaves/$(l)).data.g; }
+      function llaveTras(l) { return getAfter(/databases/$(database)/documents/torneos/$(c)/llaves/$(l)).data.g; }
+      function elGrupo(x) { return get(/databases/$(database)/documents/grupos/$(x)).data; }
+      function soyDe(x) { return exists(/databases/$(database)/documents/grupos/$(x)/miembros/$(yo())); }
+      function sinRival() { return !exists(/databases/$(database)/documents/torneos/$(c)/llaves/b); }
+      function retador() { return elGrupo(llave('a')).dueno == yo(); }
+
+      allow get: if dentro();
+      allow create: if dentro() && c.matches('^[A-Z2-9]+$') && c.size() == 8
+        && nuevo().keys().hasOnly(['s', 'n', 'creado']) && nuevo().s is int && nuevo().s % 7 == 4 && enSemana(nuevo().s)
+        && nuevo().creado == request.time && elGrupo(llaveTras('a')).dueno == yo() && nuevo().n == elGrupo(llaveTras('a')).nombre;
+      allow delete: if dentro() && retador() && sinRival();
+
+      match /llaves/{l} {
+        function torneo() { return get(/databases/$(database)/documents/torneos/$(c)).data; }
+        allow create: if dentro() && l == 'a' && nuevo().keys().hasOnly(['g']) && nuevo().g is string
+          && !exists(/databases/$(database)/documents/torneos/$(c)) && elGrupo(nuevo().g).dueno == yo();
+        allow create: if dentro() && l == 'b' && nuevo().keys().hasOnly(['g']) && nuevo().g is string
+          && enSemana(torneo().s) && nuevo().g != llave('a') && elGrupo(nuevo().g).dueno == yo();
+        allow delete: if dentro() && l == 'a' && retador() && sinRival();
+      }
+      match /lados/{l} {
+        function semana() { return string(getAfter(/databases/$(database)/documents/torneos/$(c)).data.s); }
+        function suBarco() { return getAfter(/databases/$(database)/documents/grupos/$(llaveTras(l))/barco/$(semana())).data; }
+        allow get: if dentro() && (soyDe(llave('a')) || soyDe(llave('b')));
+        allow create, update: if dentro() && nuevo().keys().hasOnly(['n', 't', 'z']) && soyDe(llaveTras(l))
+          && suBarco().r == c && suBarco().l == l && nuevo().t == suBarco().t && nuevo().z == suBarco().z
+          && nuevo().n == elGrupo(llaveTras(l)).nombre;
+        allow delete: if dentro() && l == 'a' && retador() && sinRival();
       }
     }
 
