@@ -21,6 +21,7 @@ const BA = (g, s) => doc(db, 'grupos', g, 'barco', String(s)), LA = (c, l) => do
 // si alguien más cargó al mismo tiempo, el total ya no cuadra y las reglas lo rechazan: se lee otra vez y se repite
 const terca = async (f) => { for (let i = 0; ; i++) try { return await runTransaction(db, f); } catch (e) { if (i > 2 || !/permission|aborted|precondition/.test(e.code)) throw e; await new Promise(r => setTimeout(r, 150 + Math.random() * 400 * (i + 1))); } };
 const par = (o) => [auth.currentUser.uid, o].sort(), yo = () => auth.currentUser.uid, MS = (ruta) => collection(db, ...ruta.split('/'), 'mensajes');
+let vieja = true;
 const todos = async (q) => (await getDocs(q)).docs, borraTodo = async (L) => { for (const d of L) await deleteDoc(d.ref); };
 // Clave pública de Web Push. La privada se queda en Firebase.
 const VAPID = 'BHXbay2orTvBBHQd6Ziqkp6Gjb7RMOv0dIFEUUxRhIKGZCIUInh30iHNFca6mcLN9S_nBfzH9qDobfIuzgYj86o';
@@ -149,5 +150,19 @@ window.Nube = {
     borra: (id) => deleteDoc(doc(db, 'reportes', id))
   },
   // Google pide confirmar la identidad antes de borrar
-  borrar: async (grupos = [], cod = '', salones = []) => { const u = auth.currentUser; if (Date.now() - new Date(u.metadata.lastSignInTime) > 24e4) await reauthenticateWithPopup(u, google); for (const c of grupos) await window.Nube.grupo.saca(c); for (const s of salones) await window.Nube.salon[s.mio ? 'borra' : 'saca'](s.c); if (cod) { for (const a of await window.Nube.amigos.lista()) await window.Nube.amigos.quita(a.id); await borraTodo(await todos(collection(db, 'bloqueos', u.uid, 'a'))); await deleteDoc(doc(db, 'codigos', cod)); await deleteDoc(doc(db, 'perfiles', u.uid)); } await deleteDoc(doc(db, 'usuarios', u.uid)); await deleteUser(u); }
+  // `alista` corre al abrir la hoja: así `confirma` abre la ventana de Google en el mismo toque (Safari la bloquea si hay espera antes).
+  // Se usa la hora de esta sesión (authTime); lastSignInTime cambia al entrar en otro teléfono
+  alista: async () => { vieja = true; const t = await auth.currentUser.getIdTokenResult(); vieja = Date.now() - Date.parse(t.claims.auth_time ? t.authTime : 0) > 18e4; },
+  confirma: async () => { if (vieja) { await reauthenticateWithPopup(auth.currentUser, google); vieja = false; } },
+  // Se puede repetir si se cortó a la mitad: lo que ya no está o no es tuyo se salta
+  borrar: async (grupos = [], cod = '', salones = []) => {
+    const u = auth.currentUser, N = window.Nube, salta = async (f, luego) => { try { await f(); } catch (e) { if (!/permission|not-found/.test(e?.code || '')) throw e; await luego?.(); } };
+    for (const c of grupos || []) await salta(() => N.grupo.saca(c), () => salta(() => deleteDoc(MI(c))));
+    for (const s of salones || []) await salta(() => N.salon[s.mio ? 'borra' : 'saca'](s.c));
+    for (const a of await N.amigos.lista()) await N.amigos.quita(a.id);
+    await borraTodo(await todos(collection(db, 'bloqueos', u.uid, 'a')));
+    if (cod) await salta(() => deleteDoc(doc(db, 'codigos', cod)));
+    await deleteDoc(doc(db, 'perfiles', u.uid)); await deleteDoc(doc(db, 'usuarios', u.uid));
+    try { await deleteUser(u); } catch (e) { vieja = true; throw e; }
+  }
 };
