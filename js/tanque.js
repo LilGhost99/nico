@@ -1,6 +1,6 @@
 /* Tanque de diésel y Nico Premium.
-   Cada lección nueva gasta un litro al terminarla. El tanque amanece lleno; repasar o practicar regresa un litro. No gastan: la primera parada de cada curso, los exámenes, los repasos ni equivocarse.
-   S.tan = { d: día, g: gastados, r: recargados }. Premium vive en premium/{uid}: solo lo escribe quien cuida Nico, desde el panel. En el teléfono queda una copia en <KEY>:prem. */
+   Cada lección nueva gasta un litro al terminarla. El tanque amanece lleno; no hay forma de recargarlo el mismo día. No gastan: la primera parada de cada curso, los exámenes, los repasos ni equivocarse.
+   S.tan = { d: día, g: gastados, r: recargados (ya no se usa; se respeta lo que alguien traía de ese día) }. Premium vive en premium/{uid}: solo lo escribe quien cuida Nico, desde el panel. En el teléfono queda una copia en <KEY>:prem. */
 window.TANQUE = (() => {
   const LLENO = 5, EXAMENES = 1, PRECIO = { mes: 49, ano: 349, como: '' };
   let X, $, $$, esc, aj = null, visto = 0, luego = null;
@@ -13,7 +13,6 @@ window.TANQUE = (() => {
   // dos teléfonos: manda el día más nuevo; si es el mismo, lo más gastado y lo más recargado
   const une = (a, b) => !a ? b : !b ? a : a.d !== b.d ? (a.d > b.d ? a : b) : { d: a.d, g: Math.max(a.g, b.g), r: Math.max(a.r, b.r) };
   const gasta = (ui) => { if (premium() || ui === 0 || !quedan()) return 0; const t = hoy(); X.S.tan = { ...t, g: t.g + 1 }; return -1; };
-  const llena = () => { if (premium() || quedan() >= LLENO) return 0; const t = hoy(); X.S.tan = { ...t, r: t.r + 1 }; return 1; };
   const deja = (ui, n, hecha) => premium() || ui === 0 || n === 6 || hecha || quedan() > 0;
   const examenes = () => (X.S.exs || []).filter(e => e.d === X.key()).length;
   const dejaExamen = () => premium() || examenes() < EXAMENES;
@@ -32,7 +31,7 @@ window.TANQUE = (() => {
   const abre = (motivo) => {
     const p = premium(), q = quedan();
     if (p) { X.sheet(`<div class="tq">${medidor(q, 1)}<h2>Tanque sin límite</h2><p>Eres Premium hasta el ${fecha(hasta())}. No se renueva solo.</p></div><button class="btn" id="tl">Listo</button><button class="btn sec" id="tp">Ver mi Premium</button>`); aguja(0); $('#tl').onclick = X.closeSheet; $('#tp').onclick = () => vende(); return; }
-    X.sheet(`<div class="tq">${medidor(q)}<h2>${q ? q === LLENO ? 'Tanque lleno' : `Te ${q === 1 ? 'queda 1 litro' : `quedan ${q} litros`}` : 'Te quedaste sin diésel'}</h2><p>${q ? `Cada lección nueva gasta un litro.${q < LLENO ? ` Se llena solo en ${falta()}.` : ' Cada día amanece lleno.'}` : `Tu racha y tu avance siguen igual. El tanque se llena solo en ${falta()}.`}</p></div><ul class="tqr"><li>Repasar y practicar no gasta: te regresa un litro.</li><li>Equivocarte no gasta. Los exámenes tampoco.</li></ul>${q < LLENO ? '<button class="btn" id="tr">Repasar y cargar un litro</button>' : '<button class="btn" id="tl">Listo</button>'}<button class="btn sec" id="tp">Nico Premium</button>`);
+    X.sheet(`<div class="tq">${medidor(q)}<h2>${q ? q === LLENO ? 'Tanque lleno' : `Te ${q === 1 ? 'queda 1 litro' : `quedan ${q} litros`}` : 'Te quedaste sin diésel'}</h2><p>${q ? `Cada lección nueva gasta un litro.${q < LLENO ? ` Se llena solo en ${falta()}.` : ' Cada día amanece lleno.'}` : `Tu racha y tu avance siguen igual. El tanque se llena solo en ${falta()}.`}</p></div><ul class="tqr"><li>Repasar y practicar no gasta.</li><li>Equivocarte no gasta. Los exámenes tampoco.</li></ul>${q ? '<button class="btn" id="tl">Listo</button><button class="btn sec" id="tp">Nico Premium</button>' : '<button class="btn" id="tp">Seguir hoy con Premium</button><button class="btn sec" id="tr">Repasar mientras</button>'}`);
     aguja(motivo === 'seco' ? .2 : 0); if ($('#tl')) $('#tl').onclick = X.closeSheet; if ($('#tr')) $('#tr').onclick = () => { X.closeSheet(); X.repasa(); }; $('#tp').onclick = () => vende();
   };
 
@@ -74,7 +73,7 @@ window.TANQUE = (() => {
   const olvida = () => { X.pon(CP()); X.pon(CQ()); X.pon(CF()); visto = 0; clearInterval(luego); luego = null; };
   const fila = () => `<button class="tqf" id="tqf"><span>${GOTA}</span><span><b>Nico Premium</b><small>${premium() ? `Activo hasta el ${fecha(hasta())}` : json(CQ()) ? 'Tu pedido está en camino' : 'Tanque y exámenes sin límite'}</small></span></button>`;
   const conecta = () => { if ($('#tqf')) $('#tqf').onclick = () => vende(); if ($('#ta0')) $('#ta0').onclick = () => abre(); };
-  const fin = (d) => d ? `<p class="tqn">${GOTA}<span>${d > 0 ? `Recuperaste un litro. Tienes ${quedan()} de ${LLENO}.` : quedan() ? `Te ${quedan() === 1 ? 'queda 1 litro' : `quedan ${quedan()} litros`} de diésel.` : 'Era tu último litro. Repasa para cargar otro.'}</span></p>` : '';
+  const fin = (d) => d ? `<p class="tqn">${GOTA}<span>${quedan() ? `Te ${quedan() === 1 ? 'queda 1 litro' : `quedan ${quedan()} litros`} de diésel.` : 'Era tu último litro de hoy. Mañana amanece lleno.'}</span></p>` : '';
   const prueba = (k) => { if (k === 'seco') X.S.tan = { d: X.key(), g: LLENO, r: 0 }; else X.pon(CP(), premium() ? null : JSON.stringify({ u: 'dev', h: Date.now() + 31 * 864e5 })); };
-  return { usa, une, premium, quedan, gasta, llena, deja, dejaExamen, boton, abre, vende, fiesta, sinc, olvida, fila, conecta, fin, prueba, LLENO };
+  return { usa, une, premium, quedan, gasta, deja, dejaExamen, boton, abre, vende, fiesta, sinc, olvida, fila, conecta, fin, prueba, LLENO };
 })();

@@ -151,7 +151,7 @@ Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`
 
 ## Tanque y Nico Premium
 - `js/premio.js`: la entrega. Sale una vez al abrir la app después de activar Premium; `<KEY>:premf` queda puesto hasta que se ve. Para verla: modo de prueba, botón de Premium.
-- `js/tanque.js`: cinco litros al día (`LLENO`), uno por lección nueva terminada; repasar regresa uno. No gastan la primera parada de cada curso, los exámenes ni los repasos. Un examen de práctica gratis al día (`EXAMENES`). Guarda `S.tan`.
+- `js/tanque.js`: cinco litros al día (`LLENO`), uno por lección nueva terminada; no se recarga hasta el día siguiente. No gastan la primera parada de cada curso, los exámenes ni los repasos. Un examen de práctica gratis al día (`EXAMENES`). Guarda `S.tan`.
 - Premium vive en `premium/{uid}` y solo lo escribe quien está en `duenos`, desde `panel/` > Premium. La persona lo pide (`pedidos/{uid}`), paga fuera de la app con su clave y se activa a mano. Precios y forma de pago: `ajustes/premium`, también desde el panel.
 - El límite se revisa en el teléfono: alguien con conocimientos puede saltárselo. Para las tiendas hace falta su sistema de cobro y un servidor que confirme los pagos.
 - Condiciones: `terminos.html`. Pruebas: `t/tanque.py` y la sección premium de `.github/reglas-prueba.mjs`.
