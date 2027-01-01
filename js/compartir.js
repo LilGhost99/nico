@@ -144,7 +144,7 @@ window.COMPARTIR = (() => {
   let url = '';
   const abre = (o) => {
     const d = datos(o), g = guardado(), $ = (s) => document.querySelector('#sheet ' + s); let forma = g.f === 'c' ? 'c' : 'h', tono = hora(), nombre = !g.sin, archivo = null, vez = 0;
-    X.sheet(`<h2>${TIT[d.tipo]}</h2><div class="cp-marco"><img id="cpi" alt="" hidden></div><div class="cp-tonos" role="group" aria-label="Color del cielo">${Object.entries(TONOS).map(([k, t]) => `<button data-tono="${k}" aria-label="${t.n}" aria-pressed="${k === tono}" style="background:linear-gradient(${t.cielo[0]} 20%,${t.cielo[1]} 62%,${t.mar[1]} 62%)"></button>`).join('')}</div>
+    X.sheet(`<h2>${TIT[d.tipo] || d.tit}</h2><div class="cp-marco"><img id="cpi" alt="" hidden></div><div class="cp-tonos" role="group" aria-label="Color del cielo">${Object.entries(TONOS).map(([k, t]) => `<button data-tono="${k}" aria-label="${t.n}" aria-pressed="${k === tono}" style="background:linear-gradient(${t.cielo[0]} 20%,${t.cielo[1]} 62%,${t.mar[1]} 62%)"></button>`).join('')}</div>
       <div class="seg ${forma === 'c' ? 'der' : ''}" role="group" aria-label="Tamaño">${Object.entries(FORMAS).map(([k, f]) => `<button data-forma="${k}" aria-pressed="${k === forma}">${f.n}</button>`).join('')}</div>${d.apodo ? `<div class="set"><label for="cpn">Mostrar mi apodo</label><input type="checkbox" id="cpn" ${nombre ? 'checked' : ''}></div>` : ''}
       <div class="cp-pie"><p role="status" id="cpm" class="mut"></p><button class="btn" id="cps" disabled>Compartir</button></div>`);
     const img = $('#cpi'), bot = $('#cps'), di = (t) => { if (bot.isConnected) $('#cpm').textContent = t; };
@@ -184,5 +184,5 @@ window.COMPARTIR = (() => {
     const b = nodo('Compartir', o); b.classList.remove('chico'); b.setAttribute('aria-label', TIT[o.tipo]); go.parentElement.classList.add('two'); go.before(b);
   };
   const alGanar = (e, yo, rival) => { e.append(nodo('Compartir', { tipo: 'reto', yo, rival })); };
-  return { con: (x) => { X = x; }, boton, alFin, alGanar, abre, pinta, datos, TONOS, FORMAS, CARTEL, piezas: { K, TINTA, CUR, IOS, fuente, aprieta, escribe, criatura, abeja, pon } }; // piezas: las usa js/constancia.js
+  return { con: (x) => { X = x; }, boton, alFin, alGanar, abre, pinta, datos, TONOS, FORMAS, CARTEL, fondo: { cielo, ola, frente, reflejo }, piezas: { K, TINTA, CUR, IOS, fuente, aprieta, escribe, criatura, abeja, pon } }; // piezas: las usa js/constancia.js
 })();

@@ -123,6 +123,15 @@ Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`
 - Examen como en la escuela, examen de ubicación y retos viven en `js/app.js`, cada uno con su comentario.
 - Un reto viaja como mensaje de chat: `::reto|id|curso|semilla|unidades|aciertos|segundos`. La semilla arma las mismas preguntas en los dos teléfonos, así que los dos necesitan la misma versión de Nico. El resultado lo manda cada teléfono: no está protegido contra trampas.
 
+## El pasaporte
+
+`js/pasaporte.js`, `js/pasaporte-dibujos.js` y `css/pasaporte.css`. Cada examen de unidad aprobado deja un sello por poner; la persona lo estampa con el dedo o con el botón.
+
+- **Agregar una unidad:** su dibujo en `D`, su dato con fuente en `DATO` (los dos en `pasaporte-dibujos.js`) y su contorno y tinta en `SELLO`. Los datos se comprobaron en enero de 2027; si cambias uno, compruébalo y pon el año si la cifra cambia.
+- Sale después del resultado del examen, al tocar Continuar, y luego arranca el viaje. Si ese día también toca carga del álbum, constancia o recorrido, el sello espera: queda una marca en Perfil, una tarjeta en Ruta y el letrero del planeta.
+- `S.pas.f` es la fecha real de cada examen y solo existe desde esta versión: los sellos de antes dicen el número de parada, sin fecha inventada. `S.pas.p` dice cuáles ya se pusieron.
+- No es un documento: sin escudos, nacionalidad, número ni firma, y la primera hoja lo dice. No quites eso.
+
 ## La constancia
 
 `js/constancia.js` y `css/constancia.css`. Sale al terminar un curso: todas las lecciones hechas y los exámenes en 80 o más; lo saltado no cuenta. `SABE` resume la meta de cada unidad en el mismo orden: si cambia una meta o se agrega una unidad, cambia su renglón. La fecha real se guarda en `S.cons.f` al pasar el último examen. Siempre lleva el aviso de que no es un documento oficial, sin folio ni firma, y en modo de prueba dice que es una muestra: no quites eso.
