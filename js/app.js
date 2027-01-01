@@ -11,16 +11,16 @@ document.body.insertAdjacentHTML('afterbegin', D.defs);
 
 /* ---------- datos ---------- */
 const METAS_US = ['Presentarte y contestar a un comprador en inglés.', 'Hablar de precio, pago y descuentos.', 'Elegir el Incoterm y explicarlo.', 'Nombrar y revisar los documentos de un embarque.', 'Avisar de un retraso y hablar de demoras.', 'Entender qué pasa al cruzar el puente.', 'Saber quién declara y qué pide la aduana de Estados Unidos.', 'Describir un producto para clasificarlo allá.', 'Explicar si tu producto califica para el T-MEC.', 'Calcular cuánto cuesta poner el producto en Estados Unidos.', 'Saber qué agencia revisa tu producto.', 'Resolver reclamos y contestar cartas de la aduana.'];
-const POR_US = ['Desde aquí le escribes tu primer correo a un cliente de Estados Unidos.', 'Primera parada hacia el norte: negocias el precio.', 'Acuerdas quién paga el flete y quién corre el riesgo.', 'Juntas los documentos que van a viajar con tu carga.', 'Tu carga sale en tráiler y aprendes a avisar de una demora.', 'La última ciudad mexicana antes del puente: toca cruzar.', 'Ya estás del otro lado. Ahora mandan las reglas de allá.', 'Revisas qué código le toca a tu producto en Estados Unidos.', 'Compruebas el origen para que tu cliente no pague arancel.', 'Paras a hacer cuentas: cuánto cuesta de verdad.', 'Revisas etiquetas y permisos antes de entregar.', 'Llegas con tu cliente y resuelves lo que salga.'];
+const POR_US = ['Desde aquí le escribes tu primer correo a un cliente de Estados Unidos.', 'Uno de los puertos con más carga de Estados Unidos. Tu comprador está aquí y negocias el precio.', 'Por aquí los barcos pasan de un océano al otro. Acuerdas quién paga el flete y quién corre el riesgo.', 'Aquí están las oficinas de CBP, la aduana de Estados Unidos. Juntas los documentos que van a viajar con tu carga.', 'Uno de los puertos con más contenedores de Estados Unidos. Cuando se llena hay demoras, y aprendes a avisar.', 'La última ciudad mexicana antes del puente: toca cruzar.', 'Puerta de entrada de mucha mercancía de América Latina. Ahora mandan las reglas de allá.', 'Aquí trabajan los especialistas de CBP que responden qué código le toca a un producto.', 'Un puente la une con Canadá y por él cruzan muchas autopartes. Compruebas el origen para que tu cliente no pague arancel.', 'Cruce de trenes de carga de todo el país. Haces cuentas: cuánto cuesta de verdad.', 'Por el Misisipi sale mucho grano al mundo. Revisas etiquetas y permisos antes de entregar.', 'Uno de los aeropuertos de carga más activos del mundo. Tu envío se atora y lo resuelves.'];
 const usUnits = window.CURSO.map((u, i) => ({ ...u, goal: METAS_US[i], por: POR_US[i] }));
 const low = (t) => t[0].toLowerCase() + t.slice(1);
 const cap = (t) => t[0].toUpperCase() + t.slice(1);
 const CURSOS = {
   mx: { n: 'México', c: 'México', sub: 'Clasificación arancelaria y aduanas', d: 'En español y desde cero. Aprendes a clasificar mercancía, calcular contribuciones y seguir un pedimento.', units: CURSO_MX, fin: 'Pachuca', fuentes: FUENTES_MX,
     stops: [['caja', 'Conceptos 1', '4 conceptos nuevos'], ['caja', 'Conceptos 2', '4 conceptos nuevos'], ['caja', 'Conceptos 3', '4 conceptos nuevos'], ['frase', 'Completa', 'Frases y procesos'], ['foco', 'Cómo funciona', 'Situaciones reales'], ['etiqueta', 'Clasifica', 'Productos de verdad'], ['sello', 'Examen', 'Pasa con 80%']] },
-  ley: { n: 'Legislación Aduanera', c: 'México', sub: 'La ley, artículo por artículo', d: 'Desde cero, aunque nunca hayas leído una ley. Primero te explico y luego practicas, con casos y su artículo.', units: CURSO_LEY, fin: 'Pachuca', fuentes: FUENTES_LEY,
+  ley: { n: 'Legislación Aduanera', corto: 'Legislación', c: 'México', sub: 'La ley, artículo por artículo', d: 'Desde cero, aunque nunca hayas leído una ley. Primero te explico y luego practicas, con casos y su artículo.', units: CURSO_LEY, fin: 'Pachuca', fuentes: FUENTES_LEY,
     stops: [['caja', 'Conceptos 1', '4 conceptos nuevos'], ['caja', 'Conceptos 2', '4 conceptos nuevos'], ['caja', 'Conceptos 3', '4 conceptos nuevos'], ['frase', 'Completa', 'Plazos y procesos'], ['foco', 'Cómo funciona', 'Situaciones reales'], ['chat', 'Resuelve el caso', 'Aplica la ley'], ['sello', 'Examen', 'Pasa con 80%']] },
-  us: { n: 'Estados Unidos', c: 'EE. UU.', sub: 'Importar allá, en inglés', d: 'Aprendes cómo se vende y se importa en Estados Unidos, junto con el inglés que se usa.', units: usUnits, fin: 'Chicago', fuentes: FUENTES,
+  us: { n: 'Estados Unidos', c: 'EE. UU.', sub: 'Importar allá, en inglés', d: 'Aprendes cómo se vende y se importa en Estados Unidos, junto con el inglés que se usa.', units: usUnits, fin: 'Anchorage', fuentes: FUENTES,
     stops: [['caja', 'Palabras 1', '4 palabras nuevas'], ['caja', 'Palabras 2', '4 palabras nuevas'], ['caja', 'Palabras 3', '4 palabras nuevas'], ['frase', 'Frases', 'Arma y completa'], ['foco', 'Cómo funciona', 'Situaciones reales'], ['chat', 'Conversación', 'Contesta a un cliente'], ['sello', 'Examen', 'Pasa con 80%']] }
 };
 const espanol = (c, L) => L.flatMap((u, ui) => u.terms.map((t, i) => ({ c, id: u.id + ':' + i, ui, en: t[0], es: t[1], def: t[2], s: t[3].replace(/[[\]]/g, ''), gap: t[3].replace(/\[.+?\]/, '___'), x: t[4] })));
@@ -685,7 +685,7 @@ const bienvenida = () => {
     () => [`<h1>Una fácil para calentar</h1><p>${PRODUCTOS.llena('Compras {mil} {p} en China y {los} traes a México.', pr)} ¿Qué estás haciendo?</p><div class="opts"><button class="opt cal">Importar</button><button class="opt cal">Exportar</button></div><p id="cx" role="status"></p>`, 'Siguiente'],
     ...(nueva1 ? [() => [`<h1>¿Por dónde empiezas?</h1><p>Si ya llevaste la materia, te puedo ubicar más adelante.</p><div class="opts"><button class="opt meta ubi" data-ub="0" aria-pressed="${!ub}"><b>Desde cero</b><span>Te explico todo, paso a paso</span></button><button class="opt meta ubi" data-ub="1" aria-pressed="${!!ub}"><b>Ya sé algo</b><span>8 preguntas y te digo dónde empezar</span></button></div>`, 'Siguiente']] : []),
     () => [`<h1>¿Cuánto quieres practicar al día?</h1><p>Una lección da de 10 a 15 puntos y dura unos cinco minutos.</p><div class="opts">${[[15, 'Tranquilo', '1 lección al día'], [30, 'Constante', '2 lecciones al día'], [50, 'Intenso', '4 lecciones al día']].map(([v, t, d]) => `<button class="opt meta" data-g="${v}" aria-pressed="${g === v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`, 'Empezar'],
-    ...(nueva1 ? [() => { const u = CURSOS[c].units[0]; return [`${MAQUETA.pinta({ id: 'intro', lugar: u.place, sig: 0, hechas: Array(7).fill(false), nico: bot('vuela'), cria: PRODUCTOS.dibuja(pr, 0), hora: new Date().getHours() })}<h1>${ub ? 'Primero veo cuánto sabes' : `Tu primera parada: ${esc(u.place)}`}</h1><p>${ub ? 'Son 8 preguntas, de fácil a difícil. Si no sabes una, elige "No lo sé". Al final te digo en qué parada empezar.' : 'Cada ciudad tiene 7 lecciones. Haz las 7 y tu carga viaja a la siguiente. Gírala con el dedo para ver el camino.'}</p>`, ub ? 'Hacer las 8 preguntas' : 'Empezar mi primera lección']; }] : [])
+    ...(nueva1 ? [() => { const u = CURSOS[c].units[0]; return [`${PLANETA.pinta({ curso: c, paradas: paradasDe(c, 1), act: 0, sig: 0, hechas: Array(7).fill(false), corto: 1, cria: PRODUCTOS.dibuja(pr, 0), hora: new Date().getHours() })}<h1>${ub ? 'Primero veo cuánto sabes' : `Tu primera parada: ${esc(u.place)}`}</h1><p>${ub ? 'Son 8 preguntas, de fácil a difícil. Si no sabes una, elige "No lo sé". Al final te digo en qué parada empezar.' : 'Cada ciudad tiene 7 lecciones. Haz las 7 y tu carga viaja a la siguiente. Gira el mundo con el dedo para ver tu ruta.'}</p>`, ub ? 'Hacer las 8 preguntas' : 'Empezar mi primera lección']; }] : [])
   ];
   const puntos = (i) => { const k = pag.indexOf(VIAJE), n = p < k ? p : p === k ? k + i : p + 4, T = pag.length + 4; return `<div class="puntos" role="img" aria-label="Paso ${n + 1} de ${T}">${Array.from({ length: T }, (_, x) => `<i class="${x <= n ? 'on' : ''}"></i>`).join('')}</div>`; };
   const pinta = (dir = 0) => {
@@ -703,7 +703,7 @@ const bienvenida = () => {
     $$('.ubi', stage).forEach(x => x.onclick = () => { ub = +x.dataset.ub; $$('.ubi', stage).forEach(y => y.setAttribute('aria-pressed', y === x)); });
     $$('.meta:not(.ubi)', stage).forEach(x => x.onclick = () => { g = +x.dataset.g; $$('.meta', stage).forEach(y => y.setAttribute('aria-pressed', y === x)); });
     $('#sig').onclick = () => { if (vj?.sig()) return; if (guardaP && !guardaP()) return; sale = $('.carta[aria-pressed=true] .cria', stage)?.getBoundingClientRect(); if (++p < pag.length) return pinta(1); vj?.fin(); S.intro = 1; S.goal = g; if (S.prod !== pr) ponProd(pr, ''); usar(c); save(); abierta = null; tab = 'ruta'; quit(); window.scrollTo(0, 0); const sigue = () => { if (lee('nico:tour')) { pista(); invitado(); } else recorrido(); }; if (ver) return sigue(); if (ub) return ubicacion(sigue); if (nueva1) return play(0, 0); sigue(); }; // el recorrido sale al terminar esa lección
-    const ver0 = nueva1 && p === pag.length - 1; if (ver0) { MAQUETA.usa(stage, { ir: () => $('#sig')?.click(), dice: i => i === 7 ? `Después: <b>${esc(CURSOS[c].units[1].place)}</b>` : i ? `La ${i + 1}: <b>${CURSOS[c].stops[i][1]}</b>` : `Empiezas aquí: <b>${CURSOS[c].stops[0][1]}</b>` }); $('#sig').insertAdjacentHTML('afterend', '<button class="btn sec" id="vapp">Primero ver la app</button>'); $('#vapp').onclick = () => { ver = true; $('#sig').click(); }; }
+    const ver0 = nueva1 && p === pag.length - 1; if (ver0) { PLANETA.usa(stage, { ir: () => $('#sig')?.click(), rotulo: (k, i) => k === 'parada' ? `<b>${esc(CURSOS[c].units[i].place)}</b><small>${esc(CURSOS[c].units[i].title)}</small>` : `<b>${CURSOS[c].stops[i][1]}</b><small>Lección ${i + 1} de 7</small>` }); $('#sig').insertAdjacentHTML('afterend', '<button class="btn sec" id="vapp">Primero ver la app</button>'); $('#vapp').onclick = () => { ver = true; $('#sig').click(); }; }
     if (copia) { stage.append(copia); copia.scrollTop = y; const o = { duration: 460, easing: 'cubic-bezier(.32,.72,0,1)' }; (A.go(copia, [{ transform: 'none', opacity: 1 }, { transform: `translateX(${dir * -30}%)`, opacity: 0 }], { ...o, fill: 'forwards' }) || {}).onfinish = () => copia.remove(); if (!enV) A.go($('.body', stage), [{ transform: `translateX(${dir * 100}%)` }, { transform: 'none' }], o); }
   };
   tapa(); pinta();
@@ -727,6 +727,9 @@ const elegirCarga = () => {
 };
 const cartaCarga = () => { const e = PRODUCTOS.etapa(pasadas(), CURSO.length); return `<section class="card micarga"><button class="esc t-${prod().color}" id="alb" aria-label="Abrir el álbum de cargas">${cria()}</button><div><h2>${esc(mote())}</h2><p>${prod().n}. ${PRODUCTOS.ETAPAS[e]}.</p><p class="mut">Álbum: ${ALBUM.cuantas()} de ${ALBUM.total}</p><button class="btn sec chico" id="camb">Cambiar</button></div></section>`; };
 // El mapa: una parada por unidad. La carga está en la primera que no has terminado.
+// paradas del planeta: cómo se llega a cada una. Sin dato: camión si está cerca, avión si está lejos
+const VIA = { m5: 'barco', m6: 'barco', m7: 'barco', m9: 'barco', u3: 'barco' };
+const paradasDe = (c, nueva) => CURSOS[c].units.map(u => ({ lugar: u.place, ok: !nueva && !!S.done[u.id + '-6'], via: VIA[u.id] || '' }));
 const viaje = () => {
   const N = CURSO.length, W = 92, h = here(), act = h ? h[0] : N - 1, X = i => 46 + i * W, Y = i => i % 2 ? 112 : 82, tramo = (a, b) => { let d = `M${X(a)} ${Y(a)}`; for (let i = a + 1; i <= b; i++) d += `C${X(i) - W / 2} ${Y(i - 1)} ${X(i) - W / 2} ${Y(i)} ${X(i)} ${Y(i)}`; return d; };
   return `<section class="mapa"><div class="mcab"><h2>El viaje de ${esc(mote())}</h2><p><b>Parada ${act + 1} de ${N}: ${esc(CURSO[act].place)}.</b> ${esc(CURSO[act].por)}</p></div>
@@ -1031,9 +1034,9 @@ const screens = {
     const [hl, ht] = hechas(S.curso), hora = new Date().getHours();
     // Nico: duerme de noche si ya cumpliste, se asusta si la racha está por perderse
     const pose = t >= S.goal ? (hora >= 21 || hora < 5 ? 'duerme' : 'ok') : S.streak && !t && hora >= 20 ? 'susto' : hl ? 'vuela' : 'caja';
-    return `<div class="wrap hoja"><section class="hero">${MAQUETA.pinta({ id: S.curso + (h ? h[0] : 'fin'), lugar: h ? u0.place : CURSO.at(-1).place, sig: h ? h[1] : -1, hechas: STOPS.map((_, k) => h ? !!S.done[lid(h[0], k)] : true), nico: bot(pose === 'caja' ? 'vuela' : pose), duerme: pose === 'duerme', cria: cria(), hora })}
-        <div class="ht"><p>${h ? `${hl ? '' : 'Empieza aquí. '}Parada ${h[0] + 1} de ${CURSO.length}, ${esc(u0.place)}` : 'Curso completo'}</p><h1>${h ? esc(u0.title) : 'Llegaste a tu tienda'}</h1><p class="meta-u">${h ? esc(u0.goal) : 'Ya hiciste todas las lecciones. Sigue con Repaso y Casos.'}</p>
-        ${h ? `<p class="cgl" id="cgl" role="status">${hl < 3 ? 'Gira la ciudad con el dedo.' : `${listas} de 7 lecciones hechas`}</p>` : ''}
+    return `<div class="wrap hoja"><section class="hero ${h ? '' : 'hfin'}">${PLANETA.pinta({ curso: S.curso, paradas: paradasDe(S.curso), act: h ? h[0] : CURSO.length - 1, sig: h ? h[1] : -1, hechas: STOPS.map((_, k) => h ? !!S.done[lid(h[0], k)] : true), cria: cria(), hora })}
+        <div class="ht"><div class="hnico">${bot(pose === 'caja' ? 'vuela' : pose)}</div><p>${h ? `${hl ? '' : 'Empieza aquí. '}Parada ${h[0] + 1} de ${CURSO.length}, ${esc(u0.place)}` : 'Curso completo'}</p><h1>${h ? esc(u0.title) : 'Llegaste a tu tienda'}</h1><p class="meta-u">${h ? esc(u0.goal) : 'Ya hiciste todas las lecciones. Sigue con Repaso y Casos.'}</p>
+        ${h ? `<div class="hpas" role="img" aria-label="${listas} de 7 lecciones hechas">${STOPS.map((_, k) => `<i class="${S.done[lid(h[0], k)] ? 'on' : k === h[1] ? 'va' : ''}"></i>`).join('')}</div>` : ''}
         <button class="btn hbtn" id="cont"><span>${h ? (S.done[lid(0, 0)] ? 'Continuar' : 'Empezar') : 'Ir a'}: <b>${h ? parada(...h)[1] : 'Repaso'}</b></span>${ic.ir}</button>${h ? '' : CONSTANCIA.boton()}</div></section>
       ${PLAN.carta()}
       <section id="tareas" hidden></section>
@@ -1178,7 +1181,7 @@ const wire = {
   ruta() {
     const h = here();
     $('#cont').onclick = () => h ? play(...h) : (tab = 'repaso', render());
-    MAQUETA.usa($('.hero'), { ir: () => $('#cont')?.click(), dice: i => !h ? (i === 7 ? '¡Recorriste todo el camino!' : i ? '' : '¡Curso completo!') : i === 7 ? (CURSO[h[0] + 1] ? `Después: <b>${esc(CURSO[h[0] + 1].place)}</b>` : 'Aquí termina tu viaje') : `${i === h[1] ? 'Vas aquí' : S.done[lid(h[0], i)] ? 'Lista' : 'Te falta'}: <b>${parada(h[0], i)[1]}</b>` });
+    PLANETA.usa($('.hero'), { ir: () => $('#cont')?.click(), toca: (k, i) => k === 'parada' ? verParada(i) : S.done[lid(h ? h[0] : CURSO.length - 1, i)] ? play(h ? h[0] : CURSO.length - 1, i) : 0, rotulo: (k, i) => { if (k === 'parada') return `<b>${esc(CURSO[i].place)}</b><small>${S.done[lid(i, 6)] ? 'Lista' : `Parada ${i + 1}`}: ${esc(CURSO[i].title)}</small>`; const ui = h ? h[0] : CURSO.length - 1, ya = S.done[lid(ui, i)]; return `<b>${parada(ui, i)[1]}</b><small>${ya ? 'Lista. Toca aquí para repetirla' : `Lección ${i + 1} de 7`}</small>`; } });
     if ($('#reto')) $('#reto').onclick = () => { if (ley()) { const t = ARTS.find(x => $('.reto p').textContent.endsWith(x[1])), o = take(ARTS.filter(x => x !== t), 3); return start({ q: [{ k: 'pick', h: '¿Qué artículo es?', phrase: t[1], a: 'Art. ' + t[0], o: mix([t, ...o]).map(x => 'Art. ' + x[0]), why: `Artículo ${t[0]}: ${low(t[1])}.` }], xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); } if (mx()) { const id = Object.keys(CLAS).find(k => $('.reto p').textContent === `Clasifica: ${low(CLAS[k].n)}`); return start({ q: M.clas(id, 3), xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); } const p = $('.reto p').textContent, r = RETOS.find(x => x[0] === p); start({ q: [mk.order(r[0], r[1])], xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); };
     nueva = 0; ALBUM.conecta(); PLAN.conecta(); SALON.tareas();
     if ($('#eli')) $('#eli').onclick = elegirCarga; if ($('#ubi')) $('#ubi').onclick = () => { sheet(`<div><h2>¿Dónde te conviene empezar?</h2><p>Son 8 preguntas, de fácil a difícil. Si no sabes una, elige "No lo sé". Así no te mando a un tema que todavía no viste.</p></div><button class="btn" id="uy">Empezar</button><button class="link" id="un">Mejor desde cero</button>`); $('#uy').onclick = () => { closeSheet(); ubicacion(); }; $('#un').onclick = () => { S.ubic = { ...S.ubic, [S.curso]: key() }; save(); closeSheet(); render(); }; };
@@ -1235,8 +1238,10 @@ const wire = {
 };
 let visto = null; // lo último que mostró la barra, para contar desde ahí
 const top = () => {
-  $('#top').innerHTML = `<div><button id="yo0" aria-label="Tu perfil">${avatar()}</button><strong id="tit" aria-hidden="true"></strong><button id="cu" aria-label="Cambiar de curso. Ahora: ${CURSOS[S.curso].n}"><b>${flag[S.curso]}${CURSOS[S.curso].n}${ic.abajo}</b><small>${CURSOS[S.curso].sub}</small></button><span title="Racha">${ic.fuego}<b></b></span><span title="Puntos">${ic.xp}<b></b></span><button id="ay0" aria-label="Ayuda">${ic.ayuda}</button></div>`;
-  $('#cu').onclick = elegir; $('#ay0').onclick = ayuda; $('#yo0').onclick = () => { if (tab !== 'yo') { tab = 'yo'; render(true); } else window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const ruta = tab === 'ruta';
+  $('#top').innerHTML = ruta ? `<div class="tdos"><button id="cu" class="pil" aria-label="Cambiar de curso. Ahora: ${CURSOS[S.curso].n}">${flag[S.curso]}<b>${CURSOS[S.curso].corto || CURSOS[S.curso].n}</b>${ic.abajo}</button><strong id="tit" aria-hidden="true"></strong><button id="ra0" class="pil" aria-label="Racha de ${S.streak} ${S.streak === 1 ? 'día' : 'días'}. Ver tu perfil"><span title="Racha">${ic.fuego}<b></b></span></button></div>`
+    : `<div><button id="yo0" aria-label="Tu perfil">${avatar()}</button><strong id="tit" aria-hidden="true"></strong><button id="cu" aria-label="Cambiar de curso. Ahora: ${CURSOS[S.curso].n}"><b>${flag[S.curso]}${CURSOS[S.curso].n}${ic.abajo}</b><small>${CURSOS[S.curso].sub}</small></button><span title="Racha">${ic.fuego}<b></b></span><span title="Puntos">${ic.xp}<b></b></span><button id="ay0" aria-label="Ayuda">${ic.ayuda}</button></div>`;
+  $('#cu').onclick = elegir; const aPerfil = () => { if (tab !== 'yo') { tab = 'yo'; render(true); } else window.scrollTo({ top: 0, behavior: 'smooth' }); }; if (ruta) $('#ra0').onclick = aPerfil; else { $('#ay0').onclick = ayuda; $('#yo0').onclick = aPerfil; }
   const v = visto || [S.streak, S.xp]; $$('#top span[title]').forEach((e, i) => { const n = [S.streak, S.xp][i]; A.cuenta($('b', e), v[i], n); if (n > v[i]) e.classList.add('sube'); }); visto = [S.streak, S.xp];
 };
 const indica = () => { const n = $('#tabs'), i = $('.ind', n), k = TABS.findIndex(t => t[0] === tab); if (!i) return; const w = n.clientWidth - 16, act = Math.max(112, w * .34), rest = (w - act) / (TABS.length - 1); $$('button', n).forEach((b, x) => { b.style.width = (x === k ? act : rest) + 'px'; }); i.style.width = act + 'px'; i.style.transform = `translateX(${k * rest}px)`; };
@@ -1291,8 +1296,9 @@ const titulo = () => {
   const r = h.getBoundingClientRect(), b = $('#top').getBoundingClientRect().bottom, c = Math.max(0, Math.min(1, (b + 8 - r.top) / Math.min(48, r.height)));
   document.documentElement.style.setProperty('--enc', c.toFixed(3)); $('#top').classList.toggle('mini', c > .6);
 };
+const cima = () => document.body.classList.toggle('cima', tab === 'ruta' && scrollY < innerHeight * .3); // arriba de Ruta no va el velo del menú
 let cuadro = 0;
-addEventListener('scroll', () => { cuadro ||= requestAnimationFrame(() => { cuadro = 0; titulo(); }); }, { passive: true });
+addEventListener('scroll', () => { cuadro ||= requestAnimationFrame(() => { cuadro = 0; titulo(); cima(); }); }, { passive: true });
 
 // Tema y luz del puerto según la hora
 const night = matchMedia('(prefers-color-scheme: dark)');
@@ -1300,7 +1306,7 @@ const luz = () => { const h = new Date().getHours(), d = document.documentElemen
 night.addEventListener('change', luz);
 const animada = {}; // las gráficas solo crecen la primera vez o cuando ganaste puntos
 const render = (jumpTop) => {
-  luz(); document.body.dataset.modo = tab;
+  luz(); document.body.dataset.modo = tab; cima();
   checkStreak(); top();
   pestanas();
   $('#view').innerHTML = screens[tab](); wire[tab](); 

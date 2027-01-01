@@ -2,7 +2,7 @@
    Datos de EE. UU. revisados el 30 de diciembre de 2026 (ver FUENTES al final). */
 window.CURSO.push(
 {
-  id: 'u7', place: 'Laredo, Texas', title: 'Importar en EE. UU.', en: 'U.S. customs entry', level: 'B2',
+  id: 'u7', place: 'Miami', title: 'Importar en EE. UU.', en: 'U.S. customs entry', level: 'B2',
   guide: [
     ['CBP and the importer of record', 'U.S. Customs and Border Protection (CBP) controls imports. The importer of record (IOR) is legally responsible: correct value, correct code, correct origin. The law calls this "reasonable care".',
      'CBP controla las importaciones. El importer of record (IOR) es el responsable legal de que el valor, la fracción y el origen estén bien. La ley le llama "reasonable care".'],
@@ -52,7 +52,7 @@ window.CURSO.push(
   ]}
 },
 {
-  id: 'u8', place: 'San Antonio', title: 'Clasificación', en: 'Tariff classification', level: 'B2',
+  id: 'u8', place: 'Nueva York', title: 'Clasificación', en: 'Tariff classification', level: 'B2',
   guide: [
     ['Same first six digits', 'The first six digits of the Harmonized System (HS) are the same in both countries. After that, each country adds its own. The U.S. uses 10 digits (HTSUS). Mexico uses 8 digits plus 2 of NICO.',
      'Los primeros seis dígitos del Sistema Armonizado son iguales en los dos países. Después cada quien agrega los suyos. EE. UU. usa 10 (HTSUS). México usa 8 más 2 de NICO.'],
@@ -100,7 +100,7 @@ window.CURSO.push(
   ]}
 },
 {
-  id: 'u9', place: 'Dallas', title: 'T-MEC y origen', en: 'USMCA and origin', level: 'B2',
+  id: 'u9', place: 'Detroit', title: 'T-MEC y origen', en: 'USMCA and origin', level: 'B2',
   guide: [
     ['Same treaty, different name', 'T-MEC in Mexico, USMCA in the U.S., CUSMA in Canada. Use "USMCA" with American customers.',
      'T-MEC en México, USMCA en EE. UU., CUSMA en Canadá. Con clientes gringos di "USMCA".'],
@@ -150,7 +150,7 @@ window.CURSO.push(
   ]}
 },
 {
-  id: 'u10', place: 'Oklahoma City', title: 'Cuánto cuesta de verdad', en: 'Landed cost', level: 'B2',
+  id: 'u10', place: 'Chicago', title: 'Cuánto cuesta de verdad', en: 'Landed cost', level: 'B2',
   guide: [
     ['What landed cost means', 'Landed cost is the total cost to put the product in the customer\'s warehouse: product, freight, insurance, duty, fees, broker and delivery.',
      'Landed cost es lo que cuesta de verdad poner el producto en la bodega del cliente: producto, flete, seguro, arancel, cuotas, broker y entrega.'],
@@ -200,7 +200,7 @@ window.CURSO.push(
   ]}
 },
 {
-  id: 'u11', place: 'Kansas City', title: 'Reglas del producto', en: 'Product rules', level: 'B2',
+  id: 'u11', place: 'Nueva Orleans', title: 'Reglas del producto', en: 'Product rules', level: 'B2',
   guide: [
     ['CBP is not alone', 'Other agencies also decide if your product can enter. They are called partner government agencies (PGAs). FDA: food, cosmetics, medicine. USDA: plants, meat, wood. FCC: electronics that use radio. CPSC: toys and consumer products.',
      'CBP no decide solo. Hay otras autoridades, las PGA. FDA: alimentos, cosméticos y medicinas. USDA: plantas, carne y madera. FCC: electrónicos con radio. CPSC: juguetes y productos de consumo.'],
@@ -250,7 +250,7 @@ window.CURSO.push(
   ]}
 },
 {
-  id: 'u12', place: 'Chicago', title: 'Problemas y soluciones', en: 'Problems and solutions', level: 'B2',
+  id: 'u12', place: 'Anchorage, Alaska', title: 'Problemas y soluciones', en: 'Problems and solutions', level: 'B2',
   guide: [
     ['Give bad news early', 'Three steps: say the problem, say what you are doing, say when you will write again. "The shipment is on hold. Our broker is sending the missing document. I will update you at 3 p.m."',
      'Tres pasos: di el problema, di qué estás haciendo y di cuándo vuelves a escribir.'],

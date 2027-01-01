@@ -69,7 +69,7 @@ window.COMPARTIR = (() => {
       await pon(c, cielo(t, F, id) + ola(F.mar - 22, 18, 150, t.mar[0], 20, F.H) + `<g transform="translate(${bx} ${by}) scale(${e})">${barco}</g>` + criatura(d.prod, d.etapa, bx + px * e - a / 2, by + py * e - a * .97, a) + frente(t, F) + reflejo(F), F.H);
       L.forEach(l => { c.font = fuente(800, l.s); aprieta(c, l.ls); c.fillStyle = l.c; c.textAlign = l.a; c.fillText(l.t, l.x, l.y); });
       let y = escribe(c, d.nom ? `¿Dónde van ${d.T.los} ${d.T.p} de ${d.nom}?` : `¿Dónde van mis ${d.T.p}?`, { y: F.y, max: h ? 54 : 42, peso: 700, alto: 1.12, color: t.letra, cajas: cj });
-      y = escribe(c, d.lugar, { y: y + (h ? 20 : 8), h: h ? 330 : 190, max: h ? 172 : 118, peso: 900, alto: .94, filas: 2, color: t.letra, cajas: cj });
+      y = escribe(c, d.lugar, { y: y + (h ? 24 : 22), h: h ? 326 : 176, max: h ? 172 : 118, peso: 900, alto: .94, filas: 2, color: t.letra, cajas: cj });
       escribe(c, `Parada\u00a0${d.parada} de\u00a0${N}${n ? `, con ${n}\u00a0${n === 1 ? 'contenedor' : 'contenedores'} a bordo` : ', y mi barco apenas empieza a cargar'}.${d.racha > 1 ? ` ${dias(d.racha)} seguidos estudiando comercio exterior.` : ''}`, { y: y + (h ? 24 : 12), w: h ? 800 : 400, max: h ? 42 : 34, peso: 600, alto: 1.24, filas: h ? 3 : 7, color: t.letra, cajas: cj });
     },
     // El examen: el contenedor que ganaste, de cerca, con tu calificación pintada

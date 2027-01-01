@@ -59,12 +59,14 @@ Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`
 
 `js/intro.js` y `css/intro.css`: un mundo que se desliza, con cinco paradas y un ejemplo en cada una. Cada parada mide 360 y el piso está en 318. El movimiento es un resorte que se puede agarrar con el dedo. Con "reducir movimiento" todo aparece ya terminado. Los textos están en `TX`.
 
-## La maqueta de Ruta
-`js/maqueta.js`: cada parada es una maqueta 3D que se gira con el dedo. Un camino redondo con las 7 lecciones, el camión con la carga en la que sigue y la ciudad en medio. También cierra la bienvenida ("Tu primera parada"): de ahí se entra directo a la lección y el recorrido sale al terminarla.
+## El planeta de Ruta
+`js/planeta.js`: Ruta es un mundo 3D a pantalla completa. Cada parada es una ciudad de juguete; la tuya trae un camino con sus 7 lecciones y el camión en la que sigue. Se gira con el dedo y el botón del mundo aleja la cámara. Al terminar una parada, la carga viaja a la siguiente en avión, barco o camión. También cierra la bienvenida ("Tu primera parada").
 
-- Cada ciudad es una función en `LUGARES`, con el mismo nombre que `place` en el curso. Una ciudad sin función usa Dallas: agrega la suya.
-- Solo dibuja cuando algo se mueve. Todo lo quieto se junta en una malla.
-- `js/tres.js` es three.js (MIT) recortado. Se compila de `fuente/tres.js` con esbuild y se carga al abrir Ruta. Sin WebGL queda solo Nico con el texto.
+- **Agregar o cambiar una parada:** pon su `place` y su `por` en el curso, su función en `LUGARES` (mira hacia +z, cabe en 3 de radio) y su sitio en `SITIO`. Las posiciones ya están separadas para que no se encimen: no son coordenadas reales.
+- Las ciudades son lugares importantes para el comercio, y `por` dice por qué. Si pones un dato, compruébalo.
+- `img/mundo.webp`: mapa de Natural Earth (dominio público) con Norteamérica agrandada. Rojo es la distancia a la costa, verde el desierto y azul la nieve.
+- `js/tres.js` es three.js (MIT) recortado. Se compila de `fuente/tres.js` con esbuild. Sin WebGL queda el cielo con la tarjeta.
+- En Ruta el encabezado son dos botones: curso y racha. La ayuda está en las demás pestañas.
 
 ## Torneo semanal
 `js/torneo.js` y `css/torneo.css`: el barco del grupo y la carrera contra otro grupo. Una caja son 10 puntos de la semana, la meta son 5 cajas por persona y gana quien complete más de su meta.

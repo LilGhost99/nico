@@ -73,7 +73,7 @@ window.CURSO_MX = [
     ['Ordena el cambio de un arancel',['Se aprueba el cambio','Se publica en el DOF','Entra en vigor','Se cobra en la aduana']]],
   clas:['champu','laptop','urea','muneca'], nivel:1 },
 
-{ id:'m3', place:'Yiwu, China', por:'Una ciudad famosa por sus mercados de mayoreo. Tu proveedor te da un código y aprendes a leerlo.', title:'La tarifa por dentro', level:'Básico', goal:'Leer un código arancelario y decir qué significa cada par de dígitos.',
+{ id:'m3', place:'Bruselas, Bélgica', por:'Aquí está la Organización Mundial de Aduanas, la que cuida los códigos que usa casi todo el mundo. Vienes a entender el tuyo.', title:'La tarifa por dentro', level:'Básico', goal:'Leer un código arancelario y decir qué significa cada par de dígitos.',
   guide:[
     ['Qué es la LIGIE','Es la Ley de los Impuestos Generales de Importación y de Exportación. Adentro trae la tarifa: la lista de códigos con su arancel. También la vas a oír como TIGIE.'],
     ['Cómo se lee el código','Dos dígitos: capítulo. Cuatro: partida. Seis: subpartida. Ocho: fracción arancelaria. Los dos que siguen son el NICO.'],
@@ -109,7 +109,7 @@ window.CURSO_MX = [
     ['Ordena del grupo más grande al más chico',['Tarifa completa','Sección','Capítulo','Partida','Subpartida']]],
   clas:['aguacate','playera','cafe'], nivel:2 },
 
-{ id:'m4', place:'Fábrica en Ningbo', por:'Ves tus {p} de cerca: de qué están hech{o}s y cómo vienen.', title:'Conoce tu mercancía', level:'Básico', goal:'Hacer las preguntas correctas sobre un producto antes de buscar su código.',
+{ id:'m4', place:'Yiwu, China', por:'Una ciudad famosa por sus mercados de mayoreo. Ves tus {p} de cerca: de qué están hech{o}s y cómo vienen.', title:'Conoce tu mercancía', level:'Básico', goal:'Hacer las preguntas correctas sobre un producto antes de buscar su código.',
   guide:[
     ['Primero el producto, luego la tarifa','El error más común es abrir la tarifa sin conocer el producto. A eso de estudiar la mercancía se le llama merceología.'],
     ['Las cinco preguntas','¿Qué es? ¿De qué está hecho? ¿Para qué sirve? ¿Cómo se presenta? ¿Qué tan procesado está? Con eso ya puedes empezar.'],
@@ -143,7 +143,7 @@ window.CURSO_MX = [
     ['Ordena de menos a más elaborado',['Algodón en rama','Hilo','Tela','Playera']]],
   clas:['camisa','silla','botella'], nivel:2 },
 
-{ id:'m5', place:'Puerto de Ningbo', por:'Antes de cargar el barco, usas las reglas para saber qué código te toca.', title:'Las seis reglas generales', level:'Intermedio', goal:'Usar las Reglas Generales en orden para decidir entre dos códigos.',
+{ id:'m5', place:'Busan, Corea', por:'Uno de los puertos donde más contenedores cambian de barco. Mientras mueven el tuyo, usas las reglas para saber qué código te toca.', title:'Las seis reglas generales', level:'Intermedio', goal:'Usar las Reglas Generales en orden para decidir entre dos códigos.',
   guide:[
     ['Van en orden','Las Reglas Generales son seis. Empiezas con la 1. Solo pasas a la siguiente si la anterior no resolvió.'],
     ['Regla 1','Manda el texto de la partida y las notas de sección o capítulo. Los títulos solo orientan.'],
@@ -213,7 +213,7 @@ window.CURSO_MX = [
     ['Ordena cómo revisar un capítulo',['Notas de la sección','Notas del capítulo','Texto de la partida','Texto de la subpartida']]],
   clas:['cobija','audifonos','mesa'], nivel:3 },
 
-{ id:'m7', place:'Frente a Manzanillo', por:'Ya se ve la costa. Cierras tu código y preparas cómo defenderlo.', title:'Llegar a la fracción y defenderla', level:'Intermedio', goal:'Pasar de seis a ocho dígitos, sumar el NICO y dejar por escrito por qué.',
+{ id:'m7', place:'Los Ángeles', por:'Tu barco hace escala en uno de los puertos con más contenedores de Estados Unidos. Cierras tu código y preparas cómo defenderlo.', title:'Llegar a la fracción y defenderla', level:'Intermedio', goal:'Pasar de seis a ocho dígitos, sumar el NICO y dejar por escrito por qué.',
   guide:[
     ['De la subpartida a la fracción','Con la subpartida lista, abres la tarifa mexicana y comparas las fracciones que cuelgan de ella. Las Reglas Generales también aplican aquí.'],
     ['Dónde consultar','La tarifa se revisa en la LIGIE publicada en el DOF y en SNICE, el portal de la Secretaría de Economía. Siempre mira la fecha de la versión.'],
@@ -248,7 +248,7 @@ window.CURSO_MX = [
     ['Ordena qué hacer si tienes duda',['Reunir ficha y fotos','Analizar reglas y notas','Presentar la consulta','Esperar respuesta','Importar']]],
   clas:['tequila','chocolate','cuchillo'], nivel:3 },
 
-{ id:'m8', place:'Puerto de Manzanillo', por:'Bajan tu contenedor y calculas cuánto vas a pagar.', title:'Valor y contribuciones', level:'Intermedio', goal:'Calcular el valor en aduana y lo que se paga por importar.',
+{ id:'m8', place:'Ginebra, Suiza', por:'Mientras tu barco baja a México, vuelas a la Organización Mundial del Comercio. De ahí salió el acuerdo que dice cómo se valora una mercancía.', title:'Valor y contribuciones', level:'Intermedio', goal:'Calcular el valor en aduana y lo que se paga por importar.',
   guide:[
     ['Primero el valor','El valor en aduana es la base. Normalmente es el precio pagado más los incrementables: flete, seguro y otros gastos hasta llegar a México.'],
     ['Luego las contribuciones','IGI: el arancel, según la fracción. DTA: derecho de trámite aduanero, 8 al millar (0.8%) en una importación definitiva normal. IVA: 16% sobre valor en aduana más IGI más DTA.'],
@@ -284,7 +284,7 @@ window.CURSO_MX = [
     ['Ordena los primeros métodos de valoración',['Valor de transacción','Mercancías idénticas','Mercancías similares']]],
   clas:['smartphone','llanta','aceite'], nivel:3 },
 
-{ id:'m9', place:'Almacén del puerto', por:'Tu carga espera mientras compruebas permisos y etiquetas.', title:'Permisos, normas y cuotas', level:'Intermedio', goal:'Saber qué requisitos, además del arancel, trae tu fracción.',
+{ id:'m9', place:'Puerto de Manzanillo', por:'Bajan tu contenedor. Tu carga espera en el almacén mientras compruebas permisos y etiquetas.', title:'Permisos, normas y cuotas', level:'Intermedio', goal:'Saber qué requisitos, además del arancel, trae tu fracción.',
   guide:[
     ['No todo es dinero','Las regulaciones y restricciones no arancelarias (RRNA) son requisitos que no son impuestos: permisos, normas, certificados, cupos y cuotas compensatorias.'],
     ['Dependen de la fracción','Por eso clasificar bien importa tanto: la fracción te dice qué NOM aplica, si pide permiso y si tiene cuota compensatoria.'],
@@ -351,7 +351,7 @@ window.CURSO_MX = [
     ['Ordena el despacho',['Llega la mercancía','Hacer el previo','Elaborar el pedimento','Prevalidar y pagar','Pasar el semáforo','Salir de la aduana']],
     ['Ordena lo que hizo el agente',['Clasificó la mercancía','Calculó contribuciones','Pagó el pedimento','Presentó la carga']]],
   clas:['tequila','urea','laptop','cobija'], nivel:3 },
-{ id:'m11', place:'Laredo, Texas', por:'Te fue bien, así que haces un segundo pedido. Negocias quién paga el flete y quién corre el riesgo.', title:'Incoterms: quién paga y quién responde', level:'Intermedio', goal:'Decir, con un Incoterm, hasta dónde responde el vendedor y desde dónde respondes tú.',
+{ id:'m11', place:'Canal de Suez', por:'Te fue bien y buscas más proveedores. En 2021 un barco se atoró aquí seis días: aprendes quién paga y quién corre el riesgo cuando algo sale mal.', title:'Incoterms: quién paga y quién responde', level:'Intermedio', goal:'Decir, con un Incoterm, hasta dónde responde el vendedor y desde dónde respondes tú.',
   guide:[
     ['Qué contesta un Incoterm','Tres cosas: dónde te entregan la mercancía, quién paga cada tramo y en qué punto el riesgo pasa a ser tuyo.'],
     ['Qué no contesta','No dice cuándo pasa a ser tuya la mercancía ni cómo se paga. Eso va aparte, en el contrato.'],

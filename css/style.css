@@ -59,8 +59,6 @@ body:not([data-modo=ruta]):not([data-modo=leccion]){--secink:#1E2026}
 
 /* inicio */
 .hoja{display:grid;gap:16px;padding-top:8px}
-.hero{position:relative;overflow:hidden;border-radius:32px;background:var(--sup)}
-.hero .ht{padding:16px 20px 20px;gap:4px}.hero .ht h1{font-size:30px;line-height:33px}.hero .ht>p:first-child{color:var(--mut);font-weight:700;font-size:16px}.hero .ht .meta-u{max-width:none}
 .hbtn{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px 0 24px;text-align:left;font-weight:600}.hbtn b{font-weight:800}.hbtn svg{width:24px;height:24px;flex:none}
 .ht{position:relative;z-index:1;display:grid;gap:8px}.ht p:first-child{font-weight:700}.meta-u{max-width:24em}
 .pill{position:relative;z-index:2;margin-top:auto;align-self:flex-start;display:flex;align-items:center;gap:16px;padding:8px 8px 8px 24px;min-height:64px;border-radius:32px;background:var(--neg);color:#fff;text-align:left}.pill small{display:block;color:#C4C6CF;line-height:16px}.pill b{font-size:18px;line-height:20px}

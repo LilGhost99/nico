@@ -115,7 +115,7 @@ window.CURSO_LEY = [
     ['¿En cuánto tiempo cae en abandono?','En dos meses',['En tres días','En un año','En una semana'],'No es exportación ni perecedero: aplica la regla general del artículo 29.'],
     ['Le llega la notificación. ¿Qué puede hacer?','Retirarla en 15 días, cumpliendo y pagando',['Nada','Pedir otro año','Venderla en el recinto'],'Artículo 32.']]] },
 
-{ id:'l3', place:'Aduana de Manzanillo', por:'Haces el despacho para poder llevártelo.', title:'El despacho, paso por paso', level:'Básico', goal:'Seguir un despacho y citar el artículo de cada etapa.',
+{ id:'l3', place:'Veracruz', por:'Otro contenedor tuyo entra por el Golfo, en uno de los puertos más antiguos de México. Aquí sigues su despacho.', title:'El despacho, paso por paso', level:'Básico', goal:'Seguir un despacho y citar el artículo de cada etapa.',
   guide:[
     ['Qué es el despacho','El conjunto de actos y formalidades para que una mercancía entre o salga (art. 35).'],
     ['Quién puede hacerlo','El importador o exportador por su cuenta, o por medio de un agente o agencia aduanal (art. 40).'],
@@ -153,7 +153,7 @@ window.CURSO_LEY = [
     ['Antes de activar la selección ven mal el peso. ¿Qué hacen?','Rectifican el pedimento',['Lo dejan así','Cancelan la compra','Pagan multa'],'Artículo 89: antes de activar es libre.'],
     ['Sale reconocimiento y todo coincide. ¿Qué sigue?','Se entrega la mercancía de inmediato',['Se queda dos meses','Se paga otra vez','Se manda al SAT'],'Artículo 43.']]] },
 
-{ id:'l4', place:'Guadalajara', por:'Primera parada del camión: revisas qué pagaste y quién responde.', title:'Valor, impuestos y quién responde', level:'Intermedio', goal:'Explicar sobre qué se calcula el impuesto y quién lo debe.',
+{ id:'l4', place:'Guadalajara', por:'Muchas fábricas de electrónica importan sus piezas aquí. Revisas qué se paga y quién responde.', title:'Valor, impuestos y quién responde', level:'Intermedio', goal:'Explicar sobre qué se calcula el impuesto y quién lo debe.',
   guide:[
     ['Dos impuestos','El general de importación y el general de exportación (art. 51). Se calculan aplicando la cuota de la fracción a la base gravable (art. 80).'],
     ['La base','En importación es el valor en aduana, casi siempre el valor de transacción: lo que pagas por la mercancía, más los incrementables (arts. 64 y 65).'],
@@ -191,7 +191,7 @@ window.CURSO_LEY = [
     ['El importador no paga. ¿Quién más puede responder?','El agente aduanal, como responsable solidario',['El vendedor','El instalador','El banco'],'Artículo 53.'],
     ['¿Sobre qué se aplica la cuota de la fracción?','Sobre la base gravable',['Sobre el flete','Sobre la instalación','Sobre el IVA'],'Artículo 80.']]] },
 
-{ id:'l5', place:'Querétaro', por:'Zona de fábricas. Aquí ves mercancía que entra solo por un tiempo.', title:'Regímenes aduaneros', level:'Intermedio', goal:'Elegir el régimen correcto y saber cuánto puede durar.',
+{ id:'l5', place:'Tijuana', por:'Ciudad de maquiladoras. Aquí ves mercancía que entra solo por un tiempo.', title:'Regímenes aduaneros', level:'Intermedio', goal:'Elegir el régimen correcto y saber cuánto puede durar.',
   guide:[
     ['Qué es un régimen','Es el destino que le das a la mercancía. Se declara en el pedimento (arts. 90 y 91).'],
     ['Los seis','Definitivos, temporales, depósito fiscal, tránsito, elaboración en recinto fiscalizado y recinto fiscalizado estratégico (art. 90).'],
@@ -229,7 +229,7 @@ window.CURSO_LEY = [
     ['¿Pagan impuestos al comercio exterior?','No, como regla general',['Sí, el doble','Sí, siempre','Solo el flete'],'Artículo 104. Sí deben cumplir las regulaciones no arancelarias.'],
     ['Al terminar quieren vender las luces a un bar. ¿Pueden, así como están?','No, lo temporal no se puede vender',['Sí, sin problema','Sí, si es barato','Sí, con recibo'],'Artículo 105. Primero tendrían que cambiar a definitiva y pagar.']]] },
 
-{ id:'l6', place:'Carretera a Pachuca', por:'La autoridad te detiene para revisar. Sabes qué enseñar y cómo defenderte.', title:'Revisión, embargo y multas', level:'Avanzado', goal:'Defender una mercancía embargada sin que se te pase un plazo.',
+{ id:'l6', place:'Nuevo Laredo', por:'Por sus puentes cruza muchísima carga. La autoridad te detiene para revisar: sabes qué enseñar y cómo defenderte.', title:'Revisión, embargo y multas', level:'Avanzado', goal:'Defender una mercancía embargada sin que se te pase un plazo.',
   guide:[
     ['Qué puede hacer la autoridad','Revisar pedimentos, pedir documentos, hacer visitas, verificar mercancía en transporte, embargar y sancionar (art. 144).'],
     ['El PAMA','Es el procedimiento que empieza cuando te embargan. Se levanta un acta y tienes 10 días hábiles para pruebas y alegatos (art. 150).'],
@@ -267,7 +267,7 @@ window.CURSO_LEY = [
     ['Le notificaron hoy. ¿Cuánto tiene para defenderse?','10 días hábiles',['24 horas','4 meses','Un año'],'Artículo 150.'],
     ['¿Qué error le habría evitado un previo?','Notar que venían gorras sin declarar',['Pagar flete','Tener padrón','Firmar'],'Con el artículo 25 podía revisar la carga antes de declararla.']]] },
 
-{ id:'l7', place:'Pachuca', por:'Tus {p} llegaron. Ahora entiendes qué hace tu agente aduanal, y quizá quieras ser uno.', title:'El agente aduanal', level:'Avanzado', goal:'Explicar cómo se obtiene, se conserva y se pierde una patente.',
+{ id:'l7', place:'Istmo de Tehuantepec', por:'Un tren de carga une aquí los dos océanos. Tus {p} llegaron y ahora entiendes qué hace tu agente aduanal. Quizá quieras ser uno.', title:'El agente aduanal', level:'Avanzado', goal:'Explicar cómo se obtiene, se conserva y se pierde una patente.',
   guide:[
     ['Quién la da','La Secretaría de Hacienda otorga la patente; el Consejo Aduanero decide sobre su otorgamiento, suspensión y cancelación (arts. 159 y 159 bis).'],
     ['Qué se pide','Ser mexicano por nacimiento, título, más de 5 años de experiencia aduanera, estar al corriente en impuestos y pasar los exámenes (art. 159).'],

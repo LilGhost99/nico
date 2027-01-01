@@ -49,7 +49,7 @@ window.CURSO = [
   ]}
 },
 {
-  id: 'u2', place: 'Querétaro', title: 'Precio y negociación', en: 'Price and negotiation', level: 'A2',
+  id: 'u2', place: 'Houston', title: 'Precio y negociación', en: 'Price and negotiation', level: 'A2',
   guide: [
     ['What is inside a price', 'A price means nothing without three things: the currency, the quantity, and the Incoterm. "$5" is not a price. "USD 5.00 per unit, FCA Querétaro, for 1,000 units" is a price.',
      'Un precio no dice nada sin tres cosas: la moneda, la cantidad y el Incoterm. "$5" no es un precio. "USD 5.00 por pieza, FCA Querétaro, por 1,000 piezas" sí lo es.'],
@@ -93,7 +93,7 @@ window.CURSO = [
   ]}
 },
 {
-  id: 'u3', place: 'San Luis Potosí', title: 'Incoterms', en: 'Incoterms 2020', level: 'B1',
+  id: 'u3', place: 'Canal de Panamá', title: 'Incoterms', en: 'Incoterms 2020', level: 'B1',
   guide: [
     ['What Incoterms decide', 'Incoterms answer three questions: Who pays for transport? Who has the risk if the goods are damaged? Who clears customs? They do not decide price, payment, or who owns the goods.',
      'Los Incoterms contestan tres preguntas: ¿quién paga el transporte?, ¿quién carga con el riesgo si se daña la mercancía? y ¿quién hace el despacho? No deciden el precio, ni el pago, ni la propiedad.'],
@@ -141,7 +141,7 @@ window.CURSO = [
   ]}
 },
 {
-  id: 'u4', place: 'Saltillo', title: 'Documentos', en: 'Shipping documents', level: 'B1',
+  id: 'u4', place: 'Washington, D. C.', title: 'Documentos', en: 'Shipping documents', level: 'B1',
   guide: [
     ['The basic set', 'Commercial invoice: what it is and how much it costs. Packing list: how it is packed. Bill of lading: the contract with the carrier. Certification of origin: where it was made.',
      'Factura comercial: qué es y cuánto cuesta. Lista de empaque: cómo va empacado. Bill of lading: el contrato con el transportista. Certificación de origen: dónde se hizo.'],
@@ -188,7 +188,7 @@ window.CURSO = [
   ]}
 },
 {
-  id: 'u5', place: 'Monterrey', title: 'Logística y demoras', en: 'Logistics and delays', level: 'B1',
+  id: 'u5', place: 'Los Ángeles', title: 'Logística y demoras', en: 'Logistics and delays', level: 'B1',
   guide: [
     ['Who does what', 'The carrier moves the goods. The freight forwarder organizes the transport. The customs broker handles customs. One company may do two of these jobs, but they are different jobs.',
      'El carrier mueve la mercancía. El freight forwarder organiza el transporte. El customs broker ve la aduana. Una empresa puede hacer dos de esas cosas, pero son trabajos distintos.'],
