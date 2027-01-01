@@ -512,6 +512,7 @@ const finish = () => {
     <p>${pass ? (R.text || (S.streak > was ? `Racha de ${S.streak} ${S.streak === 1 ? 'día' : 'días'}. Mañana seguimos.` : goal ? 'Cumpliste tu meta de hoy.' : 'Listo, una lección más.')) : 'Necesitas 80% para pasar. Repasa y vuelve a intentarlo.'}</p>
     ${R.exam && pass ? '<span class="sello">Aprobado</span>' : ''}<div class="nums"><div><b>+${R.good || !R.sprint ? xp : 0}</b><span>puntos</span></div><div><b>${R.sprint ? R.good : pct + '%'}</b><span>${R.sprint ? 'aciertos' : 'a la primera'}</span></div><div><b>${S.streak}</b><span>${S.streak === 1 ? 'día' : 'días'} de racha</span></div></div>${llevas.length ? `<div class="llevas"><h3>${pass ? 'Hoy te llevas' : 'Repasa esto y lo pasas'}</h3><ul>${llevas.map(w => w?.en ? w : byId[w]).filter(Boolean).map(w => `<li>${esc(w.en)}</li>`).join('')}</ul></div>` : ''}`;
   $('#go').onclick = () => { quit(); if (pass) ofrece(); }; $('#go').focus({ preventScroll: true });
+  if (pass) COMPARTIR.alFin({ n: R.sube ? R.sube().at(-1).n : 0, pct });
   const B = $$('.fin .nums b'); A.cuenta(B[0], 0, R.good || !R.sprint ? xp : 0, '', '+'); A.cuenta(B[1], 0, R.sprint ? R.good : pct, R.sprint ? '' : '%'); A.escalon($$('.fin>h2,.fin>p,.fin>.nums,.llevas>h3,.llevas li'), 60);
   A.go($('.fin .bot'), [{ transform: 'translateY(-120px) scale(.8)', opacity: 0 }, { transform: 'translateY(0) scale(1.06,.92)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 500 });
   if (pass) { A.lluvia(stage, R.exam ? 60 : pct === 100 ? 44 : 16); if (R.exam || pct === 100) try { navigator.vibrate?.([14, 60, 24]); } catch {} }
@@ -763,7 +764,7 @@ const jugarReto = (o, manda, luego) => {
 const cargaDe = (c, d = S.done) => CURSOS[c].units.map((u, i) => ({ n: i + 1, k: i % 5, u, p: d[u.id + '-6'] })).filter(x => x.p);
 const barcoCard = () => {
   const L = cargaDe(S.curso), T = CURSO.length, sig = CURSO.findIndex((u, i) => !S.done[lid(i, 6)]);
-  return `<section class="muelle"><h2>Tu barco</h2><p>Cada examen que pasas sube un contenedor con tus ${prod().T.p}. Con los ${T}, zarpa.</p>${BARCO(T, L, { sig: sig + 1 })}<div class="mpie"><p><b>${L.length} de ${T} a bordo</b><span>${sig < 0 ? `Va lleno, rumbo a ${esc(CURSOS[S.curso].fin)}.` : `En el gancho: el ${sig + 1}, ${esc(CURSO[sig].title)}.`}</span></p><button class="btn sec chico" id="mani">Ver la carga</button></div></section>`;
+  return `<section class="muelle"><h2>Tu barco</h2><p>Cada examen que pasas sube un contenedor con tus ${prod().T.p}. Con los ${T}, zarpa.</p>${BARCO(T, L, { sig: sig + 1 })}<div class="mpie"><p><b>${L.length} de ${T} a bordo</b><span>${sig < 0 ? `Va lleno, rumbo a ${esc(CURSOS[S.curso].fin)}.` : `En el gancho: el ${sig + 1}, ${esc(CURSO[sig].title)}.`}</span></p><button class="btn sec chico" id="mani">Ver la carga</button></div>${COMPARTIR.boton('viaje', 'Compartir mi viaje')}</section>`;
 };
 const manifiesto = () => { sheet(`<div><h2>Lo que lleva tu barco</h2><p>El número del contenedor es el de la unidad.</p></div><ol class="mani">${CURSO.map((u, i) => { const p = S.done[lid(i, 6)]; return `<li class="${p ? 'si' : ''}"><i class="k${i % 5}">${i + 1}</i><span><b>${esc(u.title)}</b><small>${p ? `Examen con ${p}%` : open(i) ? 'Falta su examen' : 'Todavía cerrada'}</small></span>${p ? ic.ok : ''}</li>`; }).join('')}</ol><button class="btn" id="ok">Listo</button>`); $('#ok').onclick = closeSheet; };
 
@@ -868,7 +869,7 @@ const chat = (ruta, nombre, gente) => {
   const RT = {}, otraVez = () => chat(ruta, nombre, gente), nom = (u) => u === mio ? 'Tú' : gente[u]?.apodo || 'Alguien';
   const juega = (o) => { cierra(); quit(); jugarReto(o, async x => { try { await (await cargaNube()).chat.manda(ruta, x); return true; } catch { return false; } }, otraVez); };
   const pintaReto = (o) => { const e = $(`[data-reto="${o.id}"]`, caja); if (!e) return; const L = Object.entries(o.res).sort((a, b) => b[1].ok - a[1].ok || a[1].t - b[1].t), ya = o.res[mio], g = L[0], emp = L[1] && L[1][1].ok === g[1].ok && L[1][1].t === g[1].t;
-    e.innerHTML = `<h3>Reto: ${CURSOS[o.c].n}</h3>${ya ? `<ol>${L.map(([u, v]) => `<li><span>${esc(nom(u))}</span><b>${v.ok} de 10</b><small>${v.t} s</small></li>`).join('')}</ol><p>${L.length < 2 ? 'Falta que contesten.' : emp ? 'Empate exacto.' : g[0] === mio ? 'Ganaste.' : `Ganó ${esc(nom(g[0]))}.`}</p>` : `<p>10 preguntas iguales para todos. ${esc(L.map(([u]) => nom(u)).join(', '))} ${L.length > 1 ? 'ya contestaron. Sus resultados salen' : 'ya contestó. Su resultado sale'} cuando termines.</p><button class="btn chico">Jugar</button>`}`; const b = $('button', e); if (b) b.onclick = (z) => { z.stopPropagation(); juega(o); }; };
+    e.innerHTML = `<h3>Reto: ${CURSOS[o.c].n}</h3>${ya ? `<ol>${L.map(([u, v]) => `<li><span>${esc(nom(u))}</span><b>${v.ok} de 10</b><small>${v.t} s</small></li>`).join('')}</ol><p>${L.length < 2 ? 'Falta que contesten.' : emp ? 'Empate exacto.' : g[0] === mio ? 'Ganaste.' : `Ganó ${esc(nom(g[0]))}.`}</p>` : `<p>10 preguntas iguales para todos. ${esc(L.map(([u]) => nom(u)).join(', '))} ${L.length > 1 ? 'ya contestaron. Sus resultados salen' : 'ya contestó. Su resultado sale'} cuando termines.</p><button class="btn chico">Jugar</button>`}`; const b = $('button', e); if (b) b.onclick = (z) => { z.stopPropagation(); juega(o); }; if (ya && L.length > 1 && !emp && g[0] === mio) COMPARTIR.alGanar(e, g[1].ok, L[1][1].ok); };
   const pon1 = (m) => {
     if (vistos.has(m.id)) return; const rt = leeReto(m.x); if (rt && RT[rt.id]) { vistos.add(m.id); const o = RT[rt.id]; if (o.s === rt.s && o.c === rt.c && o.u === rt.u) o.res[m.de] ||= rt; return pintaReto(o); }
     vistos.add(m.id); $('#cv')?.remove(); const f = new Date(m.t), d = key(f), yoM = m.de === mio, cara = /^::(\w+)$/.exec(m.x)?.[1], q = gente[m.de];
@@ -1278,6 +1279,7 @@ recupera();
   const c = $('#carga'); if (!c) return; c.classList.add('fuera'); setTimeout(() => c.remove(), A.calm.matches ? 0 : 420);
 })();
 try { sessionStorage.removeItem('cruce:rescate'); } catch {}
+COMPARTIR.con({ get S() { return S; }, get CURSO() { return CURSO; }, CURSOS, perfil, cargaDe, here, sheet });
 window.__cruce = { get S() { return S; }, get R() { return R; }, get WORDS() { return WORDS; }, get CURSO() { return CURSO; }, lesson, unir, sinc, puerta };
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 }
