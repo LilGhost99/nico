@@ -230,7 +230,7 @@ window.INSPECTOR = (() => {
     if (dedo || Math.hypot(L.tx - L.x, L.ty - L.y) > .2 || Math.abs(L.v) > 3) raf = requestAnimationFrame(paso); else { L.x = L.tx; L.y = L.ty; L.v = 0; colocaLupa(); }
   };
   const arranca = (v) => { rap = v; if (calma() && !dedo) { L.x = L.tx; L.y = L.ty; L.v = 0; return colocaLupa(); } if (!raf) { t0 = 0; raf = requestAnimationFrame(paso); } };
-  const enfoca = (z, toca = true) => { if (z !== zona) { zona = z; if (toca && z) vibra(6); const m = $('.ip-foco', stage); if (m) { m.hidden = !z || z.campo === 'cantidad'; if (z) m.style.cssText = `left:${(z.x - 1) / W * 100}%;top:${(z.y - .5) / H * 100}%;width:${(z.w + 2) / W * 100}%;height:${(z.h + 1) / H * 100}%`; } if (toca && z) elige(z.f, z.campo); } };
+  const enfoca = (z, toca = true) => { if (z !== zona) { zona = z; if (toca && z) { vibra(6); window.SONIDO?.toca('lupa'); } const m = $('.ip-foco', stage); if (m) { m.hidden = !z || z.campo === 'cantidad'; if (z) m.style.cssText = `left:${(z.x - 1) / W * 100}%;top:${(z.y - .5) / H * 100}%;width:${(z.w + 2) / W * 100}%;height:${(z.h + 1) / H * 100}%`; } if (toca && z) elige(z.f, z.campo); } };
   const meta = (z) => { if (z.campo !== 'cantidad') { const t = z.t && $$('.ip-vidrio text', stage).find(e => e.textContent === z.t), a = t ? t.getComputedTextLength() : 0; return [a ? z.x + 2 + Math.max(a, 24) / 2 : z.x + z.w / 2, z.y + z.h / 2 + (a ? 2 : 0)]; } const p = piezas(), q = r.v.caja.extra && zona === z ? p[r.lugar] : p.filter(q => q.num).at(-1); return [q.cx, q.cy]; };
   const lleva = (z, toca = true) => { [L.tx, L.ty] = meta(z); mango(); enfoca(z, toca); if (toca) elige(z.f, z.campo); arranca(9); };
   const agarra = (e, el) => {
@@ -256,7 +256,7 @@ window.INSPECTOR = (() => {
   /* ----- abrir la caja: la cinta se despega siguiendo el dedo y las dos hojas se levantan ----- */
   const despega = (t, p) => { $('.ip-cinta', t).style.clipPath = p ? `inset(0 0 0 ${p * 100}%)` : ''; $('.ip-rollo', t).style.left = p ? p * 100 + '%' : ''; $('.ip-rollo', t).style.scale = p ? `${1 + p * .9} 1` : ''; };
   const abreCaja = () => {
-    if (abierta) return; abierta = true; const t = $('.ip-tapa', stage); t.classList.add('ya'); t.tabIndex = -1; vibra(12);
+    if (abierta) return; abierta = true; const t = $('.ip-tapa', stage); t.classList.add('ya'); t.tabIndex = -1; vibra(12); window.SONIDO?.toca('cinta');
     const c = $('.ip-cinta', t), b = $('.ip-rollo', t), [h1, h2] = $$('.ip-hc', t), p0 = b.style.left || '0%', fin = () => t.remove();
     A.go(c, [{ clipPath: `inset(0 0 0 ${p0})` }, { clipPath: 'inset(0 0 0 100%)' }], { duration: 200, fill: 'forwards', easing: 'ease-in' }); A.go(b, [{ left: p0, opacity: 1 }, { left: '104%', opacity: 1, offset: .8 }, { left: '112%', opacity: 0 }], { duration: 240, fill: 'forwards', easing: 'ease-in' });
     const gira1 = (g) => [{ transform: 'perspective(560px) rotateX(0)', opacity: 1, filter: 'brightness(1)' }, { transform: `perspective(560px) rotateX(${g * 92}deg)`, opacity: 1, filter: 'brightness(.72)', offset: .5 }, { transform: `perspective(560px) rotateX(${g * 158}deg)`, opacity: 1, filter: 'brightness(1.060)', offset: .84 }, { transform: `perspective(560px) rotateX(${g * 172}deg)`, opacity: 0, filter: 'brightness(1)' }];
@@ -268,7 +268,7 @@ window.INSPECTOR = (() => {
   const tapa = (t) => {
     let p = null; const ancho = () => t.clientWidth * .62;
     t.onpointerdown = (e) => { if (p || abierta) return; p = { id: e.pointerId, x: e.clientX, y: e.clientY, n: 0 }; t.classList.add('en'); try { t.setPointerCapture(e.pointerId); } catch { /* igual sirve */ } };
-    t.onpointermove = (e) => { if (e.pointerId !== p?.id) return; p.n = Math.hypot(e.clientX - p.x, e.clientY - p.y); despega(t, lim(p.n / ancho(), .01, 1) * .96); if (p.n > ancho()) { p = null; abreCaja(); } };
+    t.onpointermove = (e) => { if (e.pointerId !== p?.id) return; p.n = Math.hypot(e.clientX - p.x, e.clientY - p.y); despega(t, lim(p.n / ancho(), .01, 1) * .96); window.SONIDO?.cinta(p.n / ancho()); if (p.n > ancho()) { p = null; abreCaja(); } };
     t.onpointerup = t.onpointercancel = (e) => { if (e.pointerId !== p?.id) return; const n = p.n; p = null; t.classList.remove('en'); if (e.type === 'pointerup' && n > ancho() * .55) return abreCaja(); if (n > 6) t._no = Date.now(); despega(t, 0); };
     t.onclick = () => { if (Date.now() - (t._no || 0) > 300) abreCaja(); };
   };
@@ -287,7 +287,7 @@ window.INSPECTOR = (() => {
     const Q = I.FUENTES.filter(q => r.v[q][c] !== undefined && r.v[q][c] !== null), t = c === 'material' ? I.COSAS[r.p][4 + r.v[Q[0]].material][us() ? 1 : 0] : I.texto(r, Q[0], c); return `Ese dato sí coincide: ${lista(Q.map(q => donde(q, c)))} dicen ${t}.`; };
   const responde = (s) => {
     if (listo) return; if (!s ? !r.dif : I.acierta(r, s)) return resuelto(falla ? 2 : 5);
-    falla++; if (falla > 1) return resuelto(0);
+    window.SONIDO?.toca('fallo'); falla++; if (falla > 1) return resuelto(0);
     pon(`<div role="status"><h3>${s ? 'Ahí no es' : 'Falta algo por cruzar'}</h3><p>${s ? esc(porqueSi(s)) : 'Hay un dato que no dice lo mismo en todos lados. Compara uno por uno.'}</p></div><div class="two"><button class="btn sec" id="ipver">Enséñame</button><button class="btn" id="ipseg">Seguir buscando</button></div>`, 'no');
     if (s && s.f !== 'caja') $(`.ip-c[data-f=${s.f}][data-k=${s.campo}]`, stage)?.scrollIntoView({ block: 'nearest' });
     if (s) A.sacude(s.f === 'caja' ? $('.ip-aro', stage) : $(`.ip-c[data-f=${s.f}][data-k=${s.campo}]`, stage)); $('#ipver').onclick = () => resuelto(0); $('#ipseg').onclick = pie; $('#ipseg').focus({ preventScroll: true });
@@ -297,7 +297,7 @@ window.INSPECTOR = (() => {
     return `<ul class="ip-vs">${Q.map(f => `<li class="${f === d.fuente ? 'mal' : ''}"><small>${corto(f, c === 'extra' ? 'cantidad' : c)}</small><b>${esc(c !== 'etiqueta' ? I.texto(r, f, c) : en ? (f === 'caja' ? 'No country' : I.texto(r, f, 'origen')) : f === 'caja' ? 'Solo en inglés' : 'En español')}</b></li>`).join('')}</ul>`; };
   const explica = () => { const c = r.dif?.campo || 'cuadra'; if (us()) { const [en, es, p, q, l] = T.us[c]; return { en, es, p, q, l }; } const [p, q, l] = T.mx[c]; return { p, q, l: X.S.curso === 'ley' ? l(r) : '' }; };
   const resuelto = (pts) => { // pts: 5 a la primera, 2 con una falla, 0 si se le enseñó
-    listo = true; const d = { ...datos() }, n0 = I.nivel(d.ok), ens = tut, bien = pts > 0, f = r.dif;
+    listo = true; if (pts) window.SONIDO?.toca('acierto'); const d = { ...datos() }, n0 = I.nivel(d.ok), ens = tut, bien = pts > 0, f = r.dif;
     if (ens) { pts = d[tut.k] ? 0 : 5; d[tut.k] = 1; } else { d.n = (d.n || 0) + 1; if (pts === 5) { d.ok = (d.ok || 0) + 1; d.ra = (d.ra || 0) + 1; d.r = Math.max(d.r || 0, d.ra); } else d.ra = 0; antes = [...antes, f?.campo || 'cuadra'].slice(-3); }
     X.S.insp = d; pts ? X.earn(pts) : X.save(); const n1 = I.nivel(d.ok), x = explica();
     const z = f && zonas.find(z => z.campo === (f.campo === 'extra' ? 'cantidad' : f.campo === 'etiqueta' && us() ? 'origen' : f.campo)); if (z) { zona = f.campo === 'extra' ? z : null; lleva(z, false); }

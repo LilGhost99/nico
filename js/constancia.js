@@ -153,7 +153,7 @@ window.CONSTANCIA = (() => {
     const dibuja = () => { const X1 = R0[0] + x, Y1 = R0[1] + y, t = Math.min(1, Math.hypot(x, y) / LIM); g.setAttribute('transform', `translate(${X1} ${Y1}) rotate(${x / 4})`); [[a, A1, -20], [b, A2, 20]].forEach(([e, p, k]) => { e.setAttribute('d', `M${p}Q${(p[0] + X1 + k) / 2} ${(p[1] + Y1) / 2 + 12 * (1 - t)} ${X1 + k} ${Y1}`); e.setAttribute('stroke-width', 8 - 4 * t); }); E.style.setProperty('--t', t); E.style.transform = t ? `translate(${x * .05}px,${y * .07}px) rotate(${x / 90}deg)` : ''; };
     const vuelve = () => { cancelAnimationFrame(cuadro); let vx = 0, vy = 0; const f = () => { vx = (vx - x * .22) * .76; vy = (vy - y * .22) * .76; x += vx; y += vy; if (Math.hypot(x, y, vx, vy) < .4) x = y = 0; else if (g.isConnected && !roto) cuadro = requestAnimationFrame(f); dibuja(); }; f(); };
     const truena = () => {
-      if (roto) return; roto = true; $('.cst-de')?.remove(); cancelAnimationFrame(cuadro); $('#cl').disabled = true; try { navigator.vibrate?.([20, 40, 30]); } catch {}
+      if (roto) return; roto = true; window.SONIDO?.toca('romper'); $('.cst-de')?.remove(); cancelAnimationFrame(cuadro); $('#cl').disabled = true; try { navigator.vibrate?.([20, 40, 30]); } catch {}
       if (X.A.calm.matches) return ver(c, null, 1);
       const go = (e, k, o) => X.A.go(e, k, { fill: 'forwards', ...o }), X1 = R0[0] + x, Y1 = R0[1] + y;
       a.setAttribute('d', `M${A1}q-4 22 2 44`); b.setAttribute('d', `M${A2}q5 20-1 40`); [a, b].forEach((e, i) => { e.setAttribute('stroke-width', 8); go(e, [{ transform: `rotate(${i ? 70 : -70}deg)` }, { transform: `rotate(${i ? -24 : 24}deg)`, offset: .5 }, { transform: 'none' }], { duration: 420 }); });

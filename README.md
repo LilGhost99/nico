@@ -59,6 +59,14 @@ Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`
 
 `js/intro.js` y `css/intro.css`: un mundo que se desliza, con cinco paradas y un ejemplo en cada una. Cada parada mide 360 y el piso está en 318. El movimiento es un resorte que se puede agarrar con el dedo. Con "reducir movimiento" todo aparece ya terminado. Los textos están en `TX`.
 
+## Sonidos
+`js/sonido.js`: todo se hace en el momento con Web Audio, sin archivos. Una sola familia en fa pentatónica. Lo que se repite mucho casi no se oye y nada suena encima de la voz, del micrófono ni con la app escondida.
+
+- Agregar uno: su función en `SON`, su volumen en `NIVEL` y `SONIDO.toca('nombre')` donde pasa. Los volúmenes están medidos para que suenen parejos.
+- El ambiente de cada ciudad está en `DONDE`. Si agregas una parada, ponla ahí.
+- Lo que elige la persona (con ambiente, solo efectos, silencio) se guarda en `nico:sonido`, por teléfono. No se sincroniza.
+- El contexto de audio se duerme a los 6 segundos sin sonidos y el ambiente a los 90 sin toques.
+
 ## El planeta de Ruta
 `js/planeta.js`: Ruta es un mundo 3D a pantalla completa. Cada parada es una ciudad de juguete; la tuya trae un camino con sus 7 lecciones y el camión en la que sigue. Se gira con el dedo y el botón del mundo aleja la cámara. Al terminar una parada, la carga viaja a la siguiente en avión, barco o camión. También cierra la bienvenida ("Tu primera parada").
 

@@ -101,14 +101,7 @@ const say = (t, slow, lang = es() ? 'es' : 'en') => {
   ultima = fin; voces.cola = U; fin.onend = fin.onerror = () => { if (ultima === fin) calla(); }; U.forEach(u => speechSynthesis.speak(u)); suena(t, slow, lang);
 };
 const canSay = () => 'speechSynthesis' in window;
-let ac;
-const ding = (ok) => {
-  if (!S.sfx) return;
-  try {
-    ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
-    (ok ? [660, 990] : [220, 165]).forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .1; o.frequency.value = f; o.type = ok ? 'sine' : 'triangle'; g.gain.setValueAtTime(.13, t); g.gain.exponentialRampToValueAtTime(.001, t + .22); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .23); });
-  } catch {}
-};
+const ding = (ok) => window.SONIDO?.ding(ok);
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let micDead = false;
 const canMic = () => SR && S.mic && !micDead;
@@ -217,11 +210,11 @@ const frame = (body, foot, pct = R.i / R.q.length) => {
 const sayBtn = (t, slow, lang) => `<button class="say" ${lang ? `data-lang="${lang}"` : ''} data-say="${esc(t)}" ${slow ? 'data-slow="1"' : ''} aria-label="${slow ? 'Escuchar lento' : 'Escuchar'}">${slow ? 'Lento' : ic.voz}</button>`;
 // Audio: el botón que suena se vuelve "detener". Si no hay botón a la vista, sale una barra abajo con lo mismo.
 let sonando = null, tocado = null;
-const calla = () => { ultima = null; window.speechSynthesis?.cancel(); if (sonando) clearInterval(sonando.i); sonando = null; tocado = null; $('#voz')?.remove(); $$('.suena').forEach(b => marcaSay(b, false)); };
+const calla = () => { ultima = null; window.SONIDO?.habla(false); window.speechSynthesis?.cancel(); if (sonando) clearInterval(sonando.i); sonando = null; tocado = null; $('#voz')?.remove(); $$('.suena').forEach(b => marcaSay(b, false)); };
 const marcaSay = (b, on) => { b.classList.toggle('suena', on); b.setAttribute('aria-label', on ? 'Detener audio' : b.dataset.slow ? 'Escuchar lento' : 'Escuchar'); if (b.dataset.slow) b.textContent = on ? 'Parar' : 'Lento'; };
 const suena = (t, slow, lang) => {
   if (sonando) clearInterval(sonando.i); $$('.suena').forEach(b => b !== tocado && marcaSay(b, false));
-  const s = sonando = { t, slow, lang, n: 0, b: tocado, toc: !!tocado }, mira = () => {
+  const s = sonando = { t, slow, lang, n: 0, b: tocado, toc: !!tocado }; window.SONIDO?.habla(true); const mira = () => {
     if (sonando !== s) return; if (++s.n > 4 && !speechSynthesis.speaking && !speechSynthesis.pending) return calla(); // iPhone a veces no avisa que terminó
     if (!s.b?.isConnected) s.b = $$('[data-say]').find(b => b.dataset.say === t && !b.dataset.slow === !slow && b.offsetWidth) || null; if (s.b) marcaSay(s.b, true);
     const q = s.b?.getBoundingClientRect(), enLec = !stage.hidden, hoja = !$('#sheet').hidden, basta = q && enLec && !hoja && !s.b.closest('.ing') && q.top > 60 && q.bottom < innerHeight - 90;
@@ -477,12 +470,12 @@ const views = {
     $('#skip').onclick = () => { r?.abort(); R.noMic = true; R.q = R.q.filter((q, j) => j <= R.i || q.k !== 'speak'); settle(null, x); };
     $('#rec').onclick = () => {
       try { r = new SR(); } catch { micDead = true; return settle(null, x); }
-      calla();
+      calla(); window.SONIDO?.oye(true);
       r.lang = 'en-US'; r.maxAlternatives = 4; $('#rec').disabled = true; $('#rec').textContent = 'Te escucho…';
       let got = false;
       r.onresult = e => { got = true; const alt = [...e.results[0]].map(a => a.transcript), best = alt.sort((p, q) => heard(q, x.a) - heard(p, x.a))[0], sc = heard(best, x.a); tries++; if (sc >= .7) settle(true, x, `Te entendí: "${best}"`); else if (tries >= 3) settle(false, x, `Te entendí: "${best}"`); else { $('#hear').textContent = `Te entendí: "${best}". Va de nuez.`; } };
       r.onerror = e => { if (/not-allowed|service|audio-capture|language/.test(e.error)) { micDead = true; $('#hear').textContent = 'No pude usar el micrófono aquí. Toca "Ahorita no puedo hablar" para seguir.'; } else if (e.error !== 'aborted') $('#hear').textContent = 'No te escuché. Inténtalo otra vez.'; got = true; };
-      r.onend = () => { if (!R || R.lock || !$('#rec')) return; $('#rec').disabled = micDead; $('#rec').textContent = 'Hablar'; if (!got) $('#hear').textContent = 'No te escuché. Inténtalo otra vez.'; };
+      r.onend = () => { window.SONIDO?.oye(false); if (!R || R.lock || !$('#rec')) return; $('#rec').disabled = micDead; $('#rec').textContent = 'Hablar'; if (!got) $('#hear').textContent = 'No te escuché. Inténtalo otra vez.'; };
       try { r.start(); } catch { r.onend(); }
     };
   },
@@ -514,6 +507,7 @@ const finish = () => {
   const goal = day < S.goal && S.days[key()] >= S.goal;
   const llevas = pass ? (c => c.length ? c : [...new Set(R.q.filter(x => x.w && !x.retry).map(x => x.w))].filter(w => !R.fallas?.has(w)))([...new Set(R.q.filter(x => x.k === 'card').map(x => x.w))]).slice(0, 4) : [...(R.fallas || [])].slice(0, 4);
   const final = (foto) => {
+  window.SONIDO?.fin(pass, R.exam, pct);
   frame('', '<button class="btn" id="go">Continuar</button>', 1);
   $('.body>div').className = 'fin';
   $('.fin').innerHTML = `${R.sube && pass ? `<div class="sube">${foto ? `<img class="slc-i" src="${foto}" alt="Tu barco con los contenedores a bordo">` : BARCO(CURSO.length, R.sube(), { baja: true })}<b>${R.sube().length} de ${CURSO.length} a bordo</b></div>` : bot(!pass ? 'triste' : R.exam ? 'trofeo' : S.streak > was ? 'llama' : pct === 100 ? 'wow' : 'ok')}<h2>${esc(pass ? R.title : 'Te faltó poquito')}</h2>
@@ -526,7 +520,7 @@ const finish = () => {
   if (pass) { A.lluvia(stage, R.exam ? 60 : pct === 100 ? 44 : 16); if (R.exam || pct === 100) try { navigator.vibrate?.([14, 60, 24]); } catch {} }
   };
   if (!estrena) return final();
-  SELLO.corre({ stage, n: R.ui, lugar: CURSO[R.ui].place, total: CURSO.length, carga: R.sube(), ding, fin: final });
+  SELLO.corre({ stage, n: R.ui, lugar: CURSO[R.ui].place, total: CURSO.length, carga: R.sube(), fin: final });
 };
 
 /* ---------- avance ---------- */
@@ -970,7 +964,7 @@ const panel = () => {
     ${x ? `<div><h3>Esta lección</h3>${x.a ? `<p class="mut">Respuesta: <b>${esc(x.a)}</b></p>` : ''}<div class="fichas">${B('d1', 'Pasar esta')}${B('d2', 'Terminar con 100%')}${B('d3', 'Terminar reprobado')}</div></div>` : ''}
     <div><h3>Viaje</h3><label for="dp" class="oculta">Paradas terminadas</label><select id="dp">${[...Array(N + 1)].map((_, i) => `<option value="${i}" ${i === pasadas() ? 'selected' : ''}>${i === N ? 'Curso terminado' : `${i} paradas terminadas`}</option>`).join('')}</select><div class="fichas">${B('d4', 'Abrir todas las unidades')}</div></div>
     <div><h3>Racha y repaso</h3><div class="fichas">${B('d5', 'Racha de 5, hoy sin practicar')}${B('d6', 'Que pase un día')}${B('d7', 'Todo listo para repasar')}</div></div>
-    <div><h3>Ver pantallas</h3><div class="fichas">${B('d8', 'Bienvenida')}${B('d9', 'Recorrido')}${B('d10', 'Examen de ubicación')}${B('d11', 'Un aviso')}${B('d16', 'Sugerir avisos')}${B('dtb', 'Sugerir avisos de mensajes')}${B('d17', 'Ganar una carga')}${B('d18', 'Presentar una meta')}${B('dsel', 'Subir un contenedor')}${B('d19', 'Ver la constancia')}${B('dtor', 'Torneo de ejemplo')}${B('dins', 'Inspector: primera vez')}${B('dvec', 'Amigos de ejemplo')}</div></div>
+    <div><h3>Ver pantallas</h3><div class="fichas">${B('d8', 'Bienvenida')}${B('d9', 'Recorrido')}${B('d10', 'Examen de ubicación')}${B('d11', 'Un aviso')}${B('d16', 'Sugerir avisos')}${B('dtb', 'Sugerir avisos de mensajes')}${B('d17', 'Ganar una carga')}${B('d18', 'Presentar una meta')}${B('dsel', 'Subir un contenedor')}${B('d19', 'Ver la constancia')}${B('dtor', 'Torneo de ejemplo')}${B('dins', 'Inspector: primera vez')}${B('dvec', 'Amigos de ejemplo')}${B('dson', 'Oír los sonidos')}</div></div>
     <div><h3>Fallas</h3><p class="mut">${FALLAS.length ? esc(FALLAS.at(-1)) : 'Ninguna desde que abriste Nico.'}</p><div class="fichas">${B('d12', 'Copiar datos de la falla')}</div></div>
     <p role="status" id="dm" class="mut"></p><div class="fichas">${B('d13', 'Empezar de cero')}${B('d14', 'Volver a copiar mi avance')}</div><button class="btn" id="d15">Salir del modo de prueba</button>`);
   const di = (t) => { $('#dm').textContent = t; }, on = (id, f) => { if ($('#' + id)) $('#' + id).onclick = f; }, listo = () => { save(); lleva(); abierta = null; render(); };
@@ -989,6 +983,7 @@ const panel = () => {
   on('d18', () => { lleva(); const L = ['tenis', 'oso', 'lampara', 'taza', 'audifonos'], v = S.metas || {}; ALBUM.presenta(L.find(k => !v[k]) || L[Math.random() * L.length | 0]); });
   on('d19', () => { lleva(); CONSTANCIA.abre(S.curso, { prueba: true }); });
   on('dvec', () => { VECINOS.ejemplo(); tab = 'ruta'; lleva(); render(true); });
+  on('dson', () => { lleva(); window.SONIDO?.prueba(); });
   on('dtor', () => { lleva(); TORNEO.demo(); });
   on('dsel', () => { lleva(); const u = here()?.[0] ?? N - 1; for (let i = 0; i < 6; i++) S.done[lid(u, i)] ||= 100; delete S.done[lid(u, 6)]; play(u, 6); acaba(true); });
   on('d17', () => { lleva(); const L = Object.keys(ALBUM.META); ALBUM.festeja([L[Math.random() * L.length | 0]]); });
@@ -1112,7 +1107,7 @@ const screens = {
         <div class="set"><label for="goal">Meta diaria</label><select id="goal">${[[15, 'Leve, 15'], [30, 'Normal, 30'], [50, 'Fuerte, 50'], [80, 'Con todo, 80']].map(([v, n]) => `<option value="${v}" ${S.goal === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
         <div class="set"><span>Avisos</span><button class="btn sec chico" id="rc">${!avisoYa() ? 'Activar' : avisoYa().h == null ? 'Mensajes' : horaT(avisoYa().h)}</button></div><div class="set"><label for="modo">Tema</label><select id="modo">${[['auto', 'Como el teléfono'], ['claro', 'Claro'], ['oscuro', 'Oscuro']].map(([v, n]) => `<option value="${v}" ${S.modo === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
         <div class="set"><label for="tap">${es() ? 'Leer las piezas al armar oraciones' : 'Decir la palabra al tocarla'}</label><input type="checkbox" id="tap" ${S.tap ? 'checked' : ''}></div>
-        <div class="set"><label for="sfx">Sonidos</label><input type="checkbox" id="sfx" ${S.sfx ? 'checked' : ''}></div>
+        ${window.SONIDO?.ajuste() || ''}
         ${SR ? `<div class="set"><label for="mic">Ejercicios de hablar</label><input type="checkbox" id="mic" ${S.mic ? 'checked' : ''}></div>` : ''}</div>
       <div class="card"><h2>Ayuda</h2><button class="btn sec" id="ay">Cómo se usa Nico</button><button class="btn sec" id="ot">Ver la bienvenida otra vez</button></div>
       <div class="card"><h2>Datos y fuentes</h2><p>Curso de ${CURSOS[S.curso].n}, revisado el ${CURSOS[S.curso].fuentes.fecha}. ${esc(CURSOS[S.curso].fuentes.nota)}</p>${CURSOS[S.curso].fuentes.links.map(l => `<a href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join('')}</div><button id="ver">Nico, versión ${VERSION}</button></div>`}`;
@@ -1235,7 +1230,7 @@ const wire = {
     $('#goal').onchange = e => { S.goal = +e.target.value; save(); top(); };
     $('#tap').onchange = e => { S.tap = e.target.checked; save(); };
     $('#modo').onchange = e => { S.modo = e.target.value; save(); luz(); };
-    $('#sfx').onchange = e => { S.sfx = e.target.checked; save(); };
+    window.SONIDO?.conecta();
     if ($('#mic')) $('#mic').onchange = e => { S.mic = e.target.checked; micDead = false; save(); };
   }
 };
@@ -1320,6 +1315,7 @@ const render = (jumpTop) => {
   titulo();
 };
 document.addEventListener('visibilitychange', () => { if (yo && (document.hidden ? S.t > ultNube : Date.now() - ultNube > 6e4)) sinc(); if (!document.hidden && stage.hidden && $('#sheet').hidden && tab === 'ruta') render(); });
+window.SONIDO?.usa({ get S() { return S; }, get R() { return R; }, get CURSO() { return CURSO; }, sheet, closeSheet });
 PLAN.usa({ get S() { return S; }, get R() { return R; }, CURSOS, $, $$, esc, ic, mix, key, guarda, save, sheet, closeSheet, guide, play, start, review, hacerExamen, cara: D.cara, render: (...x) => render(...x), cambia: (c) => { usar(c); abierta = null; save(); }, esp: (c) => c !== 'us', parada: (c, ui, n) => n === 5 && c === 'mx' && CURSOS.mx.units[ui].caso ? 'Resuelve el caso' : CURSOS[c].stops[n][1] });
 SALON.usa({ $, $$, esc, cap, ic, lee, pon, save, perfil, avatar, seguroP, sheet, closeSheet, pregunta, seguro, noGrupo, cargaNube, stage, quit, tapa, render, key, plus, gap, CURSOS, CLAVES, play, hacerExamen, lid, usar, DEV, get S() { return S; }, get R() { return R; }, get CURSO() { return CURSO; }, get byId() { return byId; }, get yo() { return yo; }, get tab() { return tab; }, set tab(v) { tab = v; }, get abierta() { return abierta; }, set abierta(v) { abierta = v; }, get fueraChat() { return fueraChat; }, set fueraChat(v) { fueraChat = v; } });
 HISTORIA.app({ get S() { return S; }, get R() { return R; }, get CURSO() { return CURSO; }, $, $$, ic, esc, mix, calm, views, start, quit, sheet, closeSheet, guide, say, sayBtn, calla, canSay, earn });

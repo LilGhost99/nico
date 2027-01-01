@@ -72,7 +72,7 @@ window.SELLO = (() => {
   const nico = async () => { const c = document.createElement('canvas'); c.width = c.height = 320; const x = c.getContext('2d'), L = await Promise.all(['alaI', 'alaD', 'brazoI', 'brazoD', 'cuerpo', 'cejaI', 'cejaD'].map(async p => { const i = new Image(); i.src = D.archivos.find(f => f.includes(`/${p}.`)); await i.decode(); return i; })); L.forEach(i => x.drawImage(i, 0, 0, 320, 320)); return c; };
 
   /* ---------- secuencia ----------
-     o: {stage, n: índice de la unidad, lugar, total, carga: lo que va a bordo con este al final [{n, k}], ding, esc, fin(foto)}: fin pinta la pantalla final; foto es una imagen del barco, si la hubo */
+     o: {stage, n: índice de la unidad, lugar, total, carga: lo que va a bordo con este al final [{n, k}], esc, fin(foto)}: fin pinta la pantalla final; foto es una imagen del barco, si la hubo */
   const corre = async (o) => {
     const { stage } = o, num = String(482719 + o.n * 1307), van = o.carga.length, lleno = van >= o.total; let listo = false, mundo = null;
     if (calm.matches) return o.fin();
@@ -156,7 +156,7 @@ window.SELLO = (() => {
         for (const p of P) {
           if (p.ya) continue; p.v += ((p.t - p.x) * (p.dedo ? 190 : 46) - p.v * (p.dedo ? 20 : 9)) * dt; p.x += p.v * dt;
           if (p.x < ABRE) { p.x = ABRE; p.v = Math.abs(p.v) * .2; }
-          if (p.x >= 1) { const f = p.v; p.x = 1; p.v = -f * .28; if (f > .7) { sacude(-p.s * lim(f * .004, .004, .022)); vibra(14); } if (f < .7 && p.t >= 1) { p.ya = true; p.v = 0; } }
+          if (p.x >= 1) { const f = p.v; p.x = 1; p.v = -f * .28; if (f > .7) { window.SONIDO?.toca('puerta', { f }); sacude(-p.s * lim(f * .004, .004, .022)); vibra(14); } if (f < .7 && p.t >= 1) { p.ya = true; p.v = 0; } }
           gira(p); mas = mas || (!p.ya && (p.dedo || Math.abs(p.v) > .01 || Math.abs(p.t - p.x) > .004));
         }
         if (P.every(p => p.ya) && !P.listo) { P.listo = true; luego(240, sellar); } return mas;
@@ -178,7 +178,7 @@ window.SELLO = (() => {
         const pon = () => {
           if (puesto || !suelto) return; puesto = true; sinGuia(); mano = null; const a = Q.position.clone();
           mueve(230, (t) => { const k = t * t; Q.position.lerpVectors(a, ojal, k); Q.position.z += Math.sin(Math.PI * k) * .5; Q.scale.setScalar(1 + .35 * Math.sin(Math.PI * k)); }, () => {
-            aro.visible = false; Q.position.copy(ojal); o.ding(true); vibra(18); sacude(.012); C.attach(Q);
+            aro.visible = false; Q.position.copy(ojal); window.SONIDO?.toca('sello'); vibra(18); sacude(.012); C.attach(Q);
             mueve(460, (t) => { const s = 1 + .42 * Math.exp(-5 * t) * Math.cos(t * 19); Q.scale.set(s, 2 - s, s); Q.rotation.z = .5 * Math.exp(-4 * t) * Math.sin(t * 17); }, () => { Q.scale.setScalar(1); Q.rotation.z = 0; });
             chispas(ojal.clone().add(V3(0, 0, .2)), 12, 2.6, '#FFCF66', .07, 9);
             const h = $('.slc-h'); h.hidden = false; A.go(h, [{ transform: 'translateY(40px) rotate(3deg)', opacity: 0 }, { transform: 'translateY(-4px) rotate(-1deg)', opacity: 1, offset: .7 }, { transform: 'none' }], { duration: 420, delay: 160, fill: 'backwards' });
@@ -219,7 +219,7 @@ window.SELLO = (() => {
         });
         // baja el gancho, engancha, levanta, gira y cruza al barco
         mueve(700, () => {}, () => {
-          if (!vivo()) return; o.ding(true); vibra(12); pend.attach(C); C.position.set(0, -LE - AL, 0); C.rotation.set(0, 0, 0); c.ty = arriba; if (np) { mueve(520, (t) => { const k = suave(t); abeja.position.set(np.x + (c.x - np.x) * k, np.y + (c.y + 1.15 - np.y) * k + Math.sin(Math.PI * k), np.z + (c.z + .3 - np.z) * k); abeja.scale.setScalar(1 + k * 1.4); }, () => { na = 1; }); }
+          if (!vivo()) return; window.SONIDO?.toca('gancho'); vibra(12); pend.attach(C); C.position.set(0, -LE - AL, 0); C.rotation.set(0, 0, 0); c.ty = arriba; if (np) { mueve(520, (t) => { const k = suave(t); abeja.position.set(np.x + (c.x - np.x) * k, np.y + (c.y + 1.15 - np.y) * k + Math.sin(Math.PI * k), np.z + (c.z + .3 - np.z) * k); abeja.scale.setScalar(1 + k * 1.4); }, () => { na = 1; }); }
           luego(330, () => { const z0 = c.z; c.tx = X0; mueve(820, (t) => { const k = suave(t); c.z = z0 + (ZM - z0) * k; c.yaw = k * Math.PI / 2; }, () => { fase = 'mano'; hueco.visible = true; toque = performance.now(); mano = dedos; hace = boton; conGuia([[V3(X0, arriba - LE - AL / 2, ZM), V3(meta.x, arriba - LE - AL / 2, ZM)]]); }); });
         });
         const topa = (x) => arriba - Math.max(0, arriba - LE - AL - (b.y + meta.y + AL * .35)) * Math.max(0, 1 - Math.abs(x - meta.x) / 2.4) * .92;
@@ -232,7 +232,7 @@ window.SELLO = (() => {
         const cae = () => {
           if (fase !== 'mano') return; fase = 'cae'; mano = null; hace = () => {}; sinGuia(); N.g.attach(C); const p0 = C.position.clone(), q0 = C.quaternion.clone(), q1 = new T.Quaternion().setFromAxisAngle(V3(0, 1, 0), Math.PI / 2), alto = Math.max(.3, p0.y - meta.y); c.ty = c.y + 3; c.tx = c.x;
           mueve(Math.min(520, 230 + alto * 42), (t) => { const k = t * t; C.position.set(p0.x + (meta.x - p0.x) * sale(t), p0.y + (meta.y - p0.y) * k, p0.z + (meta.z - p0.z) * sale(t)); C.quaternion.slerpQuaternions(q0, q1, sale(t)); }, () => {
-            C.position.copy(meta); C.quaternion.copy(q1); hueco.visible = false; o.ding(true); vibra([24, 40, 12]); b.meta = flota(van); b.v -= 1.5; b.w += (meta.z > 0 ? 1 : -1) * .16; const nu = K.numero(o.n + 1); nu.position.z = 1.55; nu.position.y = 1.05; C.add(nu); nu.scale.setScalar(.01);
+            C.position.copy(meta); C.quaternion.copy(q1); hueco.visible = false; window.SONIDO?.toca('caida'); vibra([24, 40, 12]); b.meta = flota(van); b.v -= 1.5; b.w += (meta.z > 0 ? 1 : -1) * .16; const nu = K.numero(o.n + 1); nu.position.z = 1.55; nu.position.y = 1.05; C.add(nu); nu.scale.setScalar(.01);
             mueve(420, (t) => { const s = .13 * Math.exp(-5 * t) * Math.cos(t * 16); C.scale.set(1 + s * .5, 1 - s, 1 + s * .5); }, () => C.scale.setScalar(1)); mueve(380, (t) => nu.scale.setScalar(Math.max(.01, rebota(t))));
             chispas(V3(0, AGUA, ZB), 34, 4.4, '#FFFFFF', .17, 11, (i, n) => V3(N.pop + 1 + (N.proa - N.pop - 3) * (i / n), AGUA, ZB + (i % 3 ? 3.1 : -3.1)));
             dice(3, lleno ? `Van los ${o.total}: zarpamos` : `${van} de ${o.total} a bordo`, lleno ? 'Tu barco va completo.' : van === 1 ? 'Es el primer contenedor de tu barco.' : `${o.total - van === 1 ? 'Falta 1' : `Faltan ${o.total - van}`} para llenar el barco.`, 'Continuar'); hace = () => termina(true);
