@@ -150,6 +150,7 @@ Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`
 `js/constancia.js` y `css/constancia.css`. Sale al terminar un curso: todas las lecciones hechas y los exámenes en 80 o más; lo saltado no cuenta. `SABE` resume la meta de cada unidad en el mismo orden: si cambia una meta o se agrega una unidad, cambia su renglón. La fecha real se guarda en `S.cons.f` al pasar el último examen. Siempre lleva el aviso de que no es un documento oficial, sin folio ni firma, y en modo de prueba dice que es una muestra: no quites eso.
 
 ## Tanque y Nico Premium
+- `js/premio.js`: la entrega. Sale una vez al abrir la app después de activar Premium; `<KEY>:premf` queda puesto hasta que se ve. Para verla: modo de prueba, botón de Premium.
 - `js/tanque.js`: cinco litros al día (`LLENO`), uno por lección nueva terminada; repasar regresa uno. No gastan la primera parada de cada curso, los exámenes ni los repasos. Un examen de práctica gratis al día (`EXAMENES`). Guarda `S.tan`.
 - Premium vive en `premium/{uid}` y solo lo escribe quien está en `duenos`, desde `panel/` > Premium. La persona lo pide (`pedidos/{uid}`), paga fuera de la app con su clave y se activa a mano. Precios y forma de pago: `ajustes/premium`, también desde el panel.
 - El límite se revisa en el teléfono: alguien con conocimientos puede saltárselo. Para las tiendas hace falta su sistema de cobro y un servidor que confirme los pagos.

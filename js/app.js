@@ -1378,7 +1378,7 @@ TIMBRE.usa({ $, esc, D, lee, pon, key, save, sheet, closeSheet, cargaNube, stage
 /* Novedades: se abre sola una vez a quien ya usaba la app, o con la dirección ?abre=novedades. Espera su turno si hay otra cosa abierta. Cuando agregues algo nuevo, cambia la lista en novedades() y sube NOV */
 PLANETA.al('arma', () => { let n = 0; const ya = () => {
   if ((lee('nico:noved') === NOV && !pideNov) || !lee('nico:tour') || n++ > 90) return;
-  if (!yo || R || !stage.hidden || !$('#sheet').hidden || $('#tour') || document.hidden || !PLANETA.dentro || PLANETA.estado.entra < 1) return setTimeout(ya, 900);
+  if (!yo || R || !stage.hidden || !$('#sheet').hidden || $('#tour') || $('#premio') || document.hidden || !PLANETA.dentro || PLANETA.estado.entra < 1) return setTimeout(ya, 900);
   pideNov = false; novedades();
 }; setTimeout(ya, 1500); });
 render();

@@ -56,19 +56,22 @@ window.TANQUE = (() => {
     };
     pintaP();
   };
-  const fiesta = () => { X.sheet(`<div class="tq">${medidor(LLENO, 1)}<h2>Ya eres Premium</h2><p>Tienes tanque sin límite hasta el ${fecha(hasta())}. Gracias por apoyar a Nico.</p></div><button class="btn" id="tl">A darle</button>`); aguja(0); X.A.lluvia($('#sheet'), 40); window.SONIDO?.toca?.('racha'); $('#tl').onclick = X.closeSheet; };
-  const libre = () => !X.R && X.stage.hidden && $('#sheet').hidden && !$('#tour');
+  const CF = () => CP() + 'f'; // queda puesto hasta que de verdad se ve la entrega: si cierran la app antes, sale a la siguiente
+  const fiesta = (sigue = false) => { X.pon(CF()); PREMIO.abre({ hasta: fecha(hasta()), sigue, apodo: String(X.S.perfil?.apodo || '').slice(0, 20), A: X.A, alPintar: () => X.render(), alCerrar: () => X.render() }); };
+  const festeja = () => { const k = X.lee(CF()); if (!k || !premium() || luego) return; let n = 0; const ya = () => { if (++n > 300 || !premium()) { clearInterval(luego); luego = null; return; } if (!libre()) return; clearInterval(luego); luego = null; X.render(); fiesta(k === '2'); }; luego = setInterval(ya, 900); };
+  const libre = () => !X.R && X.stage.hidden && $('#sheet').hidden && !$('#tour') && !document.querySelector('#carga,#premio') && !document.body.classList.contains('apertura') && !document.hidden && (!$('.hero .mq:not(.sin)') || !!$('.hero .mq-c.lista'));
   // pregunta a la nube: cada diez minutos, o cada medio minuto si hay un pedido esperando
   const sinc = async () => {
+    if (X.yo) festeja();
     if (!X.yo || X.DEV || Date.now() - visto < (X.lee(CQ()) ? 3e4 : 6e5)) return; visto = Date.now(); const u = X.yo.uid;
     try {
       const N = (await X.cargaNube()).premium; if (!N) return; const v = await N.ver(), antes = json(CP()); if (X.yo?.uid !== u) return; const h = v?.hasta || 0, vieja = antes?.u === u ? antes.h || 0 : 0;
       if (h) X.pon(CP(), JSON.stringify({ u, h })); else X.pon(CP());
       if (!h && !X.lee(CQ())) { const q = await N.pedido(); if (q && X.yo?.uid === u) X.pon(CQ(), JSON.stringify({ plan: q.plan, t: 1 })); }
-      if (h > vieja && h > Date.now()) { X.pon(CQ()); clearInterval(luego); let n = 0; const ya = () => { if (++n > 200) clearInterval(luego); if (!libre()) return; clearInterval(luego); X.render(); fiesta(); }; luego = setInterval(ya, 3e3); setTimeout(ya, 300); } else if (h !== vieja && libre()) X.render();
+      if (h > vieja && h > Date.now()) { X.pon(CQ()); X.pon(CF(), vieja > Date.now() ? '2' : '1'); festeja(); } else if (h !== vieja && libre()) X.render();
     } catch (e) { visto = 0; console.warn('premium', e?.code || e); }
   };
-  const olvida = () => { X.pon(CP()); X.pon(CQ()); visto = 0; clearInterval(luego); };
+  const olvida = () => { X.pon(CP()); X.pon(CQ()); X.pon(CF()); visto = 0; clearInterval(luego); luego = null; };
   const fila = () => `<button class="tqf" id="tqf"><span>${GOTA}</span><span><b>Nico Premium</b><small>${premium() ? `Activo hasta el ${fecha(hasta())}` : json(CQ()) ? 'Tu pedido está en camino' : 'Tanque y exámenes sin límite'}</small></span></button>`;
   const conecta = () => { if ($('#tqf')) $('#tqf').onclick = () => vende(); if ($('#ta0')) $('#ta0').onclick = () => abre(); };
   const fin = (d) => d ? `<p class="tqn">${GOTA}<span>${d > 0 ? `Recuperaste un litro. Tienes ${quedan()} de ${LLENO}.` : quedan() ? `Te ${quedan() === 1 ? 'queda 1 litro' : `quedan ${quedan()} litros`} de diésel.` : 'Era tu último litro. Repasa para cargar otro.'}</span></p>` : '';

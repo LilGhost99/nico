@@ -284,7 +284,7 @@ window.CAMION = (() => {
   };
   const tira = (g) => { g?.removeFromParent(); g?.traverse(e => { e.geometry?.dispose(); if (e.material && e.material.map) { e.material.map.dispose(); e.material.dispose(); } }); };
 
-  const escena = (caja, chica) => { // caja: dónde va el lienzo. Sin caja solo saca una foto
+  const escena = (caja, chica, solo) => { // caja: dónde va el lienzo. Sin caja solo saca una foto
     const T = window.TRES, noche = document.documentElement.dataset.theme === 'oscuro', R = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' }), E = new T.Scene(), F = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, .3, 40), cam2 = new T.PerspectiveCamera(26, 1, .3, 40);
     const px = chica ? 2 : Math.min(2, devicePixelRatio || 1); R.setPixelRatio(px); R.shadowMap.enabled = !chica; R.shadowMap.type = T.PCFShadowMap; R.shadowMap.autoUpdate = false; const lienzo = R.domElement; lienzo.setAttribute('aria-hidden', 'true');
     // reflejos: un cuarto pintado con dos lámparas largas, para que lo cromado brille
@@ -309,7 +309,7 @@ window.CAMION = (() => {
     const conCria = new Promise(si => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 576; c.height = 600; c.getContext('2d').drawImage(im, 0, 0, 576, 600); cria = new T.CanvasTexture(c); cria.colorSpace = T.SRGBColorSpace; carga.material.map = cria; carga.material.needsUpdate = true; carga.visible = carga2.visible = true; pide(); si(); }; im.onerror = si; im.src = 'data:image/svg+xml,' + encodeURIComponent(app.cria().replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="576" height="600" ').replace(/<ellipse cx="48" cy="94"[^>]*\/>/, '')); });
     const pon = (q) => { tira(auto); auto = hace(q); auto.position.y = .05; piso = q.caja === 'batea' || q.caja === 'plataforma' ? .91 : .98; carga.position.y = piso; mesa.add(auto); if (halo) { halo.removeFromParent(); halo.material.map.dispose(); halo.material.dispose(); halo.geometry.dispose(); halo = null; } if (auto.luz && !chica) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 10, 64, 64, 64); r.addColorStop(0, auto.luz); r.addColorStop(.55, auto.luz + '99'); r.addColorStop(1, auto.luz + '00'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; halo = new T.Mesh(new T.PlaneGeometry(2.5, 1.3).rotateX(-PI / 2), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, opacity: .8 })); halo.position.y = .056; mesa.add(halo); } sombra = true; };
     // cuarto: pared, tablero de herramientas, repisa con botes, llantas, caja de herramienta y tambo
-    if (!chica) {
+    if (!chica && !solo) { // solo: sin el cuarto, para la entrega de Premium
       const N = noche, cu = Z.junta(K => {
         const { B, Q, C, S, en } = K, pa = N ? '#3C4874' : '#CFE0E2', zo = N ? '#2C365B' : '#86AEB8', pi = N ? '#454C6E' : '#CFC8BB', ma = N ? '#8A5F45' : '#C98B54';
         Q(16, .1, 9, pi, 0, -.1, 2.2); Q(16, 4.2, .1, pa, 0, .72, -1.62); Q(16, .74, .13, zo, 0, 0, -1.62); B(16, .05, .18, CREMA, 0, .72, -1.6, { r: .015 }); for (let i = -7; i < 8; i++) Q(.012, 3.6, .01, N ? '#35406A' : '#C0D4D7', i * .9 + .2, .78, -1.566);
@@ -441,5 +441,8 @@ window.CAMION = (() => {
   document.addEventListener('pointermove', (e) => { if (pr && Math.hypot(e.clientX - pr.x, e.clientY - pr.y) > 8) suelta(); }, true);
   for (const t of ['pointerup', 'pointercancel', 'scroll']) document.addEventListener(t, suelta, true);
 
-  return { usa, modelo, modeloDe, codigo, colores, une, abre, mira, revisa, perfil, fila, teja, retrato, conecta, cuantas, total, PIEZAS, leeCodigo: leeC, escribe, limpia, proxima, get taller() { return Y?.E?.info || null; }, set prueba(q) { Y?.E?.pon(q); } };
+  // para js/premio.js: tu camión suelto en 3D, con el color que le digan, y pintarlo de verdad
+  const vitrina = async (caja) => { await Promise.all([alista(), document.fonts?.load?.('800 40px Urbanist').catch(() => {})]); const e = escena(caja, 0, 1); return { ...e, pon: (color) => { e.pon({ ...mio(), color }, 1); e.ve('color'); } }; };
+  const pinta = (color) => guarda({ c: escribe({ ...mio(), color }) });
+  return { vitrina, pinta, color: () => mio().color, usa, modelo, modeloDe, codigo, colores, une, abre, mira, revisa, perfil, fila, teja, retrato, conecta, cuantas, total, PIEZAS, leeCodigo: leeC, escribe, limpia, proxima, get taller() { return Y?.E?.info || null; }, set prueba(q) { Y?.E?.pon(q); } };
 })();
