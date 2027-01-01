@@ -97,7 +97,8 @@ pickVoice(); if (window.speechSynthesis) speechSynthesis.onvoiceschanged = pickV
 const say = (t, slow, lang = es() ? 'es' : 'en') => {
   if (!window.speechSynthesis) return;
   ultima = null; speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(t); u.lang = lang === 'es' ? 'es-MX' : 'en-US'; if (voces[lang]) u.voice = voces[lang]; u.rate = slow ? .55 : lang === 'es' ? 1 : .92; ultima = u; u.onend = u.onerror = () => { if (ultima === u) calla(); }; speechSynthesis.speak(u); suena(t, slow, lang);
+  const U = (lang === 'mix' ? t.replace(/" \([^)]+\)/g, '"').split(/"([^"]+)"/).map((s, i) => [s, i % 2 ? 'en' : 'es']).filter(([s]) => /[a-z0-9]/i.test(s)) : [[t, lang]]).map(([t, l]) => { const u = new SpeechSynthesisUtterance(t); u.lang = l === 'es' ? 'es-MX' : 'en-US'; if (voces[l]) u.voice = voces[l]; u.rate = slow ? .55 : l === 'es' ? 1 : .92; return u; }), fin = U.at(-1); // 'mix': español, con lo que va entre comillas en inglés; la pronunciación (entre paréntesis) no se lee
+  ultima = fin; voces.cola = U; fin.onend = fin.onerror = () => { if (ultima === fin) calla(); }; U.forEach(u => speechSynthesis.speak(u)); suena(t, slow, lang);
 };
 const canSay = () => 'speechSynthesis' in window;
 let ac;
@@ -165,8 +166,9 @@ const conClase = (ui, n, q) => {
   const base = CLASES[CURSO[ui].id].slice(0, n).flat().length, p = C.map((s, i) => ({ k: 'clase', s, i, de: C.length, id: `${CURSO[ui].id}:${n}:${i}`, otra: OTRA[CURSO[ui].id]?.[base + i] })), mitad = q.map((x, i) => x.k === 'card' ? i : -1).filter(i => i >= 0)[2];
   if (p[1] && mitad) q.splice(mitad, 0, p[1]); return [p[0], ...q];
 };
-const lesson = (ui, n) => {
-  if (es()) return conClase(ui, n, lessonMx(ui, n));
+const lesson = (ui, n) => conClase(ui, n, ejercicios(ui, n));
+const ejercicios = (ui, n) => {
+  if (es()) return lessonMx(ui, n);
   const u = CURSO[ui], W = WORDS.filter(w => w.ui === ui);
   if (n < 3) {
     const [a, b, c, d] = W.slice(n * 4, n * 4 + 4), m = mix([a, b, c, d]);
@@ -308,7 +310,7 @@ const views = {
     $('#go').onclick = () => { R.i++; R.cards = (R.cards || 0) + 1; next(); };
   },
   clase(x) {
-    const [h, t, ej] = x.s, lee1 = (s) => canSay() ? `<div class="oye">${sayBtn(s)}<span>Escuchar la clase</span></div>` : '', sigue = () => { R.i++; R.cards = (R.cards || 0) + 1; next(); };
+    const [h, t, ej] = x.s, lee1 = (s) => canSay() ? `<div class="oye">${sayBtn(s, 0, es() ? '' : 'mix')}<span>Escuchar la clase</span></div>` : '', sigue = () => { R.i++; R.cards = (R.cards || 0) + 1; next(); };
     frame(`<div class="clase"><div class="pizarra">${bot(x.i ? 'piensa' : 'saluda')}</div><p class="mut">${x.de > 1 ? `Clase, parte ${x.i + 1} de ${x.de}` : 'Clase'}</p><h1>${esc(h)}</h1><p>${esc(t)}</p><div class="ejem"><b>Ejemplo</b><p>${esc(ej)}</p></div>${lee1(`${h}. ${t} Ejemplo. ${ej}`)}</div>`, `<div class="${x.otra ? 'two' : ''}">${x.otra ? '<button class="btn sec" id="nole">No le entendí</button>' : ''}<button class="btn" id="go">Ya entendí</button></div>`);
     $('#go').onclick = () => { if (x.id) { S.dudas = (S.dudas || []).filter(d => d !== x.id); save(); } sigue(); };
     if ($('#nole')) $('#nole').onclick = () => {
@@ -528,7 +530,7 @@ const open = (ui) => ui === 0 || PLAN.abre(CURSO[ui].id) || SALON.abre(ui) || ui
 const can = (ui, n) => open(ui) && (n === 0 || !!S.done[lid(ui, n - 1)] || !!S.done[lid(ui, n)]);
 const here = () => { for (let u = Math.min(S.skips[S.curso], CURSO.length - 1); u < CURSO.length; u++) for (let n = 0; n < 7; n++) if (!S.done[lid(u, n)]) return [u, n]; for (let u = 0; u < CURSO.length; u++) for (let n = 0; n < 7; n++) if (!S.done[lid(u, n)]) return [u, n]; return null; };
 let nueva = 0; // acaba de abrirse una lección
-const intro = (ui, n, q) => { const u = CURSO[ui], [i, t, d] = parada(ui, n), conClas = n === 5 && mx() && !!u.clas; return { k: 'intro', i, ids: conClas ? u.clas : null, unit: `${u.title}, ${u.place}`, t, n: q.filter(x => x.k !== 'card' && x.k !== 'clase').length, exam: n === 6, d: n < 3 ? (es() ? 'Primero te lo explico y luego practicas:' : 'Vas a conocer y practicar:') : n === 6 ? `Comprueba que ya puedes: ${u.goal[0].toLowerCase() + u.goal.slice(1)} Si pasas, subes el contenedor ${ui + 1} a tu barco.` : conClas ? 'Te doy un producto y tú encuentras su código, paso a paso. Lee bien la descripción.' : n === 5 && u.caso ? u.caso[1] : n === 5 ? 'Un cliente te escribe y tú eliges la mejor respuesta.' : n === 4 ? 'Situaciones que te van a pasar en el trabajo. Piensa antes de contestar.' : es() ? 'Completa frases y pon procesos en orden.' : 'Completa, arma y escribe frases.', list: n < 3 ? WORDS.filter(w => w.ui === ui).slice(n * 4, n * 4 + 4).map(w => es() ? w.en : `${w.en}: ${w.es}`) : conClas ? u.clas.map(c => CLAS[c].n) : [] }; };
+const intro = (ui, n, q) => { const u = CURSO[ui], [i, t, d] = parada(ui, n), conClas = n === 5 && mx() && !!u.clas; return { k: 'intro', i, ids: conClas ? u.clas : null, unit: `${u.title}, ${u.place}`, t, n: q.filter(x => x.k !== 'card' && x.k !== 'clase').length, exam: n === 6, d: n < 3 ? 'Primero te lo explico y luego practicas:' : n === 6 ? `Comprueba que ya puedes: ${u.goal[0].toLowerCase() + u.goal.slice(1)} Si pasas, subes el contenedor ${ui + 1} a tu barco.` : conClas ? 'Te doy un producto y tú encuentras su código, paso a paso. Lee bien la descripción.' : n === 5 && u.caso ? u.caso[1] : n === 5 ? 'Un cliente te escribe y tú eliges la mejor respuesta.' : n === 4 ? 'Situaciones que te van a pasar en el trabajo. Piensa antes de contestar.' : es() ? 'Completa frases y pon procesos en orden.' : 'Completa, arma y escribe frases.', list: n < 3 ? WORDS.filter(w => w.ui === ui).slice(n * 4, n * 4 + 4).map(w => es() ? w.en : `${w.en}: ${w.es}`) : conClas ? u.clas.map(c => CLAS[c].n) : [] }; };
 const play = (ui, n) => { const q = lesson(ui, n); q.unshift(intro(ui, n, q)); return start({ ui, q, exam: n === 6, xp: n === 6 ? 25 : 10, title: n === 6 ? 'Examen aprobado' : 'Lección completa', sube: n === 6 && (() => { const L = cargaDe(S.curso); return [...L.filter(x => x.n !== ui + 1), ...L.filter(x => x.n === ui + 1)]; }), text: n === 6 ? (CURSO[ui + 1] ? `Tu carga avanza. Siguiente parada: ${CURSO[ui + 1].place}.` : 'Llegaste al final de tu viaje.') : '', win: p => { S.done[lid(ui, n)] = Math.max(1, p, S.done[lid(ui, n)] || 0); if (n === 6) abierta = null; nueva = 1; SALON.gana(); } }); };
 const jump = (ui) => start({ q: exam([...Array(ui).keys()], 15), exam: true, xp: 25, title: `Saltaste a ${CURSO[ui].title}`, text: 'Lo anterior sigue abierto por si quieres repasarlo.', win: () => { S.skips[S.curso] = Math.max(S.skips[S.curso], ui); } });
 
@@ -630,7 +632,8 @@ const closeSheet = () => {
   const a = s.firstChild && A.hoja(s.firstChild, false), fin = () => { if (s._n === n) { s.hidden = true; s.inert = false; s.getAnimations?.().forEach(x => x.cancel()); } };
   s.inert = true; a ? a.onfinish = fin : fin(); opener?.isConnected && opener.focus(); opener = null;
 };
-const guide = (ui) => { const u = CURSO[ui]; sheet(es() ? `<div><p class="mut">Apuntes</p><h2>${esc(u.title)}</h2></div>` + u.guide.map(g => `<section><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p></section>`).join('') + (CLASES[u.id] ? `<details class="relee"><summary>Volver a leer la clase completa</summary>${CLASES[u.id].flat().map(s => `<section><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p><p class="mut">Ejemplo: ${esc(s[2])}</p></section>`).join('')}</details>` : '') + '<button class="btn" id="ok">Listo</button>' : `<div><p class="mut">Apuntes. Primero léelo en inglés.</p><h2>${esc(u.en)}</h2></div>` + u.guide.map(g => `<section><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p><div class="hear">${sayBtn(g[1])}<details><summary>Ver en español</summary><p>${esc(g[2])}</p></details></div></section>`).join('') + '<button class="btn" id="ok">Listo</button>'); $('#ok').onclick = closeSheet; PLAN.lee(ui); };
+const toda = (u) => CLASES[u.id] ? `<details class="relee"><summary>Volver a leer la clase completa</summary>${CLASES[u.id].flat().map(s => `<section><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p><p class="mut">Ejemplo: ${esc(s[2])}</p></section>`).join('')}</details>` : '';
+const guide = (ui) => { const u = CURSO[ui]; sheet(es() ? `<div><p class="mut">Apuntes</p><h2>${esc(u.title)}</h2></div>` + u.guide.map(g => `<section><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p></section>`).join('') + toda(u) + '<button class="btn" id="ok">Listo</button>' : `<div><p class="mut">Apuntes. Primero léelo en inglés.</p><h2>${esc(u.en)}</h2></div>` + u.guide.map(g => `<section><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p><div class="hear">${sayBtn(g[1])}<details><summary>Ver en español</summary><p>${esc(g[2])}</p></details></div></section>`).join('') + toda(u) + '<button class="btn" id="ok">Listo</button>'); $('#ok').onclick = closeSheet; PLAN.lee(ui); };
 const PARTES = [['ruta', 'Ruta', 'Tus lecciones en orden. Cada unidad tiene siete y termina con un examen.'], ['repaso', 'Repaso', 'Lo que ya viste regresa antes de que se te olvide.'], ['casos', 'Casos', 'Práctica libre: clasifica productos y calcula lo que se paga.'], ['palabras', 'Consulta', 'Los conceptos del curso con buscador. En México, también el mapa de la tarifa.'], ['yo', 'Perfil', 'Tu racha, tus logros, tu cuenta y ajustes.']];
 const partes = () => `<ul class="partes">${PARTES.map(p => `<li><span class="ic">${ic[p[0]]}</span><div><b>${p[1]}</b><p>${p[2]}</p></div></li>`).join('')}</ul>`;
 const ayuda = () => { sheet(`<div><h2>Cómo se usa Nico</h2><p>Haz una lección al día. Con eso avanzas y mantienes tu racha.</p></div>${partes()}<section><h3>Si te equivocas</h3><p>Lo corriges ahí mismo y no pierdes nada. Ese tema regresa en Repaso. Solo el examen es de un intento por pregunta, y lo puedes repetir.</p></section><section><h3>Si ya sabes un tema</h3><p>Toca "Saltar aquí" en una unidad más adelante y haz su examen de entrada.</p></section><section><h3>Atajos</h3><p>Mantén presionado cualquier botón del menú de abajo para ir directo a lo que buscas.</p></section><button class="btn sec" id="to">Ver el recorrido</button><section><h3>¿Por qué Nico?</h3><p>Por el NICO, el Número de Identificación Comercial. Son los dos dígitos que van después de la fracción arancelaria.</p></section><button class="btn" id="ok">Entendido</button>`); $('#ok').onclick = closeSheet; $('#to').onclick = recorrido; };
@@ -1119,7 +1122,7 @@ const importar = () => {
 
 // Dudas del curso actual: se relee la clase y se contesta algo de ese tema
 const dudas = () => (S.dudas || []).filter(d => es() && d.startsWith('ped:') || CURSO.some(u => u.id === d.split(':')[0]));
-const releer = () => start({ q: dudas().slice(0, 4).flatMap(d => { const [id, n, i] = d.split(':'); if (id === 'ped') return [{ ...claseTaller(+n, +i), de: 1 }, mk.quiz(take(TALLER[n].quiz, 1)[0])]; const ui = CURSO.findIndex(u => u.id === id), u = CURSO[ui], c = lesson(ui, +n).find(x => x.id === d); return c ? [{ ...c, de: 1 }, +n < 3 ? M.t2d(byId[`${id}:${+n * 4 + i * 2}`]) : mk.quiz(take(u.quiz, 1)[0])] : []; }), title: 'Dudas repasadas' });
+const releer = () => start({ q: dudas().slice(0, 4).flatMap(d => { const [id, n, i] = d.split(':'); if (id === 'ped') return [{ ...claseTaller(+n, +i), de: 1 }, mk.quiz(take(TALLER[n].quiz, 1)[0])]; const ui = CURSO.findIndex(u => u.id === id), u = CURSO[ui], c = lesson(ui, +n).find(x => x.id === d); return c ? [{ ...c, de: 1 }, +n < 3 ? (es() ? M.t2d : mk.en2es)(byId[`${id}:${+n * 4 + i * 2}`]) : mk.quiz(take(u.quiz, 1)[0])] : []; }), title: 'Dudas repasadas' });
 // Taller: clase, preguntas y la sección de verdad
 const claseTaller = (n, i) => { const s = TALLER[n].clases[i]; return { k: 'clase', s, i, de: TALLER[n].clases.length, id: `ped:${n}:${i}`, otra: s[3] }; };
 const taller = (n) => {
