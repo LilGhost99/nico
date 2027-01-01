@@ -55,7 +55,7 @@ const RETOS = [
 const DEV = (() => { try { return localStorage.getItem('nico:dev') === '1'; } catch { return false; } })(), FALLAS = [];
 if (DEV) { const f = (m) => { FALLAS.push(String(m).slice(0, 300)); if (FALLAS.length > 20) FALLAS.shift(); }; addEventListener('error', e => f(`${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno})`)); addEventListener('unhandledrejection', e => f(e.reason?.stack || e.reason?.code || e.reason)); }
 const KEY = DEV ? 'nico:dev:v2' : 'nico:v2'; // aquí vive el avance; no cambiarlo. El 'cruce:v1' de antes se dejó intacto cuando todo empezó de cero
-const fresh = () => ({ xp: 0, days: {}, streak: 0, best: 0, last: '', shields: 1, done: {}, skips: { mx: 0, ley: 0, us: 0 }, curso: 'mx', intro: 0, words: {}, miss: [], goal: 30, sfx: true, tap: true, modo: 'auto', mic: true, reto: '', casos: 0, sprint: 0, perfil: null, cons: {}, era: 2, sugM: 0 });
+const fresh = () => ({ xp: 0, days: {}, streak: 0, best: 0, last: '', shields: 1, done: {}, skips: { mx: 0, ley: 0, us: 0 }, curso: 'mx', intro: 0, words: {}, miss: [], goal: 30, sfx: true, tap: true, modo: 'auto', mic: true, reto: '', casos: 0, sprint: 0, perfil: null, cons: {}, camion: {}, era: 2, sugM: 0 });
 let S = fresh();
 const load = (o) => { S = { ...fresh(), ...o }; if (typeof S.skip === 'number') { S.skips = { mx: 0, us: S.skip }; delete S.skip; } S.skips = { ...fresh().skips, ...S.skips }; if (PRODUCTOS.cuenta(S.prod)) for (const [c, L] of [['ley', CURSO_LEY], ['mx', CURSO_MX]]) wordsOf[c] = espanol(c, L); usar(CURSOS[S.curso] ? S.curso : 'mx'); };
 try { load(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { load({}); }
@@ -189,7 +189,7 @@ const stage = $('#stage');
 let stageY = 0, R = null; // sesión en curso
 let velo = 0;
 const start = (o) => { R = { i: 0, good: 0, bad: 0, combo: 0, total: 0, ...o, q: [...o.q] }; R.total = R.q.length; stage.hidden = false; document.body.dataset.modo = 'leccion'; stageY = scrollY; const tapa = () => { $('#view').hidden = $('#top').hidden = $('#tabs').hidden = true; }; document.body.style.overflow = 'hidden'; $$('body>header,body>main,body>nav').forEach(e => e.inert = true); stage.innerHTML = ''; next(); const a = A.crece(stage); clearTimeout(velo); a ? velo = setTimeout(tapa, 480) : tapa(); };
-const quit = () => { const lec = !!R; clearTimeout(velo); calla(); R?.stop?.(); R = null; stage.hidden = true; stage.innerHTML = ''; document.body.style.overflow = ''; $$('body>header,body>main,body>nav').forEach(e => e.inert = false); $('#view').hidden = $('#top').hidden = $('#tabs').hidden = false; render(); if (lec) { ALBUM.mira(); CONSTANCIA.mira(); if (S.intro && !lee('nico:tour')) setTimeout(() => { if (!R && stage.hidden && $('#sheet').hidden && !lee('nico:tour')) recorrido(); }, 450); } A.go($('#view'), [{ opacity: 0, transform: 'scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 260 }); window.scrollTo(0, stageY); };
+const quit = () => { const lec = !!R; clearTimeout(velo); calla(); R?.stop?.(); R = null; stage.hidden = true; stage.innerHTML = ''; document.body.style.overflow = ''; $$('body>header,body>main,body>nav').forEach(e => e.inert = false); $('#view').hidden = $('#top').hidden = $('#tabs').hidden = false; render(); if (lec) { ALBUM.mira(); CONSTANCIA.mira(); CAMION.mira(); if (S.intro && !lee('nico:tour')) setTimeout(() => { if (!R && stage.hidden && $('#sheet').hidden && !lee('nico:tour')) recorrido(); }, 450); } A.go($('#view'), [{ opacity: 0, transform: 'scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 260 }); window.scrollTo(0, stageY); };
 const frame = (body, foot, pct = R.i / R.q.length) => {
   stage.onpointermove = stage.onpointerup = stage.onpointercancel = null; $$('.ghost', stage).forEach(e => e.remove());
   const val = R.clock ?? (R.combo > 2 ? 'x' + R.combo : ''), W = Math.round(pct * 100) + '%', viejo = $('.bar #close', stage);
@@ -559,6 +559,7 @@ const unir = (a, b) => {
   if (a.preg || b.preg) o.preg = REPORTE.une(a.preg, b.preg);
   if (a.metas || b.metas) o.metas = { ...a.metas, ...b.metas };
   if (a.album || b.album) o.album = ALBUM.une(a.album, b.album);
+  if (a.camion || b.camion) o.camion = CAMION.une(a.camion, b.camion);
   if (a.cons || b.cons) o.cons = CONSTANCIA.une(a.cons, b.cons);
   if (a.ubic || b.ubic) o.ubic = { ...a.ubic, ...b.ubic };
   if (a.plan || b.plan) o.plan = PLAN.une(a.plan, b.plan); if (a.planes || b.planes) o.planes = PLAN.uneViejos(a.planes, b.planes);
@@ -964,7 +965,7 @@ const panel = () => {
     ${x ? `<div><h3>Esta lección</h3>${x.a ? `<p class="mut">Respuesta: <b>${esc(x.a)}</b></p>` : ''}<div class="fichas">${B('d1', 'Pasar esta')}${B('d2', 'Terminar con 100%')}${B('d3', 'Terminar reprobado')}</div></div>` : ''}
     <div><h3>Viaje</h3><label for="dp" class="oculta">Paradas terminadas</label><select id="dp">${[...Array(N + 1)].map((_, i) => `<option value="${i}" ${i === pasadas() ? 'selected' : ''}>${i === N ? 'Curso terminado' : `${i} paradas terminadas`}</option>`).join('')}</select><div class="fichas">${B('d4', 'Abrir todas las unidades')}</div></div>
     <div><h3>Racha y repaso</h3><div class="fichas">${B('d5', 'Racha de 5, hoy sin practicar')}${B('d6', 'Que pase un día')}${B('d7', 'Todo listo para repasar')}</div></div>
-    <div><h3>Ver pantallas</h3><div class="fichas">${B('d8', 'Bienvenida')}${B('d9', 'Recorrido')}${B('d10', 'Examen de ubicación')}${B('d11', 'Un aviso')}${B('d16', 'Sugerir avisos')}${B('dtb', 'Sugerir avisos de mensajes')}${B('d17', 'Ganar una carga')}${B('d18', 'Presentar una meta')}${B('dsel', 'Subir un contenedor')}${B('d19', 'Ver la constancia')}${B('dtor', 'Torneo de ejemplo')}${B('dins', 'Inspector: primera vez')}${B('dvec', 'Amigos de ejemplo')}${B('dson', 'Oír los sonidos')}</div></div>
+    <div><h3>Ver pantallas</h3><div class="fichas">${B('d8', 'Bienvenida')}${B('d9', 'Recorrido')}${B('d10', 'Examen de ubicación')}${B('d11', 'Un aviso')}${B('d16', 'Sugerir avisos')}${B('dtb', 'Sugerir avisos de mensajes')}${B('d17', 'Ganar una carga')}${B('dcam', 'Tu camión, todo abierto')}${B('d18', 'Presentar una meta')}${B('dsel', 'Subir un contenedor')}${B('d19', 'Ver la constancia')}${B('dtor', 'Torneo de ejemplo')}${B('dins', 'Inspector: primera vez')}${B('dvec', 'Amigos de ejemplo')}${B('dson', 'Oír los sonidos')}</div></div>
     <div><h3>Fallas</h3><p class="mut">${FALLAS.length ? esc(FALLAS.at(-1)) : 'Ninguna desde que abriste Nico.'}</p><div class="fichas">${B('d12', 'Copiar datos de la falla')}</div></div>
     <p role="status" id="dm" class="mut"></p><div class="fichas">${B('d13', 'Empezar de cero')}${B('d14', 'Volver a copiar mi avance')}</div><button class="btn" id="d15">Salir del modo de prueba</button>`);
   const di = (t) => { $('#dm').textContent = t; }, on = (id, f) => { if ($('#' + id)) $('#' + id).onclick = f; }, listo = () => { save(); lleva(); abierta = null; render(); };
@@ -987,6 +988,7 @@ const panel = () => {
   on('dtor', () => { lleva(); TORNEO.demo(); });
   on('dsel', () => { lleva(); const u = here()?.[0] ?? N - 1; for (let i = 0; i < 6; i++) S.done[lid(u, i)] ||= 100; delete S.done[lid(u, 6)]; play(u, 6); acaba(true); });
   on('d17', () => { lleva(); const L = Object.keys(ALBUM.META); ALBUM.festeja([L[Math.random() * L.length | 0]]); });
+  on('dcam', () => { lleva(); CAMION.abre({ todo: true }); });
   on('d12', async () => { const t = JSON.stringify({ version: VERSION, curso: S.curso, pantalla: x ? 'lección' : tab, pregunta: x ? { k: x.k, h: x.h, t: x.phrase || x.big, a: x.a } : null, producto: S.prod, paradas: pasadas(), racha: S.streak, medida: `${innerWidth}x${innerHeight}`, tema: document.documentElement.dataset.theme, telefono: navigator.userAgent, fallas: FALLAS }, null, 1); try { await navigator.clipboard.writeText(t); di('Copiado. Pégaselo a Claude.'); } catch { di('No se pudo copiar. Mejor manda una captura.'); } });
   on('d13', () => { pon('nico:dev:v2', JSON.stringify({ era: 2, perfil: S.perfil, cod: S.cod, grupos: S.grupos, modo: S.modo })); location.reload(); });
   on('d14', () => { pon('nico:dev:v2', lee('nico:v2')); location.reload(); });
@@ -1039,7 +1041,7 @@ const screens = {
       ${PLAN.carta()}${VECINOS.carta()}
       <section id="tareas" hidden></section>
       ${S.prod ? '' : `<button class="elige" id="eli"><span>${Object.keys(PRODUCTOS.P).slice(0, 3).map(k => PRODUCTOS.dibuja(k)).join('')}</span><span><b>Elige tu primera carga</b><small>Un producto que viaja contigo. Las clases se cuentan con él.</small></span>${ic.ir}</button>`}${viaje()}
-      ${ALBUM.carta()}<div class="duo"><section class="dato d1"><i>${ic.palabras}</i><span>Lecciones</span><b>${hl}<small> de ${ht}</small></b></section><section class="dato d2"><i>${ic.fuego}</i><span>Racha</span><b>${S.streak}<small> ${S.streak === 1 ? 'día' : 'días'}</small></b></section></div>
+      ${ALBUM.carta()}${hl ? CAMION.fila() : ''}<div class="duo"><section class="dato d1"><i>${ic.palabras}</i><span>Lecciones</span><b>${hl}<small> de ${ht}</small></b></section><section class="dato d2"><i>${ic.fuego}</i><span>Racha</span><b>${S.streak}<small> ${S.streak === 1 ? 'día' : 'días'}</small></b></section></div>
       <section class="hoy"><div><b>${t >= S.goal ? 'Meta cumplida' : 'Tu meta de hoy'}</b><span>${t} de ${S.goal} puntos</span></div><div class="meter gorda"><i style="width:${Math.min(100, 100 * t / S.goal)}%"></i></div>
         <div class="sem" role="img" aria-label="Días practicados esta semana: ${wk.filter(w => w.on).length}">${wk.map(w => `<i class="${w.on ? 'on' : ''} ${w.k === key() ? 'hoy' : ''}">${w.on ? ic.ok : w.l}</i>`).join('')}</div></section>
       <section class="reto ${reto ? 'conilus' : 'alto'}">${reto ? `<span class="plato">${D.prod[Object.keys(CLAS).find(k => CLAS[k] === reto)]}</span>` : ''}<div><h3>Reto del día</h3><p>${reto ? `Clasifica: ${esc(low(reto.n))}` : ley() ? `¿Qué artículo es? ${esc(artHoy[1])}` : esc(r[0])}</p></div>${did ? `<span class="redondo hecho" role="img" aria-label="Hecho. Mañana hay otro.">${ic.ok}</span>` : `<button class="redondo" id="reto" aria-label="${mx() ? 'Clasificar' : ley() ? 'Contestar' : 'Traducir'}">${ic.ir}</button>`}</section>
@@ -1101,7 +1103,7 @@ const screens = {
       <h2>Logros</h2><ul class="logros">${LOGROS().map(([i, t, d, v, m]) => `<li class="${v >= m ? 'si' : ''}"><i>${ic[i]}</i><b>${t}</b><span>${v >= m ? 'Conseguido' : `${d}. ${Math.min(v, m)} de ${m}`}</span></li>`).join('')}</ul>
       <p>Tu mejor racha: ${S.best} ${S.best === 1 ? 'día' : 'días'}. Comodines: ${S.shields}. Cada uno salva un día que faltes; ganas otro cada 7 días seguidos.</p>
       <div class="semana"><h2>Esta semana</h2><div class="week">${W.map(([d, v]) => `<div class="${v ? 'si' : ''}"><u><p style="height:${v ? Math.max(24, 100 * v / max) : 0}%"><span>${v || ''}</span></p></u><span>${'dlmmjvs'[d.getDay()].toUpperCase()}</span></div>`).join('')}</div></div>
-      ${cartaCarga()}${barcoCard()}
+      ${cartaCarga()}${CAMION.perfil()}${barcoCard()}
       <div class="card" id="cuenta"></div>
       <div class="card" id="aj"><h2>Ajustes</h2>
         <div class="set"><label for="goal">Meta diaria</label><select id="goal">${[[15, 'Leve, 15'], [30, 'Normal, 30'], [50, 'Fuerte, 50'], [80, 'Con todo, 80']].map(([v, n]) => `<option value="${v}" ${S.goal === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
@@ -1181,7 +1183,7 @@ const wire = {
     $('#cont').onclick = () => h ? play(...h) : (tab = 'repaso', render());
     PLANETA.usa($('.hero'), { ir: () => $('#cont')?.click(), toca: (k, i) => k === 'parada' ? verParada(i) : S.done[lid(h ? h[0] : CURSO.length - 1, i)] ? play(h ? h[0] : CURSO.length - 1, i) : 0, rotulo: (k, i) => { if (k === 'parada') return `<b>${esc(CURSO[i].place)}</b><small>${S.done[lid(i, 6)] ? 'Lista' : `Parada ${i + 1}`}: ${esc(CURSO[i].title)}</small>${VECINOS.aqui(i)}`; const ui = h ? h[0] : CURSO.length - 1, ya = S.done[lid(ui, i)]; return `<b>${parada(ui, i)[1]}</b><small>${ya ? 'Lista. Toca aquí para repetirla' : `Lección ${i + 1} de 7`}</small>`; } });
     if ($('#reto')) $('#reto').onclick = () => { if (ley()) { const t = ARTS.find(x => $('.reto p').textContent.endsWith(x[1])), o = take(ARTS.filter(x => x !== t), 3); return start({ q: [{ k: 'pick', h: '¿Qué artículo es?', phrase: t[1], a: 'Art. ' + t[0], o: mix([t, ...o]).map(x => 'Art. ' + x[0]), why: `Artículo ${t[0]}: ${low(t[1])}.` }], xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); } if (mx()) { const id = Object.keys(CLAS).find(k => $('.reto p').textContent === `Clasifica: ${low(CLAS[k].n)}`); return start({ q: M.clas(id, 3), xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); } const p = $('.reto p').textContent, r = RETOS.find(x => x[0] === p); start({ q: [mk.order(r[0], r[1])], xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); };
-    nueva = 0; VECINOS.conecta(); ALBUM.conecta(); PLAN.conecta(); if (GRUPOS()) SALON.tareas();
+    nueva = 0; VECINOS.conecta(); ALBUM.conecta(); CAMION.conecta(); PLAN.conecta(); if (GRUPOS()) SALON.tareas();
     if ($('#eli')) $('#eli').onclick = elegirCarga; if ($('#ubi')) $('#ubi').onclick = () => { sheet(`<div><h2>¿Dónde te conviene empezar?</h2><p>Son 8 preguntas, de fácil a difícil. Si no sabes una, elige "No lo sé". Así no te mando a un tema que todavía no viste.</p></div><button class="btn" id="uy">Empezar</button><button class="link" id="un">Mejor desde cero</button>`); $('#uy').onclick = () => { closeSheet(); ubicacion(); }; $('#un').onclick = () => { S.ubic = { ...S.ubic, [S.curso]: key() }; save(); closeSheet(); render(); }; };
     $$('[data-par]').forEach(b => b.onclick = () => verParada(+b.dataset.par)); $('#via').scrollLeft = (h ? h[0] : CURSO.length - 1) * 92 + 46 - $('#via').clientWidth / 2;
     $$('.uni').forEach(d => $('summary', d).onclick = e => { e.preventDefault(); const o = !d.classList.contains('abre'); $$('.uni.abre').forEach(x => { if (x !== d) A.pliega(x, false); }); A.pliega(d, o); abierta = o ? +d.dataset.u : -1; });
@@ -1226,7 +1228,7 @@ const wire = {
     $$('[data-y]').forEach(b => b.onclick = () => { if (vistaYo === b.dataset.y) return; const d = b.dataset.y === 'amigos'; vistaYo = b.dataset.y; render(); const g = $('.seg'); if (!A.calm.matches) { g.classList.toggle('der', !d); void g.offsetWidth; } g.classList.toggle('der', d); });
     if (vistaYo === 'amigos') { pintaAmigos(); grupos(); return void traeAmigos().then(() => { pintaAmigos(); pintaGrupos(); }); }
     if (GRUPOS()) SALON.pinta();
-    $('#ver').onclick = tocaVersion; pinta(); $('#mani').onclick = manifiesto; $('#camb').onclick = $('#alb').onclick = ALBUM.abre; $('#rc').onclick = () => avisar(); $('#ay').onclick = ayuda; $('#ot').onclick = bienvenida;
+    $('#ver').onclick = tocaVersion; pinta(); $('#mani').onclick = manifiesto; $('#camb').onclick = $('#alb').onclick = ALBUM.abre; $('#rc').onclick = () => avisar(); $('#ay').onclick = ayuda; $('#ot').onclick = bienvenida; CAMION.conecta();
     $('#goal').onchange = e => { S.goal = +e.target.value; save(); top(); };
     $('#tap').onchange = e => { S.tap = e.target.checked; save(); };
     $('#modo').onchange = e => { S.modo = e.target.value; save(); luz(); };
@@ -1322,6 +1324,7 @@ HISTORIA.app({ get S() { return S; }, get R() { return R; }, get CURSO() { retur
 INSPECTOR.usa({ get S() { return S; }, get R() { return R; }, $, $$, ic, esc, views, start, quit, stage, closeSheet, sayBtn, calla, canSay, earn, save });
 const irMeta = (d) => { if (d === 'cont') { const h = here(); return h ? play(...h) : (tab = 'repaso', render(true)); } if (d === 'amigos') { tab = 'yo'; vistaYo = 'amigos'; } else tab = d === 'casos' ? 'casos' : 'repaso'; render(true); window.scrollTo(0, 0); if (d === 'escuela') escuela(); };
 ALBUM.usa({ ic, D, ir: irMeta, get S() { return S; }, get R() { return R; }, get CURSO() { return CURSO; }, $, $$, esc, stage, CURSOS, CLAVES, KEY, lee, pon, key, save, sheet, closeSheet, tapa, quit, render, ofrece, pasadas, mote, barras, ponProd });
+CAMION.usa({ get S() { return S; }, get R() { return R; }, $, $$, esc, stage, KEY, lee, pon, key, save, tapa, quit, perfil, cria: () => cria() });
 CONSTANCIA.usa({ get S() { return S; }, get R() { return R; }, get yo() { return yo; }, CURSOS, DEV, KEY, ic, stage, key, lee, save, quit, tapa });
 TORNEO.usa({ $, $$, esc, ic, D, A, lee, pon, perfil, avatar, seguroP, sheet, closeSheet, pregunta, seguro, cargaNube, stage, quit, tapa, key, plus, lunes, ir: irMeta, DEV, hora: () => new Date().getHours(), tabla: (c) => GR[c], get S() { return S; }, get yo() { return yo; }, get fueraChat() { return fueraChat; }, set fueraChat(v) { fueraChat = v; } });
 VECINOS.usa({ $, esc, ic, D, A, lee, pon, key, plus, lunes, save, perfil, avatar, seguroP, sheet, closeSheet, ir: irMeta, CURSOS, CLAVES, verPerfil: (a) => verPerfil(a), get S() { return S; }, get R() { return R; }, get yo() { return yo; }, get AM() { return AM; }, get tab() { return tab; } });
@@ -1335,7 +1338,7 @@ recupera();
   const todo = Promise.all([...listas.map(i => i.decode().catch(() => {})), ...[500, 700, 800].map(w => document.fonts.load(w + ' 16px Urbanist').catch(() => {})), cargaNube().catch(() => {})]);
   const espera = (ms) => new Promise(r => setTimeout(r, ms));
   await Promise.race([todo, espera(6000)]); await espera(Math.max(0, 900 - performance.now()));
-  const c = $('#carga'); if (!c) return; c.classList.add('fuera'); setTimeout(() => c.remove(), A.calm.matches ? 0 : 420);
+  CAMION.mira(); const c = $('#carga'); if (!c) return; c.classList.add('fuera'); setTimeout(() => c.remove(), A.calm.matches ? 0 : 420);
 })();
 try { sessionStorage.removeItem('cruce:rescate'); } catch {}
 COMPARTIR.con({ get S() { return S; }, get CURSO() { return CURSO; }, CURSOS, perfil, cargaDe, here, sheet });

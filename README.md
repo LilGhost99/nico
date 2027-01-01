@@ -82,6 +82,13 @@ Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`
 - `img/carrera.webp` (pista) y `img/carrera-c.webp` (seis camiones) se sacaron de las piezas de `js/planeta.js`.
 - Modo de prueba: "Amigos de ejemplo".
 
+## Tu camión
+`js/camion.js` y `css/camion.css`: el taller 3D donde se arma el camión que rueda en Ruta. Se abre desde Perfil, desde Ruta y manteniendo presionado el camión en el planeta.
+- **Agregar una pieza:** súmala al final de su lista en `PIEZAS`, con su meta, y dibújala en su función. No cambies el orden: el código del camión guarda el lugar en la lista.
+- Las mismas funciones dibujan la versión del taller (`K.fino`) y la ligera del planeta. En el planeta el camión no debe pasar de 9,000 triángulos: `t/camion.py planeta` lo revisa.
+- Las metas se cuentan con datos que ya existen (`CUENTA`) y no deben repetir las del álbum.
+- El camión de otra persona se dibuja con `CAMION.modeloDe(codigo, kit)`. La placa no va en el código.
+
 ## Torneo semanal
 `js/torneo.js` y `css/torneo.css`: el barco del grupo y la carrera contra otro grupo. Una caja son 10 puntos de la semana, la meta son 5 cajas por persona y gana quien complete más de su meta.
 - El barco es un documento por semana con un renglón por persona: abrir la pantalla cuesta una lectura, no una por persona. Las reglas obligan a que el total se mueva lo mismo que tu renglón.
