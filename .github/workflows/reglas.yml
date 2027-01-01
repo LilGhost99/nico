@@ -1,0 +1,15 @@
+name: Publicar reglas
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: reglas
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node .github/reglas.mjs
+        env:
+          FIREBASE_CUENTA: ${{ secrets.FIREBASE_CUENTA }}

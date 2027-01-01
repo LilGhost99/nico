@@ -17,8 +17,8 @@ export const local = (zona, d = new Date()) => {
 export const toca = (a, { hoy, min }) => Number.isInteger(a?.h) && a.u !== hoy && min >= a.h && min < a.h + 300;
 
 const b64 = (x) => Buffer.from(x).toString('base64url');
-export const entra = async (c) => {
-  const t = Math.floor(Date.now() / 1000), x = b64(JSON.stringify({ alg: 'RS256', typ: 'JWT' })) + '.' + b64(JSON.stringify({ iss: c.client_email, scope: 'https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase.messaging', aud: 'https://oauth2.googleapis.com/token', iat: t, exp: t + 3600 }));
+export const entra = async (c, scope = 'https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase.messaging') => {
+  const t = Math.floor(Date.now() / 1000), x = b64(JSON.stringify({ alg: 'RS256', typ: 'JWT' })) + '.' + b64(JSON.stringify({ iss: c.client_email, scope, aud: 'https://oauth2.googleapis.com/token', iat: t, exp: t + 3600 }));
   const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: x + '.' + createSign('RSA-SHA256').update(x).sign(c.private_key, 'base64url') }) });
   if (!r.ok) throw new Error('Google no aceptó la llave: ' + r.status); return (await r.json()).access_token;
 };
