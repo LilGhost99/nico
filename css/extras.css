@@ -140,3 +140,10 @@ body.cima::after{opacity:0}body[data-modo=ruta] #view{background:var(--bg)}body[
 @media(max-width:374px){.hero .hbtn{font-size:16px;padding:0 16px 0 18px}.hero .hbtn span{white-space:nowrap}}
 @media(max-height:640px){.hero .ht{padding:12px 16px 14px}.hero .ht h1{font-size:21px;line-height:25px}.hnico{width:56px;top:-40px}.hpas{margin-top:6px}}
 #grupos:empty,#salon:empty{display:none}
+
+/* lo tuyo: camión, pasaporte y cargas en una sola repisa */
+.repisa{display:grid;gap:12px}.repisa>div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.teja{display:grid;justify-items:center;align-content:start;padding:12px 4px 16px;border-radius:24px;background:var(--sup);text-align:center;box-shadow:var(--alto);transition:transform .24s cubic-bezier(.3,1.5,.5,1)}.teja:active{transform:scale(.96)}
+.tj{position:relative;width:88px;height:76px;max-width:100%;display:grid;place-items:center;margin-bottom:8px}.tj svg{width:68px;height:68px}.tj .cmi-f{width:100%}.tj .cmi-f svg{width:100%;height:100%;padding:0}
+.tj i{position:absolute;top:0;right:8px;width:14px;height:14px;border-radius:50%;background:#FF4D63;box-shadow:0 0 0 3px var(--sup)}
+.teja b{font-size:17px;line-height:22px}.teja small{color:var(--mut)}

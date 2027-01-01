@@ -364,6 +364,7 @@ window.CAMION = (() => {
   const retrato = () => { const u = fotoYa(); return `<span class="cmi-f">${u ? `<img src="${u}" alt="">` : SIN}</span>`; };
   const proxima = () => { let m = null; for (const p of PIEZAS) for (const o of p.o) if (o[2] && !libre(p.k, o)) { const v = CUENTA[o[2][0]].v() / o[2][1]; if (!m || v > m.v) m = { v, p, o }; } return m; };
   const perfil = () => { const m = proxima(); return `<section class="card cmi-perfil"><button class="cmi-marco" id="cmf" aria-label="Abrir el taller de tu camión">${retrato()}</button><div><h2>Tu camión</h2><p>Tienes ${cuantas()} de ${total} piezas.${m ? ` La más cercana: ${esc(m.o[1].toLowerCase())}. ${CUENTA[m.o[2][0]].t(m.o[2][1])}.` : ''}</p></div><button class="btn sec" id="cma">Armar mi camión</button><p class="mut">También se abre si mantienes presionado tu camión en el planeta.</p></section>`; };
+  const teja = () => `<button class="teja" id="cmr"><span class="tj">${retrato()}</span><b>Camión</b><small>${cuantas()} de ${total} piezas</small></button>`;
   const fila = () => `<button class="cmi-fila" id="cmr"><span><b>Arma tu camión</b><small>Cámbiale color, caja, rines y más. Tienes ${cuantas()} de ${total} piezas.</small></span>${retrato()}</button>`;
   const conecta = () => { for (const i of ['cmf', 'cma', 'cmr']) if ($('#' + i)) $('#' + i).onclick = () => abre(); if ($('.cmi-f') && !fotoYa()) setTimeout(() => { const e = $('#view .cmi-f'); if (!e || !app.stage.hidden) return; const f = () => retrata().then(() => { const u = fotoYa(); if (u) $$('#view .cmi-f').forEach(x => { x.innerHTML = `<img src="${u}" alt="">`; }); }); if (!('IntersectionObserver' in window)) return f(); const o = new IntersectionObserver(L => { if (L.some(x => x.isIntersecting)) { o.disconnect(); f(); } }, { rootMargin: '200px' }); o.observe(e); }, 300); };
 
@@ -438,5 +439,5 @@ window.CAMION = (() => {
   document.addEventListener('pointermove', (e) => { if (pr && Math.hypot(e.clientX - pr.x, e.clientY - pr.y) > 8) suelta(); }, true);
   for (const t of ['pointerup', 'pointercancel', 'scroll']) document.addEventListener(t, suelta, true);
 
-  return { usa, modelo, modeloDe, codigo, colores, une, abre, mira, revisa, perfil, fila, conecta, cuantas, total, PIEZAS, leeCodigo: leeC, escribe, limpia, proxima, get taller() { return Y?.E?.info || null; }, set prueba(q) { Y?.E?.pon(q); } };
+  return { usa, modelo, modeloDe, codigo, colores, une, abre, mira, revisa, perfil, fila, teja, conecta, cuantas, total, PIEZAS, leeCodigo: leeC, escribe, limpia, proxima, get taller() { return Y?.E?.info || null; }, set prueba(q) { Y?.E?.pon(q); } };
 })();

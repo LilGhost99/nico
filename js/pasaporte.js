@@ -265,6 +265,7 @@ window.PASAPORTE = (() => {
   const fila = (b, s, extra) => `<button class="caso pas-pe" data-pas="${extra}"><span class="ic">${MINI}</span><span><b>${b}</b><small>${s}</small></span>${X.ic.ir}</button>`;
   const perfil = () => { const n = pend().length, k = cuantos(); return fila('Tu pasaporte', n ? `${n === 1 ? '1 sello espera' : `${n} sellos esperan`} que lo${n === 1 ? '' : 's'} pongas` : k ? `Llevas ${sellosT(k)} de ${todas().length}` : 'Pasa un examen y pones tu primer sello', n ? 'sella' : ''); };
   const carta = () => { const n = pend().length; return n ? fila(n === 1 ? 'Pon tu sello' : `Pon tus ${n} sellos`, n === 1 ? `Ya pasaste por ${esc(pend()[0].u.place)}` : 'Son de las ciudades que ya terminaste', 'sella') : ''; };
+  const teja = () => { const n = pend().length; return `<button class="teja" data-pas="${n ? 'sella' : ''}"><span class="tj">${MINI}${n ? '<i></i>' : ''}</span><b>Pasaporte</b><small>${n ? `${n} por poner` : `${cuantos()} de ${sellosT(todas().length)}`}</small></button>`; };
   const boton = (id) => { const u = todas().find(x => x.u.id === id)?.u; return u && hecha(u) ? `<button class="btn sec" data-pas="${puesto(u) ? id : 'sella'}">${puesto(u) ? 'Ver su sello en mi pasaporte' : 'Poner su sello en mi pasaporte'}</button>` : ''; };
   document.addEventListener('click', (e) => { const b = e.target.closest?.('[data-pas]'); if (!b || !X) return; const q = b.dataset.pas, s = document.querySelector('#sheet'); if (!s.hidden) X.closeSheet(); abre(q === 'sella' ? { sellar: true } : { uid: q }); });
   // Modo de prueba: deja por poner el último sello ganado, o gana el primero si no hay
@@ -279,5 +280,5 @@ window.PASAPORTE = (() => {
     const g = c.createLinearGradient(0, -36, 0, 36); g.addColorStop(0, 'rgba(58,34,6,0)'); g.addColorStop(.5, 'rgba(58,34,6,.42)'); g.addColorStop(1, 'rgba(58,34,6,0)'); c.fillStyle = g; c.fillRect(-W / 2, -36, W, 72); c.restore();
     const y = P.escribe(c, d.nom ? `El pasaporte de ${d.nom} ya lleva` : 'Mi pasaporte ya lleva', { y: h ? 176 : F.y, w: h ? 900 : 340, max: h ? 50 : 42, peso: 700, alto: 1.1, filas: h ? 1 : 4, color: t.letra, cajas: cj }); P.escribe(c, sellosT(d.n), { y: y + 6, w: h ? 900 : 340, max: h ? 140 : 110, peso: 900, filas: h ? 1 : 2, alto: .92, color: t.letra, cajas: cj });
   };
-  return { usa, anota, une, abre, alFin, marca, perfil, carta, boton, prueba, pend, estampa, pagina, SELLO, FORMA, DATO, get estado() { return { i, n: PL.length, libre, sella: !!sella, modo: !!modo, hoja: !!hoja, raf: !!raf, G, pend: X ? pend().length : 0 }; } };
+  return { usa, anota, une, abre, alFin, marca, perfil, carta, teja, boton, prueba, pend, estampa, pagina, SELLO, FORMA, DATO, get estado() { return { i, n: PL.length, libre, sella: !!sella, modo: !!modo, hoja: !!hoja, raf: !!raf, G, pend: X ? pend().length : 0 }; } };
 })();
