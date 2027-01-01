@@ -72,6 +72,9 @@ Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`
 - El código de un grupo permite entrar a él, así que nunca va en `torneos/` a la vista: vive en `llaves`, que nadie puede leer.
 - Los puntos los manda cada teléfono: las reglas limitan (30 cajas por persona a la semana), pero no impiden que alguien invente sus propias cajas.
 
+## Cerrar y subir el contenedor
+`js/sello.js` y `css/sello.css`: la primera vez que se aprueba el examen de una unidad se cierran las puertas, se pone el sello y la grúa sube el contenedor al barco, en 3D. Usa `js/tres.js` (three.js recortado; lo que trae está en `fuente/tres.js`), que se baja al abrir el examen y no al arrancar. Los puntos ya están guardados cuando empieza. Sin WebGL, sin el archivo o con "reducir movimiento" sale el final de siempre con `js/barco.js`. Al terminar suelta el WebGL y deja una imagen del barco en la pantalla final.
+
 ## Nico Panel y reportes
 
 - `panel/` es otra app, con su propio ícono. Solo abre datos para quien tenga un documento con su uid en la colección `duenos` de Firestore, que se crea a mano en la consola. Su `?v=` también se sube en cada versión.

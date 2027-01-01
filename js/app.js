@@ -508,13 +508,15 @@ const finish = () => {
   const was = S.streak, day = S.days[key()] || 0;
   const xp = pass ? (R.sprint ? Math.min(30, R.good) : R.xp || 10) + (pct === 100 && !R.sprint ? 5 : 0) : 3;
   if (R.good || !R.sprint) earn(xp);
+  const estrena = pass && R.exam && !!R.sube && !S.done[lid(R.ui, 6)]; // primera vez que pasa este examen: cierra y sube su contenedor
   if (pass) R.win?.(pct);
   save();
   const goal = day < S.goal && S.days[key()] >= S.goal;
   const llevas = pass ? (c => c.length ? c : [...new Set(R.q.filter(x => x.w && !x.retry).map(x => x.w))].filter(w => !R.fallas?.has(w)))([...new Set(R.q.filter(x => x.k === 'card').map(x => x.w))]).slice(0, 4) : [...(R.fallas || [])].slice(0, 4);
+  const final = (foto) => {
   frame('', '<button class="btn" id="go">Continuar</button>', 1);
   $('.body>div').className = 'fin';
-  $('.fin').innerHTML = `${R.sube && pass ? `<div class="sube">${BARCO(CURSO.length, R.sube(), { baja: true })}</div>` : bot(!pass ? 'triste' : R.exam ? 'trofeo' : S.streak > was ? 'llama' : pct === 100 ? 'wow' : 'ok')}<h2>${esc(pass ? R.title : 'Te faltó poquito')}</h2>
+  $('.fin').innerHTML = `${R.sube && pass ? `<div class="sube">${foto ? `<img class="slc-i" src="${foto}" alt="Tu barco con los contenedores a bordo">` : BARCO(CURSO.length, R.sube(), { baja: true })}<b>${R.sube().length} de ${CURSO.length} a bordo</b></div>` : bot(!pass ? 'triste' : R.exam ? 'trofeo' : S.streak > was ? 'llama' : pct === 100 ? 'wow' : 'ok')}<h2>${esc(pass ? R.title : 'Te faltó poquito')}</h2>
     <p>${pass ? (R.text || (S.streak > was ? `Racha de ${S.streak} ${S.streak === 1 ? 'día' : 'días'}. Mañana seguimos.` : goal ? 'Cumpliste tu meta de hoy.' : 'Listo, una lección más.')) : 'Necesitas 80% para pasar. Repasa y vuelve a intentarlo.'}</p>
     ${R.exam && pass ? '<span class="sello">Aprobado</span>' : ''}<div class="nums"><div><b>+${R.good || !R.sprint ? xp : 0}</b><span>puntos</span></div><div><b>${R.sprint ? R.good : pct + '%'}</b><span>${R.sprint ? 'aciertos' : 'a la primera'}</span></div><div><b>${S.streak}</b><span>${S.streak === 1 ? 'día' : 'días'} de racha</span></div></div>${llevas.length ? `<div class="llevas"><h3>${pass ? 'Hoy te llevas' : 'Repasa esto y lo pasas'}</h3><ul>${llevas.map(w => w?.en ? w : byId[w]).filter(Boolean).map(w => `<li>${esc(w.en)}</li>`).join('')}</ul></div>` : ''}`;
   $('#go').onclick = () => { quit(); if (pass) ofrece(); }; $('#go').focus({ preventScroll: true });
@@ -522,6 +524,9 @@ const finish = () => {
   const B = $$('.fin .nums b'); A.cuenta(B[0], 0, R.good || !R.sprint ? xp : 0, '', '+'); A.cuenta(B[1], 0, R.sprint ? R.good : pct, R.sprint ? '' : '%'); A.escalon($$('.fin>h2,.fin>p,.fin>.nums,.llevas>h3,.llevas li'), 60);
   A.go($('.fin .bot'), [{ transform: 'translateY(-120px) scale(.8)', opacity: 0 }, { transform: 'translateY(0) scale(1.06,.92)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 500 });
   if (pass) { A.lluvia(stage, R.exam ? 60 : pct === 100 ? 44 : 16); if (R.exam || pct === 100) try { navigator.vibrate?.([14, 60, 24]); } catch {} }
+  };
+  if (!estrena) return final();
+  SELLO.corre({ stage, n: R.ui, lugar: CURSO[R.ui].place, total: CURSO.length, carga: R.sube(), ding, fin: final });
 };
 
 /* ---------- avance ---------- */
@@ -532,7 +537,7 @@ const can = (ui, n) => open(ui) && (n === 0 || !!S.done[lid(ui, n - 1)] || !!S.d
 const here = () => { for (let u = Math.min(S.skips[S.curso], CURSO.length - 1); u < CURSO.length; u++) for (let n = 0; n < 7; n++) if (!S.done[lid(u, n)]) return [u, n]; for (let u = 0; u < CURSO.length; u++) for (let n = 0; n < 7; n++) if (!S.done[lid(u, n)]) return [u, n]; return null; };
 let nueva = 0; // acaba de abrirse una lección
 const intro = (ui, n, q) => { const u = CURSO[ui], [i, t, d] = parada(ui, n), conClas = n === 5 && mx() && !!u.clas; return { k: 'intro', i, ids: conClas ? u.clas : null, unit: `${u.title}, ${u.place}`, t, n: q.filter(x => x.k !== 'card' && x.k !== 'clase').length, exam: n === 6, d: n < 3 ? 'Primero te lo explico y luego practicas:' : n === 6 ? `Comprueba que ya puedes: ${u.goal[0].toLowerCase() + u.goal.slice(1)} Si pasas, subes el contenedor ${ui + 1} a tu barco.` : conClas ? 'Te doy un producto y tú encuentras su código, paso a paso. Lee bien la descripción.' : n === 5 && u.caso ? u.caso[1] : n === 5 ? 'Un cliente te escribe y tú eliges la mejor respuesta.' : n === 4 ? 'Situaciones que te van a pasar en el trabajo. Piensa antes de contestar.' : es() ? 'Completa frases y pon procesos en orden.' : 'Completa, arma y escribe frases.', list: n < 3 ? WORDS.filter(w => w.ui === ui).slice(n * 4, n * 4 + 4).map(w => es() ? w.en : `${w.en}: ${w.es}`) : conClas ? u.clas.map(c => CLAS[c].n) : [] }; };
-const play = (ui, n) => { const q = lesson(ui, n); q.unshift(intro(ui, n, q)); return start({ ui, q, exam: n === 6, xp: n === 6 ? 25 : 10, title: n === 6 ? 'Examen aprobado' : 'Lección completa', sube: n === 6 && (() => { const L = cargaDe(S.curso); return [...L.filter(x => x.n !== ui + 1), ...L.filter(x => x.n === ui + 1)]; }), text: n === 6 ? (CURSO[ui + 1] ? `Tu carga avanza. Siguiente parada: ${CURSO[ui + 1].place}.` : 'Llegaste al final de tu viaje.') : '', win: p => { const ya = CONSTANCIA.lista(); S.done[lid(ui, n)] = Math.max(1, p, S.done[lid(ui, n)] || 0); CONSTANCIA.anota(ya); if (n === 6) abierta = null; nueva = 1; SALON.gana(); } }); };
+const play = (ui, n) => { if (n === 6 && !S.done[lid(ui, 6)]) SELLO.alista()?.catch(() => {}); const q = lesson(ui, n); q.unshift(intro(ui, n, q)); return start({ ui, q, exam: n === 6, xp: n === 6 ? 25 : 10, title: n === 6 ? 'Examen aprobado' : 'Lección completa', sube: n === 6 && (() => { const L = cargaDe(S.curso); return [...L.filter(x => x.n !== ui + 1), ...L.filter(x => x.n === ui + 1)]; }), text: n === 6 ? (CURSO[ui + 1] ? `Tu carga avanza. Siguiente parada: ${CURSO[ui + 1].place}.` : 'Llegaste al final de tu viaje.') : '', win: p => { const ya = CONSTANCIA.lista(); S.done[lid(ui, n)] = Math.max(1, p, S.done[lid(ui, n)] || 0); CONSTANCIA.anota(ya); if (n === 6) abierta = null; nueva = 1; SALON.gana(); } }); };
 const jump = (ui) => start({ q: exam([...Array(ui).keys()], 15), exam: true, xp: 25, title: `Saltaste a ${CURSO[ui].title}`, text: 'Lo anterior sigue abierto por si quieres repasarlo.', win: () => { S.skips[S.curso] = Math.max(S.skips[S.curso], ui); } });
 
 /* ---------- cuenta: el avance también vive en la nube ---------- */
@@ -960,7 +965,7 @@ const panel = () => {
     ${x ? `<div><h3>Esta lección</h3>${x.a ? `<p class="mut">Respuesta: <b>${esc(x.a)}</b></p>` : ''}<div class="fichas">${B('d1', 'Pasar esta')}${B('d2', 'Terminar con 100%')}${B('d3', 'Terminar reprobado')}</div></div>` : ''}
     <div><h3>Viaje</h3><label for="dp" class="oculta">Paradas terminadas</label><select id="dp">${[...Array(N + 1)].map((_, i) => `<option value="${i}" ${i === pasadas() ? 'selected' : ''}>${i === N ? 'Curso terminado' : `${i} paradas terminadas`}</option>`).join('')}</select><div class="fichas">${B('d4', 'Abrir todas las unidades')}</div></div>
     <div><h3>Racha y repaso</h3><div class="fichas">${B('d5', 'Racha de 5, hoy sin practicar')}${B('d6', 'Que pase un día')}${B('d7', 'Todo listo para repasar')}</div></div>
-    <div><h3>Ver pantallas</h3><div class="fichas">${B('d8', 'Bienvenida')}${B('d9', 'Recorrido')}${B('d10', 'Examen de ubicación')}${B('d11', 'Un aviso')}${B('d16', 'Sugerir avisos')}${B('dtb', 'Sugerir avisos de mensajes')}${B('d17', 'Ganar una carga')}${B('d18', 'Presentar una meta')}${B('d19', 'Ver la constancia')}${B('dtor', 'Torneo de ejemplo')}${B('dins', 'Inspector: primera vez')}</div></div>
+    <div><h3>Ver pantallas</h3><div class="fichas">${B('d8', 'Bienvenida')}${B('d9', 'Recorrido')}${B('d10', 'Examen de ubicación')}${B('d11', 'Un aviso')}${B('d16', 'Sugerir avisos')}${B('dtb', 'Sugerir avisos de mensajes')}${B('d17', 'Ganar una carga')}${B('d18', 'Presentar una meta')}${B('dsel', 'Subir un contenedor')}${B('d19', 'Ver la constancia')}${B('dtor', 'Torneo de ejemplo')}${B('dins', 'Inspector: primera vez')}</div></div>
     <div><h3>Fallas</h3><p class="mut">${FALLAS.length ? esc(FALLAS.at(-1)) : 'Ninguna desde que abriste Nico.'}</p><div class="fichas">${B('d12', 'Copiar datos de la falla')}</div></div>
     <p role="status" id="dm" class="mut"></p><div class="fichas">${B('d13', 'Empezar de cero')}${B('d14', 'Volver a copiar mi avance')}</div><button class="btn" id="d15">Salir del modo de prueba</button>`);
   const di = (t) => { $('#dm').textContent = t; }, on = (id, f) => { if ($('#' + id)) $('#' + id).onclick = f; }, listo = () => { save(); lleva(); abierta = null; render(); };
@@ -979,6 +984,7 @@ const panel = () => {
   on('d18', () => { lleva(); const L = ['tenis', 'oso', 'lampara', 'taza', 'audifonos'], v = S.metas || {}; ALBUM.presenta(L.find(k => !v[k]) || L[Math.random() * L.length | 0]); });
   on('d19', () => { lleva(); CONSTANCIA.abre(S.curso, { prueba: true }); });
   on('dtor', () => { lleva(); TORNEO.demo(); });
+  on('dsel', () => { lleva(); const u = here()?.[0] ?? N - 1; for (let i = 0; i < 6; i++) S.done[lid(u, i)] ||= 100; delete S.done[lid(u, 6)]; play(u, 6); acaba(true); });
   on('d17', () => { lleva(); const L = Object.keys(ALBUM.META); ALBUM.festeja([L[Math.random() * L.length | 0]]); });
   on('d12', async () => { const t = JSON.stringify({ version: VERSION, curso: S.curso, pantalla: x ? 'lección' : tab, pregunta: x ? { k: x.k, h: x.h, t: x.phrase || x.big, a: x.a } : null, producto: S.prod, paradas: pasadas(), racha: S.streak, medida: `${innerWidth}x${innerHeight}`, tema: document.documentElement.dataset.theme, telefono: navigator.userAgent, fallas: FALLAS }, null, 1); try { await navigator.clipboard.writeText(t); di('Copiado. Pégaselo a Claude.'); } catch { di('No se pudo copiar. Mejor manda una captura.'); } });
   on('d13', () => { pon('nico:dev:v2', JSON.stringify({ era: 2, perfil: S.perfil, cod: S.cod, grupos: S.grupos, modo: S.modo })); location.reload(); });
