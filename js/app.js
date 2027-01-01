@@ -194,7 +194,7 @@ const stage = $('#stage');
 let stageY = 0, R = null; // sesión en curso
 let velo = 0;
 const start = (o) => { R = { i: 0, good: 0, bad: 0, combo: 0, total: 0, ...o, q: [...o.q] }; R.total = R.q.length; stage.hidden = false; document.body.dataset.modo = 'leccion'; stageY = scrollY; const tapa = () => { $('#view').hidden = $('#top').hidden = $('#tabs').hidden = true; }; document.body.style.overflow = 'hidden'; $$('body>header,body>main,body>nav').forEach(e => e.inert = true); stage.innerHTML = ''; next(); const a = A.crece(stage); clearTimeout(velo); a ? velo = setTimeout(tapa, 480) : tapa(); };
-const quit = () => { clearTimeout(velo); calla(); R?.stop?.(); R = null; stage.hidden = true; stage.innerHTML = ''; document.body.style.overflow = ''; $$('body>header,body>main,body>nav').forEach(e => e.inert = false); $('#view').hidden = $('#top').hidden = $('#tabs').hidden = false; render(); A.go($('#view'), [{ opacity: 0, transform: 'scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 260 }); window.scrollTo(0, stageY); };
+const quit = () => { clearTimeout(velo); calla(); R?.stop?.(); R = null; stage.hidden = true; stage.innerHTML = ''; document.body.style.overflow = ''; $$('body>header,body>main,body>nav').forEach(e => e.inert = false); $('#view').hidden = $('#top').hidden = $('#tabs').hidden = false; render(); ALBUM.mira(); A.go($('#view'), [{ opacity: 0, transform: 'scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 260 }); window.scrollTo(0, stageY); };
 const frame = (body, foot, pct = R.i / R.q.length) => {
   stage.onpointermove = stage.onpointerup = stage.onpointercancel = null; $$('.ghost', stage).forEach(e => e.remove());
   const val = R.clock ?? (R.combo > 2 ? 'x' + R.combo : ''), W = Math.round(pct * 100) + '%', viejo = $('.bar #close', stage);
@@ -545,6 +545,7 @@ const unir = (a, b) => {
   const [p, q] = (a.last || '') >= (b.last || '') ? [a, b] : [b, a]; // p practicó más reciente
   if (a.retos || b.retos) o.retos = { ...viejo.retos, ...nuevo.retos };
   if (a.exs || b.exs) o.exs = [...new Map([...(a.exs || []), ...(b.exs || [])].map(x => [JSON.stringify(x), x])).values()].sort((x, y) => x.d < y.d ? 1 : -1).slice(0, 10);
+  if (a.album || b.album) o.album = ALBUM.une(a.album, b.album);
   if (a.ubic || b.ubic) o.ubic = { ...a.ubic, ...b.ubic };
   o.perfil = (a.perfil?.t || 0) >= (b.perfil?.t || 0) ? a.perfil || b.perfil : b.perfil;
   o.last = p.last; o.shields = p.last === q.last ? Math.max(p.shields, q.shields) : p.shields;
@@ -690,7 +691,7 @@ const prod = () => PRODUCTOS.P[S.prod] || PRODUCTOS.P.termo, mote = () => S.mote
 const pasadas = (c = S.curso) => CURSOS[c].units.filter(u => S.done[u.id + '-6']).length;
 const cria = (cls = '', e = PRODUCTOS.etapa(pasadas(), CURSO.length)) => PRODUCTOS.dibuja(S.prod || 'termo', e, cls);
 const barras = (t, n) => `<div class="stat"><span>${t}</span><i role="img" aria-label="${n} de 5">${[1, 2, 3, 4, 5].map(i => `<b class="${i <= n ? 'on' : ''}"></b>`).join('')}</i></div>`;
-const elenco = (id) => `<div class="elenco" role="group" aria-label="Productos">${Object.entries(PRODUCTOS.P).map(([k, p]) => `<button class="carta t-${p.color}" data-prod="${k}" aria-pressed="${k === id}">${PRODUCTOS.dibuja(k)}<b>${p.nombre}</b><small>${p.n}</small></button>`).join('')}</div><div class="fichap" id="fichap"></div>`;
+const elenco = (id) => `<div class="elenco" role="group" aria-label="Productos">${ALBUM.elenco(id).map(([k, p]) => `<button class="carta t-${p.color}" data-prod="${k}" aria-pressed="${k === id}">${PRODUCTOS.dibuja(k)}<b>${p.nombre}</b><small>${p.n}</small></button>`).join('')}</div><div class="fichap" id="fichap"></div>`;
 const usaElenco = (id, alElegir) => {
   const ve = (k, mueve) => { id = k; const p = PRODUCTOS.P[k]; $$('[data-prod]').forEach(b => b.setAttribute('aria-pressed', b.dataset.prod === k)); $('#fichap').innerHTML = `<div class="pie"><h3>${p.nombre}</h3><span class="t-${p.color}">${p.tipo}</span></div><p>${p.dato}</p>${barras('Reto al clasificar', p.reto)}${barras('Cuidado al moverlo', p.cuida)}<div class="stat"><span>Arancel general</span><strong>${p.tasa}%</strong></div>`; if (mueve) { A.brinca($(`[data-prod=${k}] .cria`)); A.go($('#fichap'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 180 }); } alElegir?.(k); };
   $$('[data-prod]').forEach(b => b.onclick = () => ve(b.dataset.prod, 1)); ve(id); return () => id;
@@ -701,7 +702,7 @@ const elegirCarga = () => {
   const pon2 = (k) => { const p = PRODUCTOS.P[k]; $('#ek').textContent = `Me llevo a ${p.nombre}`; $('#mo').placeholder = p.nombre; }, cual = usaElenco(S.prod || 'termo', pon2); $('#mo').value = S.mote || '';
   $('#ek').onclick = () => { ponProd(cual(), $('#mo').value); closeSheet(); render(); };
 };
-const cartaCarga = () => { const e = PRODUCTOS.etapa(pasadas(), CURSO.length); return `<section class="card micarga"><div class="esc t-${prod().color}">${cria()}</div><div><h2>${esc(mote())}</h2><p>${prod().n}. ${PRODUCTOS.ETAPAS[e]}.</p><button class="btn sec chico" id="camb">Cambiar</button></div></section>`; };
+const cartaCarga = () => { const e = PRODUCTOS.etapa(pasadas(), CURSO.length); return `<section class="card micarga"><button class="esc t-${prod().color}" id="alb" aria-label="Abrir el álbum de cargas">${cria()}</button><div><h2>${esc(mote())}</h2><p>${prod().n}. ${PRODUCTOS.ETAPAS[e]}.</p><p class="mut">Álbum: ${ALBUM.cuantas()} de ${ALBUM.total}</p><button class="btn sec chico" id="camb">Cambiar</button></div></section>`; };
 // El mapa: una parada por unidad. La carga está en la primera que no has terminado.
 const viaje = () => {
   const N = CURSO.length, W = 92, h = here(), act = h ? h[0] : N - 1, X = i => 46 + i * W, Y = i => i % 2 ? 112 : 82, tramo = (a, b) => { let d = `M${X(a)} ${Y(a)}`; for (let i = a + 1; i <= b; i++) d += `C${X(i) - W / 2} ${Y(i - 1)} ${X(i) - W / 2} ${Y(i)} ${X(i)} ${Y(i)}`; return d; };
@@ -866,7 +867,7 @@ const chat = (ruta, nombre, gente) => {
   // retos: el primer mensaje pone la tarjeta y los demás resultados la actualizan
   const RT = {}, otraVez = () => chat(ruta, nombre, gente), nom = (u) => u === mio ? 'Tú' : gente[u]?.apodo || 'Alguien';
   const juega = (o) => { cierra(); quit(); jugarReto(o, async x => { try { await (await cargaNube()).chat.manda(ruta, x); return true; } catch { return false; } }, otraVez); };
-  const pintaReto = (o) => { const e = $(`[data-reto="${o.id}"]`, caja); if (!e) return; const L = Object.entries(o.res).sort((a, b) => b[1].ok - a[1].ok || a[1].t - b[1].t), ya = o.res[mio], g = L[0], emp = L[1] && L[1][1].ok === g[1].ok && L[1][1].t === g[1].t;
+  const pintaReto = (o) => { const e = $(`[data-reto="${o.id}"]`, caja); if (!e) return; const L = Object.entries(o.res).sort((a, b) => b[1].ok - a[1].ok || a[1].t - b[1].t), ya = o.res[mio], g = L[0], emp = L[1] && L[1][1].ok === g[1].ok && L[1][1].t === g[1].t; if (ya && L[1] && !emp && g[0] === mio) ALBUM.gana('oso');
     e.innerHTML = `<h3>Reto: ${CURSOS[o.c].n}</h3>${ya ? `<ol>${L.map(([u, v]) => `<li><span>${esc(nom(u))}</span><b>${v.ok} de 10</b><small>${v.t} s</small></li>`).join('')}</ol><p>${L.length < 2 ? 'Falta que contesten.' : emp ? 'Empate exacto.' : g[0] === mio ? 'Ganaste.' : `Ganó ${esc(nom(g[0]))}.`}</p>` : `<p>10 preguntas iguales para todos. ${esc(L.map(([u]) => nom(u)).join(', '))} ${L.length > 1 ? 'ya contestaron. Sus resultados salen' : 'ya contestó. Su resultado sale'} cuando termines.</p><button class="btn chico">Jugar</button>`}`; const b = $('button', e); if (b) b.onclick = (z) => { z.stopPropagation(); juega(o); }; };
   const pon1 = (m) => {
     if (vistos.has(m.id)) return; const rt = leeReto(m.x); if (rt && RT[rt.id]) { vistos.add(m.id); const o = RT[rt.id]; if (o.s === rt.s && o.c === rt.c && o.u === rt.u) o.res[m.de] ||= rt; return pintaReto(o); }
@@ -936,7 +937,7 @@ const panel = () => {
     ${x ? `<div><h3>Esta lección</h3>${x.a ? `<p class="mut">Respuesta: <b>${esc(x.a)}</b></p>` : ''}<div class="fichas">${B('d1', 'Pasar esta')}${B('d2', 'Terminar con 100%')}${B('d3', 'Terminar reprobado')}</div></div>` : ''}
     <div><h3>Viaje</h3><label for="dp" class="oculta">Paradas terminadas</label><select id="dp">${[...Array(N + 1)].map((_, i) => `<option value="${i}" ${i === pasadas() ? 'selected' : ''}>${i === N ? 'Curso terminado' : `${i} paradas terminadas`}</option>`).join('')}</select><div class="fichas">${B('d4', 'Abrir todas las unidades')}</div></div>
     <div><h3>Racha y repaso</h3><div class="fichas">${B('d5', 'Racha de 5, hoy sin practicar')}${B('d6', 'Que pase un día')}${B('d7', 'Todo listo para repasar')}</div></div>
-    <div><h3>Ver pantallas</h3><div class="fichas">${B('d8', 'Bienvenida')}${B('d9', 'Recorrido')}${B('d10', 'Examen de ubicación')}${B('d11', 'Un aviso')}${B('d16', 'Sugerir avisos')}</div></div>
+    <div><h3>Ver pantallas</h3><div class="fichas">${B('d8', 'Bienvenida')}${B('d9', 'Recorrido')}${B('d10', 'Examen de ubicación')}${B('d11', 'Un aviso')}${B('d16', 'Sugerir avisos')}${B('d17', 'Ganar una carga')}</div></div>
     <div><h3>Fallas</h3><p class="mut">${FALLAS.length ? esc(FALLAS.at(-1)) : 'Ninguna desde que abriste Nico.'}</p><div class="fichas">${B('d12', 'Copiar datos de la falla')}</div></div>
     <p role="status" id="dm" class="mut"></p><div class="fichas">${B('d13', 'Empezar de cero')}${B('d14', 'Volver a copiar mi avance')}</div><button class="btn" id="d15">Salir del modo de prueba</button>`);
   const di = (t) => { $('#dm').textContent = t; }, on = (id, f) => { if ($('#' + id)) $('#' + id).onclick = f; }, listo = () => { save(); lleva(); abierta = null; render(); };
@@ -951,6 +952,7 @@ const panel = () => {
   on('d8', () => { lleva(); bienvenida(); }); on('d9', () => { lleva(); recorrido(); }); on('d10', () => { lleva(); ubicacion(); });
   on('d11', async () => { try { if (await Notification.requestPermission() !== 'granted') return di('Falta tu permiso para mostrar avisos.'); const { mensaje } = await import('./frases.mjs?v=' + VERSION), m = mensaje({ ...S, streak: S.streak || 5, shields: 0, last: plus(-1) }, key(), String(Math.random())); (await navigator.serviceWorker.ready).showNotification(m.titulo, { body: m.cuerpo, icon: 'icons/icon-192.png', tag: 'racha', lang: 'es' }); di('Enviado. Esto prueba el permiso, no el envío de GitHub.'); } catch { di('Este navegador no muestra avisos. En iPhone abre Nico desde tu pantalla de inicio.'); } });
   on('d16', () => { lleva(); avisar(true); });
+  on('d17', () => { lleva(); const L = Object.keys(ALBUM.META); ALBUM.festeja([L[Math.random() * L.length | 0]]); });
   on('d12', async () => { const t = JSON.stringify({ version: VERSION, curso: S.curso, pantalla: x ? 'lección' : tab, pregunta: x ? { k: x.k, h: x.h, t: x.phrase || x.big, a: x.a } : null, producto: S.prod, paradas: pasadas(), racha: S.streak, medida: `${innerWidth}x${innerHeight}`, tema: document.documentElement.dataset.theme, telefono: navigator.userAgent, fallas: FALLAS }, null, 1); try { await navigator.clipboard.writeText(t); di('Copiado. Pégaselo a Claude.'); } catch { di('No se pudo copiar. Mejor manda una captura.'); } });
   on('d13', () => { pon('nico:dev:v2', JSON.stringify({ era: 2, perfil: S.perfil, cod: S.cod, grupos: S.grupos, modo: S.modo })); location.reload(); });
   on('d14', () => { pon('nico:dev:v2', lee('nico:v2')); location.reload(); });
@@ -1177,7 +1179,7 @@ const wire = {
     $('#ed').onclick = editar; avisoChat();
     $$('[data-y]').forEach(b => b.onclick = () => { if (vistaYo === b.dataset.y) return; const d = b.dataset.y === 'amigos'; vistaYo = b.dataset.y; render(); const g = $('.seg'); if (!A.calm.matches) { g.classList.toggle('der', !d); void g.offsetWidth; } g.classList.toggle('der', d); });
     if (vistaYo === 'amigos') { pintaAmigos(); grupos(); return void traeAmigos().then(() => { pintaAmigos(); pintaGrupos(); }); }
-    $('#ver').onclick = tocaVersion; pinta(); $('#mani').onclick = manifiesto; $('#camb').onclick = elegirCarga; $('#rc').onclick = () => avisar(); $('#ay').onclick = ayuda; $('#ot').onclick = bienvenida;
+    $('#ver').onclick = tocaVersion; pinta(); $('#mani').onclick = manifiesto; $('#camb').onclick = $('#alb').onclick = ALBUM.abre; $('#rc').onclick = () => avisar(); $('#ay').onclick = ayuda; $('#ot').onclick = bienvenida;
     $('#goal').onchange = e => { S.goal = +e.target.value; save(); top(); };
     $('#tap').onchange = e => { S.tap = e.target.checked; save(); };
     $('#modo').onchange = e => { S.modo = e.target.value; save(); luz(); };
@@ -1263,6 +1265,7 @@ const render = (jumpTop) => {
 };
 document.addEventListener('visibilitychange', () => { if (yo && (document.hidden ? S.t > ultNube : Date.now() - ultNube > 6e4)) sinc(); if (!document.hidden && stage.hidden && $('#sheet').hidden && tab === 'ruta') render(); });
 render();
+ALBUM.usa({ get S() { return S; }, get R() { return R; }, get CURSO() { return CURSO; }, $, $$, esc, stage, CURSOS, CLAVES, KEY, lee, pon, key, save, sheet, closeSheet, tapa, quit, render, ofrece, pasadas, mote, barras, ponProd });
 if (!lee(SESION)) puerta(); else if (!S.intro) bienvenida();
 recupera();
 /* ---------- precarga: se quita el loader cuando ya está todo listo ---------- */
