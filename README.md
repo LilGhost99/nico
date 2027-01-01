@@ -83,7 +83,7 @@ Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`
 
 ## Avisos
 
-- `.github/workflows/avisos.yml` corre cada diez minutos y `.github/avisos.mjs` decide a quién avisar. Necesita el secreto `FIREBASE_CUENTA` (cuenta de servicio de Firebase) en GitHub > Settings > Secrets and variables > Actions. Nunca lo pongas en el código.
+- `.github/workflows/avisos.yml` corre `.github/correr-avisos.mjs` cada diez minutos y `.github/avisos.mjs` decide a quién avisar. Necesita el secreto `FIREBASE_CUENTA` (cuenta de servicio de Firebase) en GitHub > Settings > Secrets and variables > Actions. Nunca lo pongas en el código.
 - Los textos están en `js/frases.mjs`: cada día sale uno distinto. Para agregar, suma renglones.
 - `proximo` en cada usuario dice cuándo revisarlo: una lectura y una escritura por persona al día.
 - Mensajes, retos y solicitudes: al mandarlos, `fuente/nube.js` deja un timbre en `timbres/de_para` (quién, a quién, tipo y hora, sin texto) y `.github/timbres.mjs` avisa a los teléfonos que lo activaron (`avisos.<teléfono>.m`). Uno por conversación en cada vuelta, de 8 a 22 h de quien recibe; a las 24 h se descarta. Si `leido` en su avance ya alcanza la hora del timbre, no avisa. Los grupos no timbran.

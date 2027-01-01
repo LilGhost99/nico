@@ -12,6 +12,6 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: node .github/avisos.mjs
+      - run: node .github/correr-avisos.mjs
         env:
           FIREBASE_CUENTA: ${{ secrets.FIREBASE_CUENTA }}

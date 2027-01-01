@@ -71,10 +71,3 @@ export const reportes = async (c, ahora = new Date()) => {
   for (const d of L) await fetch(`https://firestore.googleapis.com/v1/${d.name}?updateMask.fieldPaths=nuevo&currentDocument.exists=true`, { method: 'PATCH', headers: H, body: JSON.stringify({ fields: { nuevo: { booleanValue: false } } }) });
   return van;
 };
-
-if (process.argv[1]?.endsWith('avisos.mjs')) {
-  if (!process.env.FIREBASE_CUENTA) console.log('Falta el secreto FIREBASE_CUENTA. No se mandó nada.');
-  else { let c; try { c = JSON.parse(process.env.FIREBASE_CUENTA); } catch { console.log('FIREBASE_CUENTA no es el archivo completo. Cópialo otra vez, de la primera llave { a la última }.'); process.exit(1); }
-    const n = await corre(c), { timbres } = await import('./timbres.mjs'), T = await timbres(c).catch(e => ({ mal: e.message, fallas: 1 }));
-    console.log(T.mal || `Timbres: ${T.timbres}. Avisos de amigos: ${T.enviados}. Para la mañana: ${T.guardados}. Sin enviar: ${T.sobran}. Quitados: ${T.quitados}. Fallas: ${T.fallas}.`); console.log(`Avisos de reportes: ${await reportes(c).catch(e => e.message)}.`); console.log(`Personas revisadas: ${n.personas}. Teléfonos: ${n.telefonos}. Enviados: ${n.enviados}. Quitados: ${n.quitados}. Fallas: ${n.fallas}.`); if (n.fallas || T.fallas) process.exit(1); }
-}
