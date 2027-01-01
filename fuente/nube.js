@@ -4,7 +4,7 @@
 import { initializeApp } from 'firebase/app';
 import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, reauthenticateWithPopup, signOut, deleteUser } from 'firebase/auth';
 import { getMessaging, isSupported, onRegistered, register, unregister } from 'firebase/messaging';
-import { getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, collection, query, where, orderBy, limitToLast, runTransaction, deleteDoc, serverTimestamp, FieldPath, deleteField } from 'firebase/firestore/lite';
+import { getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, collection, query, where, orderBy, limit, limitToLast, runTransaction, deleteDoc, serverTimestamp, FieldPath, deleteField } from 'firebase/firestore/lite';
 
 const app = initializeApp({
   apiKey: 'AIzaSyCQ7CwbDH6o8my8Cv2ktxPEYlpIodf36Pc', authDomain: 'nico-817dc.firebaseapp.com', projectId: 'nico-817dc',
@@ -16,6 +16,7 @@ const db = getFirestore(app), google = new GoogleAuthProvider();
 google.setCustomParameters({ prompt: 'select_account' });
 const G = (c) => doc(db, 'grupos', c), MI = (c, u = auth.currentUser.uid) => doc(db, 'grupos', c, 'miembros', u);
 const codigo = () => { const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; return [...crypto.getRandomValues(new Uint8Array(8))].map(n => L[n % L.length]).join(''); };
+const SA = (c) => doc(db, 'salones', c), AL = (c, u = auth.currentUser.uid) => doc(db, 'salones', c, 'alumnos', u), ALS = (c) => collection(db, 'salones', c, 'alumnos');
 const par = (o) => [auth.currentUser.uid, o].sort(), yo = () => auth.currentUser.uid, MS = (ruta) => collection(db, ...ruta.split('/'), 'mensajes');
 const todos = async (q) => (await getDocs(q)).docs, borraTodo = async (L) => { for (const d of L) await deleteDoc(d.ref); };
 // Clave pública de Web Push. La privada se queda en Firebase.
@@ -52,6 +53,18 @@ window.Nube = {
     // al salir se van también tus mensajes
     saca: async (c, u) => { if (!u || u === yo()) await borraTodo(await todos(query(MS('grupos/' + c), where('de', '==', yo())))); await deleteDoc(MI(c, u)); }
   },
+  // Salones: quien lo crea lee a todos; cada alumno solo su renglón. avance, temas y entregas van en texto corto para que las reglas revisen su forma
+  salon: {
+    crear: async (nombre) => { const c = codigo(); await setDoc(SA(c), { nombre, dueno: yo(), creado: serverTimestamp(), cerrado: false, tareas: [] }); return c; },
+    ver: async (c) => { const s = await getDoc(SA(c)); return s.exists() ? { nombre: s.data().nombre, dueno: s.data().dueno, cerrado: s.data().cerrado, tareas: s.data().tareas } : null; },
+    cambia: (c, d) => updateDoc(SA(c), d),
+    entra: (c, m) => setDoc(AL(c), { ...m, t: serverTimestamp() }),
+    publica: (c, m) => updateDoc(AL(c), { ...m, t: serverTimestamp() }), // update: si ya te sacaron, no te vuelve a meter
+    sigo: async (c) => (await getDoc(AL(c))).exists(),
+    lista: async (c) => (await todos(query(ALS(c), limit(60)))).map(d => ({ ...d.data(), uid: d.id, t: d.data().t?.toMillis?.() || 0 })),
+    saca: (c, u) => deleteDoc(AL(c, u)),
+    borra: async (c) => { await borraTodo(await todos(ALS(c))); await deleteDoc(SA(c)); }
+  },
   amigos: {
     // el código se crea una vez y se guarda en el avance
     codigo: async (c, m) => { const k = c || codigo(); await setDoc(doc(db, 'codigos', k), { uid: yo(), ...m }); return k; },
@@ -77,5 +90,5 @@ window.Nube = {
     quita: async (id) => { if (id) await updateDoc(doc(db, 'usuarios', yo()), new FieldPath('avisos', id), deleteField()); try { await unregister(getMessaging(app)); } catch {} }
   },
   // Google pide confirmar la identidad antes de borrar
-  borrar: async (grupos = [], cod = '') => { const u = auth.currentUser; if (Date.now() - new Date(u.metadata.lastSignInTime) > 24e4) await reauthenticateWithPopup(u, google); for (const c of grupos) await window.Nube.grupo.saca(c); if (cod) { for (const a of await window.Nube.amigos.lista()) await window.Nube.amigos.quita(a.id); await borraTodo(await todos(collection(db, 'bloqueos', u.uid, 'a'))); await deleteDoc(doc(db, 'codigos', cod)); await deleteDoc(doc(db, 'perfiles', u.uid)); } await deleteDoc(doc(db, 'usuarios', u.uid)); await deleteUser(u); }
+  borrar: async (grupos = [], cod = '', salones = []) => { const u = auth.currentUser; if (Date.now() - new Date(u.metadata.lastSignInTime) > 24e4) await reauthenticateWithPopup(u, google); for (const c of grupos) await window.Nube.grupo.saca(c); for (const s of salones) await window.Nube.salon[s.mio ? 'borra' : 'saca'](s.c); if (cod) { for (const a of await window.Nube.amigos.lista()) await window.Nube.amigos.quita(a.id); await borraTodo(await todos(collection(db, 'bloqueos', u.uid, 'a'))); await deleteDoc(doc(db, 'codigos', cod)); await deleteDoc(doc(db, 'perfiles', u.uid)); } await deleteDoc(doc(db, 'usuarios', u.uid)); await deleteUser(u); }
 };
