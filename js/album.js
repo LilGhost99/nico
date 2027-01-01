@@ -32,7 +32,7 @@ window.ALBUM = (() => {
   // Tarjeta de Ruta: una sola meta a la vez
   const carta = () => { const k = hechasT() && proxima(); return k ? `<button class="almeta cerrada" id="alm"><span class="esc">${figura(k)}</span><span><small class="mut">Tu próxima carga</small><b>${META[k].t}</b>${META[k].v()[1] > 1 ? `<span>${avance(k)}</span>` : ''}</span>${app.ic.ir}</button>` : ''; };
   const teja = () => { const k = proxima() || ids[0]; return `<button class="teja ${libre(k) ? '' : 'cerrada'}" id="alt"><span class="tj">${figura(k)}</span><b>Cargas</b><small>${cuantas()} de ${ids.length}</small></button>`; };
-  const conecta = () => { if ($('#alt')) $('#alt').onclick = () => abre(); if ($('#alm')) $('#alm').onclick = () => ficha(proxima()); };
+  const conecta = () => { if ($('#alt')) $('#alt').onclick = () => proxima() ? ficha(proxima()) : abre(); if ($('#alm')) $('#alm').onclick = () => ficha(proxima()); };
   // Presenta una función nueva con la carga que se gana con ella: una al día y una sola vez cada una
   const presenta = (k) => { const g = GUIA[k]; app.S.metas = { ...app.S.metas, [k]: key() }; app.S.meta = k; save(); render();
     sheet(`<div class="dice"><div><h2>${g.h}</h2><p>${g.p}</p></div>${D.cara('wow')}</div><div class="alcab cerrada"><div class="esc">${figura(k)}</div><div><h3>${P[k].n}</h3><p>${META[k].t}.</p>${avance(k)}</div></div>${pasos(k)}<button class="btn" id="ek">${g.b}</button><button class="btn sec" id="ok">Luego</button>`);

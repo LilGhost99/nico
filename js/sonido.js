@@ -84,7 +84,7 @@ window.SONIDO = (() => {
     // tu camión y el pasaporte
     corneta: (k, t, { cual = 'una' }) => ({ una: [[[P[2]], 0, .34]], dos: [[[P[0], P[2]], 0, .2], [[P[0], P[2]], .27, .42]], tren: [[[P[1], P[2], P[4]], 0, .85]] }[cual] || []).forEach(([L, e, d]) => L.forEach(f => { const g = k.gana(0, k.pasa('lowpass', 1500, .5, k.gana(1))); k.linea(g.gain, t + e, [[0, 0], [.03, .3], [d - .07, .27], [d, 0]]); const o = k.osc('sawtooth', f, t + e, d, g); k.linea(o.frequency, t + e, [[0, f * .97], [.05, f]]); })),
     estampa: (k, t) => { k.golpe(t, 120, .6, .2); k.golpe(t + .012, 240, .25, .1); k.soplo(t + .03, .1, .2, { f: 800, a: 400, sube: .1 }); },
-    hoja: (k, t) => k.soplo(t, .2, .5, { f: 1900, a: 3000, q: .7, sube: .5 }),
+    hoja: (k, t) => k.soplo(t, .2, .5, { f: 1500, a: 2200, q: .9, sube: .5 }),
     cencerro: (k, t) => [0, .21].forEach(x => k.metal(t + x, 523 * entre(.98, 1.02), .16, .3))
   };
   const bocina = (k, t, v, d) => [P[2] / 2, P[5] / 2].forEach((f, i) => { const g = k.gana(0, k.pasa('lowpass', 1100, .5, k.gana(1))); k.linea(g.gain, t, [[0, 0], [.09, v], [d * .75, v * .9], [d, 0]]); k.osc('triangle', f, t, d, g); const h = k.osc('triangle', f * 2, t, d, k.gana(.35, g)); h.detune.value = i * 5; });
