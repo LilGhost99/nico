@@ -462,7 +462,7 @@ window.HISTORIA = (() => {
   };
   const SIG = { d: (n) => (n > 0 ? '+' : '-') + '$' + Math.abs(n).toLocaleString('en-US'), t: (n) => `+${n} ${n === 1 ? 'día' : 'días'}`, c: (n) => `${n > 0 ? '+' : ''}${n} confianza` };
   const elige = (i) => {
-    para(); calla(); const x = h.esc[e.en], o = x.o[i], de = { d: e.d, t: e.t, c: e.c }; e = paso(h, e, i); X.R.i = e.log.length;
+    para(); calla(); const x = h.esc[e.en], o = x.o[i], de = { d: e.d, t: e.t, c: e.c }; e = paso(h, e, i);
     const ops = $('.hi-ops', stage), sano = o[5] > 0 || o[1][2] >= 0, yo = $('.hi-esc .hi-yo', stage), chips = ['d', 't', 'c'].map((k, j) => o[1][j] ? `<span class="${(k === 't' ? -1 : 1) * o[1][j] > 0 ? 'si' : k === 'c' || k === 'd' ? 'no' : ''}">${SIG[k](o[1][j])}</span>` : '').join('');
     ops.outerHTML = `<p class="hi-mia"><small>Tú</small>${texto(o[0])}</p>`; $('.hi-h', stage).remove(); $('.hi-rec', stage).remove();
     const r = $('.hi-res', stage); r.innerHTML = `<div class="hi-pasa"><p>${esc(ll(o[2]))}</p>${chips ? `<div class="hi-chips">${chips}</div>` : ''}</div><div class="hi-regla"><b>Por qué</b><p>${esc(ll(o[3]))}</p></div>`;
@@ -489,7 +489,7 @@ window.HISTORIA = (() => {
   };
   // Gesto de regresar: una entrada en el historial mientras hay historia abierta
   const pop = () => { if (!X.R?.hist) return; if (!$('#sheet').hidden) closeSheet(); else salir(); if (X.R?.hist) history.pushState({ hi: 1 }, ''); };
-  const inicia = () => { e = nuevo(h); X.R.i = 0; X.R.semVisto = -1; pinta(); portada(); };
+  const inicia = () => { e = nuevo(h); X.R.semVisto = -1; pinta(); portada(); };
   const abre = (id) => {
     h = H.find(x => x.id === id); if (!h) return; e = nuevo(h); clearTimeout(atras);
     views.historia = () => { stage.onpointermove = stage.onpointerup = stage.onpointercancel = null; stage.innerHTML = barra(); X.R.lock = true; X.R.hist = id; $('#close').onclick = salir; inicia(); };
