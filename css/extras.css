@@ -126,15 +126,10 @@ body:has(#voz) #sheet>div:has(.pq,.resp){padding-bottom:calc(96px + var(--safe))
 .bar #rep{background:none;color:var(--mut);margin:0 -8px 0 -8px}.bar #rep[hidden]{display:none}.bar #rep svg{width:22px;height:22px}#sheet textarea{width:100%;min-height:88px;padding:14px 18px;border:0;border-radius:20px;background:var(--sup);color:var(--ink);font:inherit;resize:vertical}.repq{overflow-wrap:anywhere}
 /* ----- fin reporte ----- */
 
-/* ---------- carga: Nico lleva la caja de la lección al contenedor (js/carga.js) ---------- */
-.grua{position:relative;overflow:hidden;aspect-ratio:350/226;background:#BFE0FF;color:#1E2026;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.grua.tarde{background:#FFD3B0}.grua.noche{background:#16224F}.grua .suelo{fill:#8FC7A2}.grua.tarde .suelo{fill:#D9A06A}.grua.noche .suelo{fill:#0D1633}
-.grua>svg{position:absolute;inset:0;width:100%;height:100%}.hola .grua{width:100%;border-radius:28px}
-.cj,.hueco{position:absolute;aspect-ratio:48/42;border-radius:14%/16%}.hueco{border:2px dashed #ffffff4d}.hueco.va{border-color:#fff}.hueco.cerca{background:#ffffff40}
-.cj{display:grid;place-items:center;background:linear-gradient(#0000 0 100%),var(--c);box-shadow:inset 0 -4px #0A12302e}.cj::before{content:"";position:absolute;left:38%;right:38%;top:0;height:20%;background:#ffffff80;border-radius:0 0 3px 3px}.cj svg{width:46%;height:auto;margin-top:10%}.pone{cursor:pointer}
-.cj.cae{animation:cgcae .62s .25s cubic-bezier(.5,0,.9,.5) backwards}@keyframes cgcae{0%{translate:0 -380%;rotate:-14deg}58%{translate:0 0;rotate:0deg;scale:1}70%{scale:1.120 .84}84%{translate:0 -7%;scale:.98 1.030}100%{translate:0 0;scale:1}}
-.cgc{position:absolute}.cgc svg{position:static;display:block;width:100%;height:auto}.vu{position:absolute;touch-action:none;cursor:grab;z-index:2}.vu:active{cursor:grabbing}
-.ni{position:absolute;width:23cqw;left:-11.5cqw;top:-10.500cqw}.ni>*{display:block;width:100%;height:auto}.hero,.hola{container-type:inline-size}
-.pe{position:absolute;left:0;top:5cqw;width:0;transform-origin:0 0}.pe i{position:absolute;left:-1px;top:0;width:2.500px;height:10cqw;background:#1E2026;border-radius:2px}.noche .pe i{background:#DDE3FF}.cj.cuelga{left:-6.900cqw;top:9.600cqw;width:13.800cqw}
-.duerme .pe{top:11.500cqw}.duerme .pe i{display:none}.duerme .cj.cuelga{top:0}.duerme .ni{width:25cqw;left:-12.500cqw;top:-10cqw}
-.cgl{color:var(--mut)}
-@media(prefers-reduced-motion:reduce){.cj.cae{animation:none}}
+/* ---------- maqueta 3D de la parada (js/maqueta.js) ---------- */
+.mq{position:relative;overflow:hidden;background:#CFE8FF;color:#1E2026}.mq.tarde{background:#FFDCC2}.mq.noche{background:#141F4A}
+.mq-c{position:relative;aspect-ratio:350/282;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.mq-c:active{cursor:grabbing}.mq-c canvas{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:1;opacity:0;transition:opacity .25s}.mq-c.lista canvas{opacity:1}
+.mq-n{position:absolute;left:10px;top:8px;right:12px;z-index:2;display:flex;align-items:center;gap:2px;pointer-events:none}.mq-n>:first-child{width:56px;height:auto;flex:none}.mq-g{position:relative;padding:7px 13px;border-radius:16px;background:#fff;color:#1E2026;font-size:15px;line-height:19px}.mq-g::before{content:"";position:absolute;left:-5px;top:50%;width:12px;height:12px;margin-top:-6px;background:inherit;border-radius:3px;rotate:45deg}.mq-g b{font-weight:800}
+.mq-e{position:absolute;inset:0;background:radial-gradient(circle,#fff 1px,transparent 1.600px) 12px 18px/92px 74px,radial-gradient(circle,#ffffffa6 1px,transparent 1.400px) 58px 44px/118px 96px}
+.hola .mq{width:100%;border-radius:28px}.hero .mq{border-radius:0}.cgl{color:var(--mut)}.mq.sin .mq-c{aspect-ratio:auto;height:80px}
+@media(max-width:374px),(max-height:700px){.mq-c{aspect-ratio:350/250}.mq-n>:first-child{width:46px}}
