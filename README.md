@@ -138,7 +138,7 @@ Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`
 - **Agregar una unidad:** su dibujo en `D`, su dato con fuente en `DATO` (los dos en `pasaporte-dibujos.js`) y su contorno y tinta en `SELLO`. Los datos se comprobaron en enero de 2027; si cambias uno, compruébalo y pon el año si la cifra cambia.
 - Sale después del resultado del examen, al tocar Continuar, y luego arranca el viaje. Si ese día también toca carga del álbum, constancia o recorrido, el sello espera: queda una marca en Perfil, una tarjeta en Ruta y el letrero del planeta.
 - `S.pas.f` es la fecha real de cada examen y solo existe desde esta versión: los sellos de antes dicen el número de parada, sin fecha inventada. `S.pas.p` dice cuáles ya se pusieron.
-- No es un documento: sin escudos, nacionalidad, número ni firma, y la primera hoja lo dice. No quites eso.
+- No es un documento: sin escudos, nacionalidad, número ni firma; no le pongas eso. La primera hoja enseña la ruta de tu curso y el próximo sello.
 
 ## La constancia
 

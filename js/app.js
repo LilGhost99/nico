@@ -629,7 +629,9 @@ const puerta = () => {
   const pasa = () => { if (S.intro) { abierta = null; tab = 'ruta'; quit(); window.scrollTo(0, 0); } else bienvenida(); };
   $('#pg').onclick = async () => { const b = $('#pg'); b.disabled = true; const ok = await entrar(t => { if ($('#pm')) $('#pm').textContent = t; }); if (ok) return pasa(); b.disabled = false; if (trabada && !$('#pi')) { $('#pm').insertAdjacentHTML('afterend', '<button class="btn sec" id="pi">Seguir sin cuenta por ahora</button>'); $('#pi').onclick = pasa; } };
 };
-const tapa = () => { if (R) quit(); fueraChat?.(); stage.hidden = false; stageY = 0; document.body.dataset.modo = 'leccion'; $('#view').hidden = $('#top').hidden = $('#tabs').hidden = true; };
+// lo que tapa toda la pantalla lleva el color del fondo también en la barra del teléfono, no el de la pestaña de atrás
+const barra = () => { document.documentElement.style.backgroundColor = document.body.style.backgroundColor = ''; const m = document.querySelector('meta[name=theme-color]'); if (m) { const n = m.cloneNode(); n.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); m.replaceWith(n); } };
+const tapa = () => { if (R) quit(); fueraChat?.(); barra(); stage.hidden = false; stageY = 0; document.body.dataset.modo = 'leccion'; $('#view').hidden = $('#top').hidden = $('#tabs').hidden = true; };
 addEventListener('online', () => { if (yo) sinc(); else recupera(); });
 
 /* ---------- hojas ---------- */
