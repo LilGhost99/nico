@@ -80,6 +80,9 @@ Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`
 - **Selector:** en el planeta, la parada que queda en la mira se marca y su letrero trae "Entrar" (`apunta`). Con dos dedos te acercas (`cz`) y nunca se entra solo.
 - No pongas brillos ni efectos de CSS que sigan al dedo encima del mapa: repintan toda la pantalla y lo traban.
 
+## Novedades
+`novedades()` y el recorrido corto (`recorrido(true)`) en `js/app.js`. Se abre sola una vez a quien ya usaba la app; después está en Perfil, Ayuda. Para anunciar algo nuevo, cambia la lista y los pasos, y sube `NOV`. `?abre=novedades` la abre desde un enlace.
+
 ## Amigos en el planeta y carrera de la semana
 `js/vecinos.js` y `css/vecinos.css`. El camión de cada amigo sale en la ciudad donde va y cada lunes se escoge solo un rival parejo; sin amigos corres contra tu semana pasada. El formato de los datos está al inicio del archivo.
 - No agrega lecturas: usa las de `traeAmigos`. Un perfil se vuelve a leer hasta los 20 minutos, a lo más 20 por vuelta, y se guarda en el teléfono (`nico:vec`).
