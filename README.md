@@ -157,8 +157,8 @@ Ruta tiene tres niveles: mundo (`js/planeta.js`), y dentro de la ciudad (`js/ciu
 - `calles`: otras calles. Que salgan del mapa o terminen en otra calle.
 - `trafico`: [{ p, n, v, camion, rev, lado, f }]. `gente`: [{ p, n, casco }]. `f(k, i)` dibuja otra cosa que se mueva (tranvía, lancha), mirando a +x.
 - `base(k)`: todo lo que siempre tiene color: agua, cerros, casas, árboles, fondo.
-- `sitios`: los 7 lugares, uno por lección: { n: nombre, d: para qué sirve (una frase), p: [x, z], h: altura del número, ry, s, r: radio que ocupa (2.3), f(k): lo dibuja alrededor de (0, 0) }. Sin terminar se ven en color papel.
-- `vida(k, movil)`: devuelve (t, dt) => mueve cosas. `mar: 1`: la avenida es una ruta en el agua y el camión es barco.
+- `sitios`: los 7 lugares, uno por lección: { n: nombre, d: para qué sirve (una frase), p: [x, z], h: altura del número, ry, s, r: radio que ocupa (2.3), entrada: 0 para no dibujar el acceso, f(k): lo dibuja alrededor de (0, 0) }. Sin terminar se ven en color papel.
+- `vida(k, movil)`: devuelve (t, dt) => mueve cosas. Lo de `vida` no pasa a papel: revisa `k.o.hechas[i]`. Agua que toca la avenida: `mar(p, { y: .06 })`. `mar: 1`: la avenida es una ruta en el agua y el camión es barco.
 
 Medidas: el suelo está en y = .06; el camión mide 1.9; una casa, 1 con s = 1.5; una persona, .5. En un teléfono se ven 11.5 de ancho. Lo que importa va entre x = -9 y 9; más lejos, relleno. Meta: menos de 170 mil triángulos.
 Piezas: las del planeta (B caja redondeada, Q caja simple, C cilindro, S bola, figura, techo, arcos, edificio, casa, arbol, pino, palma...) y las de ciudad (mar, piso, calle, tira, cerro, siembra, manchon, reserva, letrero, carguero, pila, puesto, persona, casco...). `k.azar()` en lugar de Math.random.
