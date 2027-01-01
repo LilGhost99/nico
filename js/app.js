@@ -548,6 +548,7 @@ const unir = (a, b) => {
   if (a.retos || b.retos) o.retos = { ...viejo.retos, ...nuevo.retos };
   if (a.exs || b.exs) o.exs = [...new Map([...(a.exs || []), ...(b.exs || [])].map(x => [JSON.stringify(x), x])).values()].sort((x, y) => x.d < y.d ? 1 : -1).slice(0, 10);
   SALON.une(o, a, b, viejo, nuevo);
+  if (a.hist || b.hist) o.hist = mayor(a.hist, b.hist); // mejor final de cada historia
   if (a.ubic || b.ubic) o.ubic = { ...a.ubic, ...b.ubic };
   if (a.plan || b.plan) o.plan = PLAN.une(a.plan, b.plan); if (a.planes || b.planes) o.planes = PLAN.uneViejos(a.planes, b.planes);
   o.perfil = (a.perfil?.t || 0) >= (b.perfil?.t || 0) ? a.perfil || b.perfil : b.perfil;
@@ -1031,18 +1032,21 @@ const screens = {
   },
   casos() {
     if (mx()) return `<div class="cap">${bot('lupa', 'asoma-cap')}<h1>Casos prácticos</h1><p>Práctica libre con productos y números. No necesitas ir en orden y puedes repetir las veces que quieras.</p></div><div class="pane">
+      ${HISTORIA.entrada()}
       <button class="caso" id="pd"><span class="ic">${ic.sello}</span><span><b>Pedimento desde cero</b><small>${pasoTaller() < 0 ? 'Llena uno completo, con documentos distintos cada vez.' : 'Te enseño a llenarlo parte por parte y luego practicas.'}</small></span><em>${pasoTaller() < 0 ? S.peds || 0 : `${TALLER.filter((_, n) => S.done['ped-' + n]).length}/${TALLER.length}`}</em></button>
       <button class="caso" id="cl"><span class="ic">${ic.etiqueta}</span><span><b>Clasifica un producto</b><small>Encuentra capítulo, partida y subpartida de un producto real.</small></span><em>${S.clas || 0}</em></button>
       <button class="caso" id="imp"><span class="ic">${ic.pesos}</span><span><b>Calcula lo que se paga</b><small>Valor en aduana, IGI, DTA e IVA de una importación.</small></span><em>${S.imp || 0}</em></button>
       <div class="card"><h3>Cómo clasificar</h3><ol><li>Conoce el producto: qué es, de qué está hecho, para qué sirve.</li><li>Elige el capítulo y revisa sus notas.</li><li>Elige la partida que mejor lo describe.</li><li>Elige la subpartida comparando el mismo nivel.</li><li>En la vida real, sigues con la fracción y el NICO en la tarifa.</li></ol></div>
       <div class="card"><h3>Cómo calcular</h3><dl class="facts"><div><dt>Valor en aduana</dt><dd>precio + flete + seguro</dd></div><div><dt>IGI</dt><dd>valor × tasa</dd></div><div><dt>DTA</dt><dd>valor × 0.008</dd></div><div><dt>IVA</dt><dd>(valor + IGI + DTA) × 16%</dd></div></dl><small class="mut">Simplificado: no incluye prevalidación, cuotas compensatorias ni otros gastos. El DTA tiene un mínimo fijo.</small></div></div>`;
     if (ley()) return `<div class="cap">${bot('lupa', 'asoma-cap')}<h1>Practica la ley</h1><p>Memoriza artículos y resuelve casos de cualquier unidad, en el orden que quieras.</p></div><div class="pane">
+      ${HISTORIA.entrada()}
       <button class="caso" id="pd"><span class="ic">${ic.sello}</span><span><b>Pedimento desde cero</b><small>${pasoTaller() < 0 ? 'Llena uno completo, con documentos distintos cada vez.' : 'Te enseño a llenarlo parte por parte y luego practicas.'}</small></span><em>${pasoTaller() < 0 ? S.peds || 0 : `${TALLER.filter((_, n) => S.done['ped-' + n]).length}/${TALLER.length}`}</em></button>
       <button class="caso" id="ar"><span class="ic">${ic.palabras}</span><span><b>¿Qué artículo es?</b><small>Diez preguntas para aprenderte los artículos clave.</small></span><em>${S.arts || 0}</em></button>
       <button class="caso" id="cs1"><span class="ic">${ic.chat}</span><span><b>Resuelve un caso</b><small>Una situación real y cuatro preguntas.</small></span><em>${S.leyes || 0}</em></button>
       <div class="card"><h3>Cómo resolver un caso</h3><ol><li>Separa los hechos: quién, qué mercancía, cuánto y cuándo.</li><li>Ubica el tema: despacho, valor, régimen o revisión.</li><li>Busca el artículo y su plazo.</li><li>Aplica la regla y revisa si hay excepción.</li></ol></div>
       <div class="card"><h3>Plazos que más preguntan</h3><dl class="facts"><div><dt>Abandono, regla general</dt><dd>2 meses, art. 29</dd></div><div><dt>Defensa en el PAMA</dt><dd>10 días hábiles, art. 150</dd></div><div><dt>Resolución del PAMA</dt><dd>4 meses, art. 153</dd></div><div><dt>Depósito fiscal</dt><dd>24 meses, art. 119-A</dd></div><div><dt>Patente aduanal</dt><dd>20 años, art. 159</dd></div></dl></div></div>`;
     return `<div class="cap">${bot('calc', 'asoma-cap')}<h1>Cuánto cuesta de verdad</h1><p>Cada caso es un embarque distinto. Lees los datos en inglés y calculas arancel, cuotas y costo final, como lo haría un importador.</p></div><div class="pane">
+      ${HISTORIA.entrada()}
       <button class="btn" id="caso">Nuevo caso</button>
       <div class="nums"><div><b>${S.casos}</b><span>resueltos</span></div><div><b class="sm">0.3464%</b><span>MPF</span></div><div><b class="sm">0.125%</b><span>HMF, solo barco</span></div></div>
       <div class="card"><h2>La receta</h2><dl class="facts"><div><dt>Customs value</dt><dd>piezas × precio</dd></div><div><dt>Duty</dt><dd>valor × tasa</dd></div><div><dt>MPF</dt><dd>mín. $34.58, máx. $670.86</dd></div><div><dt>HMF</dt><dd>solo si va por barco</dd></div><div><dt>Landed cost</dt><dd>todo sumado</dd></div></dl>
@@ -1165,7 +1169,7 @@ const wire = {
       start({ q: more(), more, sprint: true, clock: 60, stop: () => clearInterval(t), title: 'Se acabó el tiempo', text: 'Tu marca queda guardada en Repaso.', win: () => { S.sprint = Math.max(S.sprint, R.good); } });
     });
   },
-  casos() { if ($('#pd')) $('#pd').onclick = menuPed; if (ley()) { $('#ar').onclick = articulos; $('#cs1').onclick = unCaso; } else if (mx()) { $('#cl').onclick = clasificar; $('#imp').onclick = importar; } else $('#caso').onclick = newCase; },
+  casos() { HISTORIA.usa(); if ($('#pd')) $('#pd').onclick = menuPed; if (ley()) { $('#ar').onclick = articulos; $('#cs1').onclick = unCaso; } else if (mx()) { $('#cl').onclick = clasificar; $('#imp').onclick = importar; } else $('#caso').onclick = newCase; },
   palabras() {
     $$('[data-v]').forEach(b => b.onclick = () => { if (vista === b.dataset.v) return; const d = b.dataset.v === 'mapa' ? 1 : -1; vista = b.dataset.v; render(); const g = $('.seg'); if (!A.calm.matches) { g.classList.toggle('der', d < 0); void g.offsetWidth; g.classList.toggle('der', d > 0); } $$('.pane>:not(.seg)').forEach(e => A.desliza(e, d)); });
     if (!$('#q')) return;
@@ -1274,6 +1278,7 @@ const render = (jumpTop) => {
 document.addEventListener('visibilitychange', () => { if (yo && (document.hidden ? S.t > ultNube : Date.now() - ultNube > 6e4)) sinc(); if (!document.hidden && stage.hidden && $('#sheet').hidden && tab === 'ruta') render(); });
 PLAN.usa({ get S() { return S; }, get R() { return R; }, CURSOS, $, $$, esc, ic, mix, key, guarda, save, sheet, closeSheet, guide, play, start, review, hacerExamen, cara: D.cara, render: (...x) => render(...x), cambia: (c) => { usar(c); abierta = null; save(); }, esp: (c) => c !== 'us', parada: (c, ui, n) => n === 5 && c === 'mx' && CURSOS.mx.units[ui].caso ? 'Resuelve el caso' : CURSOS[c].stops[n][1] });
 SALON.usa({ $, $$, esc, cap, ic, lee, pon, save, perfil, avatar, seguroP, sheet, closeSheet, pregunta, seguro, noGrupo, cargaNube, stage, quit, tapa, render, key, plus, gap, CURSOS, CLAVES, play, hacerExamen, lid, usar, DEV, get S() { return S; }, get R() { return R; }, get CURSO() { return CURSO; }, get byId() { return byId; }, get yo() { return yo; }, get tab() { return tab; }, set tab(v) { tab = v; }, get abierta() { return abierta; }, set abierta(v) { abierta = v; }, get fueraChat() { return fueraChat; }, set fueraChat(v) { fueraChat = v; } });
+HISTORIA.app({ get S() { return S; }, get R() { return R; }, get CURSO() { return CURSO; }, $, $$, ic, esc, mix, calm, views, start, quit, sheet, closeSheet, guide, say, sayBtn, calla, canSay, earn });
 render();
 if (!lee(SESION)) puerta(); else if (!S.intro) bienvenida();
 recupera();
