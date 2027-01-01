@@ -41,7 +41,10 @@
 
 
 /* ===== compartir ===== */
-
+.cp-b{display:flex;align-items:center;justify-content:center;gap:8px}.cp-b svg{width:20px;height:20px;flex:none}.muelle>.cp-b{margin-top:8px}.rt .cp-b{background:none;color:inherit;box-shadow:inset 0 0 0 2px color-mix(in srgb,currentColor 28%,transparent)}
+.cp-marco{display:grid;place-items:center;height:clamp(160px,35dvh,400px)}.cp-marco img{display:block;max-width:100%;max-height:clamp(160px,35dvh,400px);border-radius:20px;box-shadow:0 12px 32px #0a1b4d33;-webkit-touch-callout:default}
+.cp-tonos{display:flex;justify-content:center;gap:8px}.cp-tonos button{width:48px;height:48px;border-radius:50%;border:4px solid var(--bg);background-clip:padding-box!important;box-shadow:0 0 0 2px transparent;transition:box-shadow .2s}.cp-tonos [aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+#sheet>div:has(.cp-marco){gap:16px}#sheet:has(.cp-marco) .set label{margin:0}@media(max-height:700px){.cp-marco{height:160px}.cp-marco img{max-height:160px}#sheet>div:has(.cp-marco){gap:8px;padding-top:28px}}.cp-pie{position:sticky;bottom:calc(-24px - var(--safe));margin:0 -16px calc(-24px - var(--safe));padding:8px 16px calc(24px + var(--safe));background:var(--bg);display:grid;gap:8px}.cp-pie p:empty{display:none}.cp-pie p{text-align:center}
 
 
 /* ----- fin compartir ----- */
