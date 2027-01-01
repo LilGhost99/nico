@@ -1,6 +1,14 @@
 /* Estilos de las funciones de la versión 33, una sección por función */
 
 /* ===== porque ===== */
+.pqb{grid-template-columns:auto 1fr}.pqb .btn.sec{width:auto;padding-inline:20px}
+.pq{display:grid;gap:16px}.pq .dice{grid-template-columns:1fr 72px}.pq .dice .carita{width:72px;margin:0}
+.pqr,.pqm{display:grid;gap:8px;padding:20px;border-radius:24px;overflow-wrap:anywhere}.pqr{background:var(--okbg)}.pqm{background:var(--badbg)}
+#sheet .pq section h3{margin:0}.pqr small{font-weight:700;color:var(--ok)}.pqr h3{font-size:24px;line-height:32px}.pqr ol{margin:0;padding-inline-start:24px;display:grid;gap:4px;font-weight:700}
+.pqc:empty{display:none}.pqc{gap:12px}.pqc .bub{display:grid;gap:8px;overflow-wrap:anywhere;scroll-margin-top:24px}.pqc .bub.me{padding:12px 20px;font-weight:700}.pqe{padding:12px 16px;border-radius:16px;background:var(--ama);color:#1E2026}
+.pqs{display:flex;align-items:center;gap:12px}.pqf{display:grid;gap:12px}.pqf .fichas button{text-align:start;padding-block:10px}
+.resp .pql{width:auto;justify-self:start;margin-top:8px}.resp .pql,.foot.no .pqb .btn.sec,.foot.ok .pqb .btn.sec{background:var(--sup);box-shadow:none}
+body:has(#voz) #sheet>div:has(.pq,.resp){padding-bottom:calc(96px + var(--safe))} /* el reproductor no tapa el último botón */
 
 
 

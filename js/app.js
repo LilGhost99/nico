@@ -248,6 +248,7 @@ const upd = () => { const c = $('#chk'); if (c) c.disabled = !R.ready(); };
 const arm = (ready, check) => { R.ready = ready; R.check = () => { if (!R.lock && ready()) check(); }; if ($('#chk')) $('#chk').onclick = R.check; upd(); };
 // Te equivocaste: todo se queda como lo dejaste para que lo corrijas. En examen y contrarreloj no hay segunda vuelta.
 const miss = (x, html) => {
+  PORQUE.mia(x);
   if (R.exam || R.sprint) { if (!R.mudo) R.reveal?.(); return settle(false, x); }
   if (!R.slip) { count(x); R.slip = true; save(); }
   ding(false);
@@ -277,6 +278,7 @@ const settle = (ok, x, note = '') => {
   const show = x.k === 'type' || (x.k === 'build' && !x.parts) || x.k === 'speak' || !ok;
   f.firstChild.innerHTML = `<div class="dice"><div><h3>${ok && R.slip ? 'Ahora sí' : ok ? take(['¡Eso!', 'Muy bien', 'Correcto', 'Así es'], 1)[0] : x.una ? 'Así se llena' : 'La respuesta es:'}</h3>${show && x.a ? (x.parts ? `<ol>${x.parts.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : `<p><b>${esc(x.a)}</b></p>`) : ''}${note ? `<p>${esc(note)}</p>` : ''}${x.why ? `<p>${esc(x.why)}</p>` : ''}</div>${D.cara(!ok ? 'triste' : R.combo > 0 && R.combo % 5 === 0 ? 'wow' : 'ok')}</div><button class="btn" id="go">Continuar</button>`;
   if (ok) { $$('.opt.ok').forEach(e => A.brinca(e)); $$('.line .good').forEach((e, i) => A.brinca(e, i * 40)); A.go($('.prod .ilus'), [{ transform: 'none' }, { transform: 'translateY(-18px) scale(1.12) rotate(6deg)' }, { transform: 'none' }], { duration: 460 }); } else $$('.opts .opt.no,#ans').forEach(A.sacude);
+  PORQUE.boton(x, ok);
   $('#go').onclick = () => { R.i++; next(); };
   $('#go').focus({ preventScroll: true });
   // En los cursos en español solo se lee solo lo que se arma; lo demás, con su botón de audio
@@ -462,7 +464,7 @@ const views = {
       const a = sel; sel = null; a.setAttribute('aria-pressed', 'false');
       const ok = a.dataset.i === b.dataset.i;
       [a, b].forEach(e => { e.classList.add(ok ? 'ok' : 'no'); setTimeout(() => { e.classList.remove('ok', 'no'); if (ok) e.classList.add('gone'); }, 350); });
-      if (ok) { [a, b].forEach(e => e.classList.add('gone')); if (!--left) settle(true, x, slip ? `Con ${slip} ${slip === 1 ? 'tropiezo' : 'tropiezos'}.` : 'Sin un solo error.'); } else { slip++; ding(false); }
+      if (ok) { [a, b].forEach(e => e.classList.add('gone')); if (!--left) settle(true, x, slip ? `Con ${slip} ${slip === 1 ? 'tropiezo' : 'tropiezos'}.` : 'Sin un solo error.'); } else { slip++; ding(false); PORQUE.par(x, a, b); }
     });
   },
   speak(x) {
@@ -714,7 +716,7 @@ const verParada = (i) => { const u = CURSO[i], p = S.done[lid(i, 6)]; sheet(`<di
 /* ---------- examen como en la escuela: sin pistas y con calificación al final ---------- */
 const reloja = (seg) => { const fin = Date.now() + seg * 1000, pinta2 = () => { if (!R) return; const m = Math.max(0, seg); R.clock = `${m / 60 | 0}:${String(m % 60).padStart(2, '0')}`; const c = $('.bar strong'); if (c) c.textContent = R.clock; }; pinta2(); const t = setInterval(() => { if (!R || R.over) return clearInterval(t); seg = Math.ceil((fin - Date.now()) / 1000); pinta2(); if (seg <= 0) { clearInterval(t); R.tarde = true; finish(); } }, 1000); return () => clearInterval(t); };
 const calif = () => { const U = {}; for (const x of R.q) if (x.ui !== undefined) (U[x.ui] ||= { n: 0, ok: 0 }).n++; for (const l of R.log || []) if (l.ok && l.x.ui !== undefined) U[l.x.ui].ok++; return U; };
-const hojaRespuestas = (L) => { sheet(`<div><h2>Tus respuestas</h2></div><ol class="resp">${L.map(l => `<li class="${l.ok ? 'si' : ''}"><p>${esc(l.x.phrase || l.x.big || l.x.h)}</p>${l.ok ? `<b>${ic.ok}${esc(l.x.a)}</b>` : `${l.mia ? `<s>${esc(l.mia)}</s>` : '<small class="mut">Sin contestar</small>'}<b>${esc(l.x.a)}</b>${l.x.why ? `<small>${esc(l.x.why)}</small>` : ''}`}</li>`).join('')}</ol><button class="btn" id="ok">Listo</button>`); $('#ok').onclick = closeSheet; };
+const hojaRespuestas = (L) => { sheet(`<div><h2>Tus respuestas</h2></div><ol class="resp">${L.map(l => `<li class="${l.ok ? 'si' : ''}"><p>${esc(l.x.phrase || l.x.big || l.x.h)}</p>${l.ok ? `<b>${ic.ok}${esc(l.x.a)}</b>` : `${l.mia ? `<s>${esc(l.mia)}</s>` : '<small class="mut">Sin contestar</small>'}<b>${esc(l.x.a)}</b>${l.x.why ? `<small>${esc(l.x.why)}</small>` : ''}`}</li>`).join('')}</ol><button class="btn" id="ok">Listo</button>`); $('#ok').onclick = closeSheet; PORQUE.lista(L); };
 const escuela = () => {
   const abiertas = CURSO.map((_, i) => i).filter(open), marca = new Set(abiertas.filter(i => STOPS.some((_, n) => S.done[lid(i, n)]))); if (!marca.size) marca.add(0); let n = 10, m = 10;
   const chips = (k, L, v) => `<div class="fichas" role="group" aria-label="${k === 'np' ? 'Preguntas' : 'Tiempo'}">${L.map(([x, t]) => `<button data-${k}="${x}" aria-pressed="${x === v}">${t}</button>`).join('')}</div>`;
@@ -1274,6 +1276,7 @@ recupera();
   const c = $('#carga'); if (!c) return; c.classList.add('fuera'); setTimeout(() => c.remove(), A.calm.matches ? 0 : 420);
 })();
 try { sessionStorage.removeItem('cruce:rescate'); } catch {}
+PORQUE.liga({ get curso() { return S.curso; }, get WORDS() { return WORDS; }, get byId() { return byId; }, palabras: wordsOf, cursos: Object.fromEntries(CLAVES.map(c => [c, CURSOS[c].units])), esc, sheet, closeSheet, say, sayBtn, canSay, calla, prod, hojaRespuestas });
 window.__cruce = { get S() { return S; }, get R() { return R; }, get WORDS() { return WORDS; }, get CURSO() { return CURSO; }, lesson, unir, sinc, puerta };
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 }
