@@ -11,7 +11,7 @@ window.ALBUM = (() => {
     mochila: { t: 'Aprueba un examen de unidad', por: 'aprobar tu primer examen', u: 'examen', v: () => [total(pasados), 1] },
     tenis: { t: 'Llega a 7 días de racha', por: 'practicar 7 días seguidos', u: 'días', v: () => [app.S.best || 0, 7] },
     audifonos: { t: 'Ten 100 conceptos firmes', por: 'tener 100 conceptos firmes', u: 'conceptos', v: () => [Object.values(app.S.words).filter(w => w.b >= 3).length, 100] },
-    oso: { t: 'Gánale un reto a un amigo', por: 'ganarle un reto a un amigo', u: 'reto', v: () => [app.S.album?.oso ? 1 : 0, 1] },
+    oso: { t: 'Gana una semana, contra un amigo o contra ti', por: 'ganarle a tu rival', u: 'semana', v: () => [app.S.album?.oso || window.VECINOS?.gano() ? 1 : 0, 1] },
     lampara: { t: 'Saca 10 en el examen como en la escuela', por: 'sacar 10 en el examen como en la escuela', u: 'examen', v: () => [(app.S.exs || []).some(x => x.p === 100) ? 1 : 0, 1] },
     taza: { t: 'Llena 10 pedimentos', por: 'llenar 10 pedimentos', u: 'pedimentos', v: () => [app.S.peds || 0, 10] },
     bicicleta: { t: 'Llega a 30 días de racha', por: 'practicar 30 días seguidos', u: 'días', v: () => [app.S.best || 0, 30] },
@@ -20,7 +20,7 @@ window.ALBUM = (() => {
   const GUIA = {
     mochila: { pasos: ['Haz las 6 lecciones de una unidad.', 'Presenta su examen, la última parada.', 'Lo apruebas con 80%. Puedes repetirlo.'], b: 'Seguir con mi lección', a: 'cont' },
     tenis: { desde: 2, h: 'Esta carga se gana con constancia', p: 'Una lección al día cuenta como un día de racha. Dura unos cinco minutos.', pasos: ['Haz una lección hoy.', 'Regresa mañana y haz otra.', 'Si un día no puedes, un comodín te cubre.'], b: 'Hacer una lección', a: 'cont' },
-    oso: { desde: 4, h: 'Esta carga se gana con amigos', p: 'En Nico puedes agregar amigos, ver cómo van, platicar y retarlos.', pasos: ['En Amigos, comparte tu código o escribe el suyo.', 'Cuando acepte, abre su chat y toca Retar.', 'Contestan las mismas 10 preguntas. Gana quien acierta más.'], b: 'Ir a Amigos', a: 'amigos' },
+    oso: { desde: 4, h: 'Esta carga se gana con amigos o contra ti', p: 'Cada lunes te pongo un rival: un amigo que va parejo contigo. Si no tienes amigos aquí, corres contra tu semana pasada.', pasos: ['No tienes que mandar ni aceptar nada: la carrera ya está en Ruta.', 'Cada lección te suma puntos.', 'El lunes siguiente se ve quién juntó más.'], b: 'Ir a Amigos', a: 'amigos' },
     lampara: { desde: 8, h: '¿Listo para un examen de verdad?', p: 'Este es como los de la escuela: sin pistas y con calificación al final.', pasos: ['Escoge solo los temas que ya viste.', 'Ponle 10 preguntas y el tiempo que quieras.', 'Saca 10. Si fallas, te digo qué repasar y lo repites.'], b: 'Armar mi examen', a: 'escuela' },
     taza: { desde: 12, h: 'Aprende a llenar un pedimento', p: 'Es el documento con el que declaras tu mercancía en la aduana. En Casos te enseño parte por parte.', pasos: ['Haz el taller: cada parte trae su clase.', 'Llena uno completo con la ayuda a la mano.', 'Llega a 10. Cada uno trae datos distintos.'], b: 'Ir a pedimentos', a: 'casos' },
     audifonos: { desde: 16, h: 'Que no se te olvide lo que ya sabes', p: 'Repaso te trae cada concepto justo antes de que se te olvide.', pasos: ['Entra a Repaso cuando tengas conceptos por repasar.', 'Cada acierto lo deja más firme.', 'Junta 100 entre todos tus cursos.'], b: 'Ir a Repaso', a: 'repaso' },

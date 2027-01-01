@@ -1,0 +1,12 @@
+/* Amigos en el planeta y carrera de la semana (js/vecinos.js) */
+.vc{display:grid;gap:12px;padding:20px 16px 12px;border-radius:28px;background:var(--sup)}.vc>*{min-width:0}.vc-h{padding-inline:4px}.vc-h h2{font-size:22px;line-height:26px;overflow-wrap:anywhere}.vc-h p{margin-top:4px;color:var(--mut)}.vc-m{padding-inline:4px;font-size:15px;line-height:20px;color:var(--mut)}
+/* La pista y los camiones salen de las piezas del planeta: img/carrera.webp y carrera-c.webp (seis colores) */
+.vc-p{position:relative;aspect-ratio:1080/480;max-width:480px;width:100%;margin-inline:auto;background:url(../img/carrera.webp) center/100% 100% no-repeat}
+.vc-c{position:absolute;width:29%;aspect-ratio:210/150;transform:translate(-50%,-50%);background:url(../img/carrera-c.webp) calc(var(--f)*20%) 0/600% 100% no-repeat;filter:drop-shadow(5px 4px 2px #1e202638)}.vc-c.vc-at{top:38.6%}.vc-c.vc-ad{top:58.7%}.vc-f{opacity:.5;filter:none}
+.vc-n{position:absolute;display:flex;align-items:center;gap:5px;padding:2px 10px 2px 2px;border-radius:20px;background:#fff;color:#1E2026;box-shadow:0 2px 8px #0a1b4d33;transform:translate(-50%,-50%)}.vc-n.vc-at{top:13%}.vc-n.vc-ad{top:84%;background:#1E2026;color:#fff}.vc-n .ava{width:28px;height:28px}.vc-n .ava svg{width:20px;height:20px}.vc-n .ini{font-size:15px;line-height:28px}.vc-n b{font-size:15px;line-height:20px}
+.vc-c,.vc-n{transition:left .5s var(--ease)}
+.vc-g{display:grid}.vc-g h3{padding:8px 4px 4px}.vc-a{display:grid;grid-template-columns:44px 1fr 20px;gap:12px;align-items:center;min-height:60px;padding:6px 4px;text-align:left;border-radius:20px}.vc-a+.vc-a{box-shadow:0 -1px var(--line);border-radius:0}.vc-a .ava{width:44px;height:44px}.vc-a .ava svg{width:32px;height:32px}.vc-a b{display:block;line-height:20px;overflow-wrap:anywhere}.vc-a small{display:block;font-size:15px;line-height:20px;color:var(--mut)}.vc-a>svg,.vc-i svg{width:20px;height:20px;color:var(--mut)}.vc-g .liga{justify-self:start;margin-inline:4px;min-height:48px}
+.vc-i{display:grid;grid-template-columns:1fr 20px;gap:12px;align-items:center;min-height:48px;padding:8px 4px;text-align:left;font-size:15px;line-height:20px;box-shadow:0 -1px var(--line)}
+.vc-l{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:center;margin-left:-6px}.vc-l .ava{width:36px;height:36px}.vc-l .ava svg{width:26px;height:26px}.vc-l .ini{font-size:18px;line-height:36px}.vc-l b,.vc-l small{display:block;overflow-wrap:anywhere}
+.vc-d{font-weight:700}
+@media(prefers-reduced-motion:reduce){.vc-c,.vc-n{transition:none}}

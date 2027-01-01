@@ -68,6 +68,12 @@ Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`
 - `js/tres.js` es three.js (MIT) recortado. Se compila de `fuente/tres.js` con esbuild. Sin WebGL queda el cielo con la tarjeta.
 - En Ruta el encabezado son dos botones: curso y racha. La ayuda está en las demás pestañas.
 
+## Amigos en el planeta y carrera de la semana
+`js/vecinos.js` y `css/vecinos.css`. El camión de cada amigo sale en la ciudad donde va y cada lunes se escoge solo un rival parejo; sin amigos corres contra tu semana pasada. El formato de los datos está al inicio del archivo.
+- No agrega lecturas: usa las de `traeAmigos`. Un perfil se vuelve a leer hasta los 20 minutos, a lo más 20 por vuelta, y se guarda en el teléfono (`nico:vec`).
+- `img/carrera.webp` (pista) y `img/carrera-c.webp` (seis camiones) se sacaron de las piezas de `js/planeta.js`.
+- Modo de prueba: "Amigos de ejemplo".
+
 ## Torneo semanal
 `js/torneo.js` y `css/torneo.css`: el barco del grupo y la carrera contra otro grupo. Una caja son 10 puntos de la semana, la meta son 5 cajas por persona y gana quien complete más de su meta.
 - El barco es un documento por semana con un renglón por persona: abrir la pantalla cuesta una lectura, no una por persona. Las reglas obligan a que el total se mueva lo mismo que tu renglón.

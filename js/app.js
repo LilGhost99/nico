@@ -559,7 +559,7 @@ const unir = (a, b) => {
   const [p, q] = (a.last || '') >= (b.last || '') ? [a, b] : [b, a]; // p practicó más reciente
   if (a.retos || b.retos) o.retos = { ...viejo.retos, ...nuevo.retos };
   if (a.exs || b.exs) o.exs = [...new Map([...(a.exs || []), ...(b.exs || [])].map(x => [JSON.stringify(x), x])).values()].sort((x, y) => x.d < y.d ? 1 : -1).slice(0, 10);
-  SALON.une(o, a, b, viejo, nuevo);
+  SALON.une(o, a, b, viejo, nuevo); if (a.riv || b.riv) o.riv = VECINOS.une(a.riv, b.riv); // carrera de la semana
   if (a.hist || b.hist) o.hist = mayor(a.hist, b.hist); // mejor final de cada historia
   if (a.insp || b.insp) o.insp = INSPECTOR.une(a.insp, b.insp, nuevo.insp); // juego de inspector
   if (a.preg || b.preg) o.preg = REPORTE.une(a.preg, b.preg);
@@ -617,8 +617,8 @@ const pinta = () => {
   const c = $('#cuenta'); if (!c) return; c.innerHTML = cuenta(); const di = t => { if ($('#ce')) $('#ce').textContent = t; };
   if ($('#cg')) $('#cg').onclick = async () => { if (await entrar(di)) pinta(); };
   if ($('#cr')) $('#cr').onclick = () => recuperar(di);
-  if ($('#cs')) $('#cs').onclick = async () => { if (!await sinc()) return di('Conéctate a internet antes de cerrar sesión, para no perder lo último.'); if (!await quitaAviso()) return di('No se pudieron quitar los avisos de este teléfono. Inténtalo otra vez.'); await Nube.salir(); TORNEO.olvida(); yo = null; AM = { L: null, t: 0, mal: '' }; pon(SESION); puerta(); };
-  if ($('#cb')) $('#cb').onclick = () => { sheet('<div><h2>¿Borrar tu cuenta?</h2><p>Se borran tu perfil, tu correo y todo tu avance, en la nube y en este teléfono. No se puede deshacer.</p></div><p role="status" id="bm" class="mut"></p><button class="btn" id="bs">Borrar mi cuenta</button><button class="btn sec" id="bn">Cancelar</button>'); $('#bn').onclick = closeSheet; $('#bs').onclick = async () => { clearTimeout(reloj); $('#bs').disabled = true; $('#bm').textContent = 'Borrando…'; try { await quitaAviso(); await Nube.borrar((S.grupos || []).map(g => g.c), S.cod, S.salones); TORNEO.olvida(); yo = null; pon(DUENO); pon(SESION); pon('cruce:v1'); load(fresh()); guarda(); closeSheet(); puerta(); } catch (e) { $('#bs').disabled = false; $('#bm').textContent = falla(e) || 'No se borró nada.'; } }; };
+  if ($('#cs')) $('#cs').onclick = async () => { if (!await sinc()) return di('Conéctate a internet antes de cerrar sesión, para no perder lo último.'); if (!await quitaAviso()) return di('No se pudieron quitar los avisos de este teléfono. Inténtalo otra vez.'); await Nube.salir(); TORNEO.olvida(); VECINOS.olvida(); yo = null; AM = { L: null, t: 0, mal: '' }; pon(SESION); puerta(); };
+  if ($('#cb')) $('#cb').onclick = () => { sheet('<div><h2>¿Borrar tu cuenta?</h2><p>Se borran tu perfil, tu correo y todo tu avance, en la nube y en este teléfono. No se puede deshacer.</p></div><p role="status" id="bm" class="mut"></p><button class="btn" id="bs">Borrar mi cuenta</button><button class="btn sec" id="bn">Cancelar</button>'); $('#bn').onclick = closeSheet; $('#bs').onclick = async () => { clearTimeout(reloj); $('#bs').disabled = true; $('#bm').textContent = 'Borrando…'; try { await quitaAviso(); await Nube.borrar((S.grupos || []).map(g => g.c), S.cod, S.salones); TORNEO.olvida(); VECINOS.olvida(); yo = null; pon(DUENO); pon(SESION); pon('cruce:v1'); load(fresh()); guarda(); closeSheet(); puerta(); } catch (e) { $('#bs').disabled = false; $('#bm').textContent = falla(e) || 'No se borró nada.'; } }; };
 };
 // Si ya había sesión en este teléfono, la recupera sin estorbar el arranque (también sin internet).
 const recupera = () => { if (lee(SESION)) cargaNube().then(N => N.alCambiar(u => { const era = yo?.uid; yo = u; if (!u) { if (lee(SESION)) { pon(SESION); if (!R) puerta(); } } else if (era !== u.uid && !ocupada) sinc(); })).catch(() => {}); };
@@ -738,7 +738,7 @@ const viaje = () => {
     <div class="via" id="via" role="region" tabindex="0" aria-label="Mapa del viaje, se desliza"><div style="width:${N * W}px"><svg width="${N * W}" height="184" aria-hidden="true"><path d="${tramo(0, N - 1)}" class="falta"/>${act ? `<path d="${tramo(0, act)}" class="hecho"/>` : ''}</svg>
     ${CURSO.map((u, i) => { const p = !!S.done[lid(i, 6)]; return `<button class="par ${p ? 'ya' : i === act ? 'aqui' : ''}" style="left:${X(i)}px;top:${Y(i)}px" data-par="${i}" aria-label="Parada ${i + 1}, ${esc(u.place)}${p ? ', lista' : i === act ? ', estás aquí' : ''}"><i>${p ? ic.ok : i + 1}</i><small>${esc(u.place)}</small></button>`; }).join('')}<div class="movil" style="left:${X(act)}px;top:${Y(act)}px">${cria('mini-c')}</div></div></div></section>`;
 };
-const verParada = (i) => { const u = CURSO[i], p = S.done[lid(i, 6)]; sheet(`<div><p class="mut">Parada ${i + 1} de ${CURSO.length}</p><h2>${esc(u.place)}</h2><p>${esc(u.por)}</p></div><div class="card"><h3>Aquí aprendes: ${esc(low(u.title))}</h3><p>${esc(u.goal)}</p><p class="mut">${p ? `Examen aprobado con ${p}%.` : open(i) ? 'Pasa su examen para que tu carga avance.' : 'Se abre cuando pases la parada anterior.'}</p></div><button class="btn" id="irp">Ir a esta unidad</button>`); $('#irp').onclick = () => { closeSheet(); abierta = i; render(); $(`[data-u="${i}"]`)?.scrollIntoView({ block: 'start', behavior: A.calm.matches ? 'auto' : 'smooth' }); }; };
+const verParada = (i) => { const u = CURSO[i], p = S.done[lid(i, 6)]; sheet(`<div><p class="mut">Parada ${i + 1} de ${CURSO.length}</p><h2>${esc(u.place)}</h2><p>${esc(u.por)}</p></div><div class="card"><h3>Aquí aprendes: ${esc(low(u.title))}</h3><p>${esc(u.goal)}</p><p class="mut">${p ? `Examen aprobado con ${p}%.` : open(i) ? 'Pasa su examen para que tu carga avance.' : 'Se abre cuando pases la parada anterior.'}</p></div>${VECINOS.enParada(i)}<button class="btn" id="irp">Ir a esta unidad</button>`); $('#irp').onclick = () => { closeSheet(); abierta = i; render(); $(`[data-u="${i}"]`)?.scrollIntoView({ block: 'start', behavior: A.calm.matches ? 'auto' : 'smooth' }); }; };
 
 /* ---------- examen como en la escuela: sin pistas y con calificación al final ---------- */
 const reloja = (seg) => { const fin = Date.now() + seg * 1000, pinta2 = () => { if (!R) return; const m = Math.max(0, seg); R.clock = `${m / 60 | 0}:${String(m % 60).padStart(2, '0')}`; const c = $('.bar strong'); if (c) c.textContent = R.clock; }; pinta2(); const t = setInterval(() => { if (!R || R.over) return clearInterval(t); seg = Math.ceil((fin - Date.now()) / 1000); pinta2(); if (seg <= 0) { clearInterval(t); R.tarde = true; finish(); } }, 1000); return () => clearInterval(t); };
@@ -835,17 +835,17 @@ const invitado = () => { if (GRUPOS() && (SALON.invita() || TORNEO.invita())) re
 /* ---------- amigos: código, solicitudes y perfiles ---------- */
 let AM = { L: null, t: 0, mal: '' }, vistaYo = 'yo';
 const mini = () => { const p = perfil(); return { apodo: (p.apodo || 'Alguien').slice(0, 20), foto: p.foto, color: p.color }; };
-const miPerfil = () => { const m = miRenglon(); return { ...mini(), dice: (S.perfil?.dice || '').slice(0, 60), xp: S.xp, racha: S.streak, mejor: S.best, semana: m.semana, puntos: m.puntos, dias: m.dias, carga: { ...Object.fromEntries(CLAVES.map(c => [c, cargaDe(c).map(x => x.n).join()])), prod: `${S.prod || ''}:${mote()}` }, desde: String(S.perfil?.desde || '').slice(0, 10) }; };
+const miPerfil = () => { const m = miRenglon(); return { ...mini(), dice: (S.perfil?.dice || '').slice(0, 60), xp: S.xp, racha: S.streak, mejor: S.best, semana: m.semana, puntos: m.puntos, dias: m.dias, carga: { ...Object.fromEntries(CLAVES.map(c => [c, cargaDe(c).map(x => x.n).join()])), prod: `${S.prod || ''}:${mote()}`, mas: VECINOS.mas() }, desde: String(S.perfil?.desde || '').slice(0, 10) }; };
 // el perfil para amigos existe hasta que la persona entra a Amigos; desde ahí se mantiene al día
 const pubPerfil = async () => { if (!yo || DEV || !S.cod) return; const p = miPerfil(), j = JSON.stringify(p); if (AM.pub === j) return; try { await (await cargaNube()).amigos.publica(p); AM.pub = j; } catch {} };
-const PF = {}; // perfiles leídos hace menos de 10 minutos, para no gastar la cuota de Firebase
+const PF = {}; // perfiles leídos hace poco (js/vecinos.js los guarda y dice cuáles toca leer), para no gastar la cuota de Firebase
 const traeAmigos = async (fuerza) => {
   if (!yo || (!fuerza && Date.now() - AM.t < 3e4)) return; const N = await cargaNube(), uid = yo.uid;
   try {
     const m = mini(), j = JSON.stringify(m); if (!S.cod || AM.cod !== j) { const c = await N.amigos.codigo(S.cod, m); AM.cod = j; if (S.cod !== c) { S.cod = c; save(); } }
-    await pubPerfil(); const L = await N.amigos.lista();
-    await Promise.all(L.filter(a => a.ok).map(async a => { const g = PF[a.uid]; if (g && Date.now() - g.t < 6e5) a.p = g.p; else try { a.p = await N.amigos.perfil(a.uid); PF[a.uid] = { p: a.p, t: Date.now() }; } catch {} await ultimo('amistades/' + a.id); }));
-    if (yo?.uid === uid) AM = { ...AM, L, t: Date.now(), mal: '' };
+    await pubPerfil(); const L = await N.amigos.lista(); VECINOS.llena(PF, uid); const toca = VECINOS.cuales(L, PF, vistaYo === 'amigos' && tab === 'yo');
+    await Promise.all(L.filter(a => a.ok).map(async a => { a.p = PF[a.uid]?.p; if (toca.has(a.uid)) try { a.p = await N.amigos.perfil(a.uid); PF[a.uid] = { p: a.p, t: Date.now() }; } catch {} await ultimo('amistades/' + a.id); }));
+    if (yo?.uid === uid) { AM = { ...AM, L, t: Date.now(), mal: '' }; VECINOS.guarda(uid, L, PF); }
   } catch (e) { AM.mal = noGrupo(e); }
   await Promise.all((GRUPOS() ? S.grupos || [] : []).map(g => ultimo('grupos/' + g.c))); avisoChat();
 };
@@ -875,7 +875,7 @@ const agregar = (c = '') => pregunta('Agregar a un amigo', VEA, 'Su código', 12
 const verPerfil = (a) => {
   const p = a.p; if (!p) return sheet(`<div><h2>${esc(seguroP(a.quien).apodo)}</h2><p>Todavía no publica su perfil. Aparece cuando abra Amigos en su teléfono.</p></div>`);
   const q = seguroP(p), ni = NIVEL.filter(n => (+p.xp || 0) >= n[0]).length - 1, dias = Array.isArray(p.dias) ? p.dias : [], S7 = [...Array(7)].map((_, i) => plus(i - 6)), naves = CLAVES.map(c => [c, String(p.carga?.[c] || '').split(',').map(Number).filter(n => n > 0 && n <= CURSOS[c].units.length)]).filter(x => x[1].length);
-  sheet(`<div class="pf">${avatar(q, 'gde')}<div><h2>${esc(q.apodo)}</h2><p>${esc(String(p.dice || 'Aprendiendo comercio exterior'))}</p></div></div>${(([k, ...m]) => Object.keys(PRODUCTOS.P).includes(k) ? `<div class="suya t-${PRODUCTOS.P[k].color}">${PRODUCTOS.dibuja(k)}<p>Viaja con <b>${esc(m.join(':').slice(0, 12))}</b></p></div>` : '')(String(p.carga?.prod || '').split(':'))}
+  sheet(`<div class="pf">${avatar(q, 'gde')}<div><h2>${esc(q.apodo)}</h2><p>${esc(String(p.dice || 'Aprendiendo comercio exterior'))}</p>${VECINOS.enPerfil(p)}</div></div>${(([k, ...m]) => Object.keys(PRODUCTOS.P).includes(k) ? `<div class="suya t-${PRODUCTOS.P[k].color}">${PRODUCTOS.dibuja(k)}<p>Viaja con <b>${esc(m.join(':').slice(0, 12))}</b></p></div>` : '')(String(p.carga?.prod || '').split(':'))}
     <div class="nums"><div><b>${+p.racha || 0}</b><span>días de racha</span></div><div><b>${pts7(p)}</b><span>puntos esta semana</span></div><div><b>${+p.xp || 0}</b><span>${NIVEL[ni][1]}</span></div></div>
     <div><h3>Últimos 7 días</h3><div class="sem">${S7.map(d => `<i class="${dias.includes(d) ? 'on' : ''}">${dias.includes(d) ? ic.ok : 'DLMMJVS'[new Date(d + 'T12:00').getDay()]}</i>`).join('')}</div></div>
     ${naves.map(([c, L]) => `<div class="muelle"><h3>${CURSOS[c].n}: ${L.length} de ${CURSOS[c].units.length} exámenes</h3>${BARCO(CURSOS[c].units.length, L.map(n => ({ n, k: (n - 1) % 5 })))}</div>`).join('') || '<p class="mut">Todavía no aprueba exámenes.</p>'}
@@ -970,7 +970,7 @@ const panel = () => {
     ${x ? `<div><h3>Esta lección</h3>${x.a ? `<p class="mut">Respuesta: <b>${esc(x.a)}</b></p>` : ''}<div class="fichas">${B('d1', 'Pasar esta')}${B('d2', 'Terminar con 100%')}${B('d3', 'Terminar reprobado')}</div></div>` : ''}
     <div><h3>Viaje</h3><label for="dp" class="oculta">Paradas terminadas</label><select id="dp">${[...Array(N + 1)].map((_, i) => `<option value="${i}" ${i === pasadas() ? 'selected' : ''}>${i === N ? 'Curso terminado' : `${i} paradas terminadas`}</option>`).join('')}</select><div class="fichas">${B('d4', 'Abrir todas las unidades')}</div></div>
     <div><h3>Racha y repaso</h3><div class="fichas">${B('d5', 'Racha de 5, hoy sin practicar')}${B('d6', 'Que pase un día')}${B('d7', 'Todo listo para repasar')}</div></div>
-    <div><h3>Ver pantallas</h3><div class="fichas">${B('d8', 'Bienvenida')}${B('d9', 'Recorrido')}${B('d10', 'Examen de ubicación')}${B('d11', 'Un aviso')}${B('d16', 'Sugerir avisos')}${B('dtb', 'Sugerir avisos de mensajes')}${B('d17', 'Ganar una carga')}${B('d18', 'Presentar una meta')}${B('dsel', 'Subir un contenedor')}${B('d19', 'Ver la constancia')}${B('dtor', 'Torneo de ejemplo')}${B('dins', 'Inspector: primera vez')}</div></div>
+    <div><h3>Ver pantallas</h3><div class="fichas">${B('d8', 'Bienvenida')}${B('d9', 'Recorrido')}${B('d10', 'Examen de ubicación')}${B('d11', 'Un aviso')}${B('d16', 'Sugerir avisos')}${B('dtb', 'Sugerir avisos de mensajes')}${B('d17', 'Ganar una carga')}${B('d18', 'Presentar una meta')}${B('dsel', 'Subir un contenedor')}${B('d19', 'Ver la constancia')}${B('dtor', 'Torneo de ejemplo')}${B('dins', 'Inspector: primera vez')}${B('dvec', 'Amigos de ejemplo')}</div></div>
     <div><h3>Fallas</h3><p class="mut">${FALLAS.length ? esc(FALLAS.at(-1)) : 'Ninguna desde que abriste Nico.'}</p><div class="fichas">${B('d12', 'Copiar datos de la falla')}</div></div>
     <p role="status" id="dm" class="mut"></p><div class="fichas">${B('d13', 'Empezar de cero')}${B('d14', 'Volver a copiar mi avance')}</div><button class="btn" id="d15">Salir del modo de prueba</button>`);
   const di = (t) => { $('#dm').textContent = t; }, on = (id, f) => { if ($('#' + id)) $('#' + id).onclick = f; }, listo = () => { save(); lleva(); abierta = null; render(); };
@@ -988,6 +988,7 @@ const panel = () => {
   on('dins', () => { lleva(); INSPECTOR.abre({ tut: 1 }); });
   on('d18', () => { lleva(); const L = ['tenis', 'oso', 'lampara', 'taza', 'audifonos'], v = S.metas || {}; ALBUM.presenta(L.find(k => !v[k]) || L[Math.random() * L.length | 0]); });
   on('d19', () => { lleva(); CONSTANCIA.abre(S.curso, { prueba: true }); });
+  on('dvec', () => { VECINOS.ejemplo(); tab = 'ruta'; lleva(); render(true); });
   on('dtor', () => { lleva(); TORNEO.demo(); });
   on('dsel', () => { lleva(); const u = here()?.[0] ?? N - 1; for (let i = 0; i < 6; i++) S.done[lid(u, i)] ||= 100; delete S.done[lid(u, 6)]; play(u, 6); acaba(true); });
   on('d17', () => { lleva(); const L = Object.keys(ALBUM.META); ALBUM.festeja([L[Math.random() * L.length | 0]]); });
@@ -1040,7 +1041,7 @@ const screens = {
         <div class="ht"><div class="hnico">${bot(pose === 'caja' ? 'vuela' : pose)}</div><p>${h ? `${hl ? '' : 'Empieza aquí. '}Parada ${h[0] + 1} de ${CURSO.length}, ${esc(u0.place)}` : 'Curso completo'}</p><h1>${h ? esc(u0.title) : 'Llegaste a tu tienda'}</h1><p class="meta-u">${h ? esc(u0.goal) : 'Ya hiciste todas las lecciones. Sigue con Repaso y Casos.'}</p>
         ${h ? `<div class="hpas" role="img" aria-label="${listas} de 7 lecciones hechas">${STOPS.map((_, k) => `<i class="${S.done[lid(h[0], k)] ? 'on' : k === h[1] ? 'va' : ''}"></i>`).join('')}</div>` : ''}
         <button class="btn hbtn" id="cont"><span>${h ? (S.done[lid(0, 0)] ? 'Continuar' : 'Empezar') : 'Ir a'}: <b>${h ? parada(...h)[1] : 'Repaso'}</b></span>${ic.ir}</button>${h ? '' : CONSTANCIA.boton()}</div></section>
-      ${PLAN.carta()}
+      ${PLAN.carta()}${VECINOS.carta()}
       <section id="tareas" hidden></section>
       ${S.prod ? '' : `<button class="elige" id="eli"><span>${Object.keys(PRODUCTOS.P).slice(0, 3).map(k => PRODUCTOS.dibuja(k)).join('')}</span><span><b>Elige tu primera carga</b><small>Un producto que viaja contigo. Las clases se cuentan con él.</small></span>${ic.ir}</button>`}${viaje()}
       ${ALBUM.carta()}<div class="duo"><section class="dato d1"><i>${ic.palabras}</i><span>Lecciones</span><b>${hl}<small> de ${ht}</small></b></section><section class="dato d2"><i>${ic.fuego}</i><span>Racha</span><b>${S.streak}<small> ${S.streak === 1 ? 'día' : 'días'}</small></b></section></div>
@@ -1183,9 +1184,9 @@ const wire = {
   ruta() {
     const h = here();
     $('#cont').onclick = () => h ? play(...h) : (tab = 'repaso', render());
-    PLANETA.usa($('.hero'), { ir: () => $('#cont')?.click(), toca: (k, i) => k === 'parada' ? verParada(i) : S.done[lid(h ? h[0] : CURSO.length - 1, i)] ? play(h ? h[0] : CURSO.length - 1, i) : 0, rotulo: (k, i) => { if (k === 'parada') return `<b>${esc(CURSO[i].place)}</b><small>${S.done[lid(i, 6)] ? 'Lista' : `Parada ${i + 1}`}: ${esc(CURSO[i].title)}</small>`; const ui = h ? h[0] : CURSO.length - 1, ya = S.done[lid(ui, i)]; return `<b>${parada(ui, i)[1]}</b><small>${ya ? 'Lista. Toca aquí para repetirla' : `Lección ${i + 1} de 7`}</small>`; } });
+    PLANETA.usa($('.hero'), { ir: () => $('#cont')?.click(), toca: (k, i) => k === 'parada' ? verParada(i) : S.done[lid(h ? h[0] : CURSO.length - 1, i)] ? play(h ? h[0] : CURSO.length - 1, i) : 0, rotulo: (k, i) => { if (k === 'parada') return `<b>${esc(CURSO[i].place)}</b><small>${S.done[lid(i, 6)] ? 'Lista' : `Parada ${i + 1}`}: ${esc(CURSO[i].title)}</small>${VECINOS.aqui(i)}`; const ui = h ? h[0] : CURSO.length - 1, ya = S.done[lid(ui, i)]; return `<b>${parada(ui, i)[1]}</b><small>${ya ? 'Lista. Toca aquí para repetirla' : `Lección ${i + 1} de 7`}</small>`; } });
     if ($('#reto')) $('#reto').onclick = () => { if (ley()) { const t = ARTS.find(x => $('.reto p').textContent.endsWith(x[1])), o = take(ARTS.filter(x => x !== t), 3); return start({ q: [{ k: 'pick', h: '¿Qué artículo es?', phrase: t[1], a: 'Art. ' + t[0], o: mix([t, ...o]).map(x => 'Art. ' + x[0]), why: `Artículo ${t[0]}: ${low(t[1])}.` }], xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); } if (mx()) { const id = Object.keys(CLAS).find(k => $('.reto p').textContent === `Clasifica: ${low(CLAS[k].n)}`); return start({ q: M.clas(id, 3), xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); } const p = $('.reto p').textContent, r = RETOS.find(x => x[0] === p); start({ q: [mk.order(r[0], r[1])], xp: 15, title: 'Reto del día resuelto', win: () => { S.reto = key() + S.curso; } }); };
-    nueva = 0; ALBUM.conecta(); PLAN.conecta(); if (GRUPOS()) SALON.tareas();
+    nueva = 0; VECINOS.conecta(); ALBUM.conecta(); PLAN.conecta(); if (GRUPOS()) SALON.tareas();
     if ($('#eli')) $('#eli').onclick = elegirCarga; if ($('#ubi')) $('#ubi').onclick = () => { sheet(`<div><h2>¿Dónde te conviene empezar?</h2><p>Son 8 preguntas, de fácil a difícil. Si no sabes una, elige "No lo sé". Así no te mando a un tema que todavía no viste.</p></div><button class="btn" id="uy">Empezar</button><button class="link" id="un">Mejor desde cero</button>`); $('#uy').onclick = () => { closeSheet(); ubicacion(); }; $('#un').onclick = () => { S.ubic = { ...S.ubic, [S.curso]: key() }; save(); closeSheet(); render(); }; };
     $$('[data-par]').forEach(b => b.onclick = () => verParada(+b.dataset.par)); $('#via').scrollLeft = (h ? h[0] : CURSO.length - 1) * 92 + 46 - $('#via').clientWidth / 2;
     $$('.uni').forEach(d => $('summary', d).onclick = e => { e.preventDefault(); const o = !d.classList.contains('abre'); $$('.uni.abre').forEach(x => { if (x !== d) A.pliega(x, false); }); A.pliega(d, o); abierta = o ? +d.dataset.u : -1; });
@@ -1327,6 +1328,7 @@ const irMeta = (d) => { if (d === 'cont') { const h = here(); return h ? play(..
 ALBUM.usa({ ic, D, ir: irMeta, get S() { return S; }, get R() { return R; }, get CURSO() { return CURSO; }, $, $$, esc, stage, CURSOS, CLAVES, KEY, lee, pon, key, save, sheet, closeSheet, tapa, quit, render, ofrece, pasadas, mote, barras, ponProd });
 CONSTANCIA.usa({ get S() { return S; }, get R() { return R; }, get yo() { return yo; }, CURSOS, DEV, KEY, ic, stage, key, lee, save, quit, tapa });
 TORNEO.usa({ $, $$, esc, ic, D, A, lee, pon, perfil, avatar, seguroP, sheet, closeSheet, pregunta, seguro, cargaNube, stage, quit, tapa, key, plus, lunes, ir: irMeta, DEV, hora: () => new Date().getHours(), tabla: (c) => GR[c], get S() { return S; }, get yo() { return yo; }, get fueraChat() { return fueraChat; }, set fueraChat(v) { fueraChat = v; } });
+VECINOS.usa({ $, esc, ic, D, A, lee, pon, key, plus, lunes, save, perfil, avatar, seguroP, sheet, closeSheet, ir: irMeta, CURSOS, CLAVES, verPerfil: (a) => verPerfil(a), get S() { return S; }, get R() { return R; }, get yo() { return yo; }, get AM() { return AM; }, get tab() { return tab; } });
 TIMBRE.usa({ $, esc, D, lee, pon, key, save, sheet, closeSheet, cargaNube, stage, render, quit, AVISO, avisoYa, traeAmigos, chat, seguroP, get S() { return S; }, get R() { return R; }, get yo() { return yo; }, get AM() { return AM; }, get enChat() { return !!fueraChat; }, amigos: () => { tab = 'yo'; vistaYo = 'amigos'; render(true); } });
 render();
 if (!lee(SESION)) puerta(); else if (!S.intro) bienvenida();
