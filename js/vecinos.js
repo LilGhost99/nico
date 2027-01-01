@@ -149,7 +149,7 @@ window.VECINOS = (() => {
 
   /* ---------- hojas ---------- */
   const hoja = (L, t) => { app.sheet(`<div><h2>${esc(t)}</h2><p>Amigos que andan por aquí.</p></div><div class="vc-g">${L.slice(0, 30).map(fila).join('')}</div><button class="btn" id="ok">Listo</button>`); $('#ok').onclick = app.closeSheet; };
-  const abre = () => { const e = $('#vc'); if (e) e.scrollIntoView({ behavior: app.A.calm.matches ? 'auto' : 'smooth', block: 'center' }); };
+  const abre = () => { const e = $('#vc'); if (e) app.bajo?.(true); if (e) e.scrollIntoView({ behavior: app.A.calm.matches ? 'auto' : 'smooth', block: 'center' }); };
   const resultado = () => {
     const r = rv()?.r; if (!r) return; const a = r.u && gente().find(x => x.uid === r.u), q = a ? quien(a) : { apodo: 'Tu rival', foto: 'trailer', color: 'nar' }, w = rv().w || 0, n = esc(q.apodo);
     app.sheet(`<div class="dice"><div><h2>${r.g > 0 ? 'Ganaste la semana' : r.g ? r.u ? `La semana fue de ${n}` : 'Tu marca sigue en pie' : 'Quedaron empatados'}</h2><p>${r.g > 0 ? (r.u ? `Le ganaste a ${n} por ${puntos(r.yo - r.el)}.` : `Hiciste ${puntos(r.yo - r.el)} más que la semana anterior.`) : r.g ? `${r.u ? `Sumó ${puntos(r.el - r.yo)} más que tú.` : `Hiciste ${puntos(r.yo)} y la anterior, ${r.el}.`} Lo que aprendiste se queda contigo.` : `Los dos sumaron ${puntos(r.yo)}.`}</p></div>${app.D.cara(r.g > 0 ? 'wow' : 'ok')}</div>${pista(r.yo, r.el, q, !r.u)}${w > 1 ? `<p><b>${w} semanas ganadas seguidas.</b></p>` : ''}<p>${esc(dice(carrera())[0])}. Todos empiezan de cero cada lunes.</p><button class="btn" id="ok">Listo</button>`);

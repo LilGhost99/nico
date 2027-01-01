@@ -50,3 +50,4 @@
 @media(max-width:350px){.evc>div{padding-inline:16px}.ev-ta>*{padding-inline:12px}}
 @media(min-width:700px){.evc>div,.evp>div{max-width:600px}}
 @media(prefers-reduced-motion:reduce){.ev-av,.ev-g,.ev-bo i{transition:none}}
+@media(max-width:340px),(max-height:620px){.ev-av{padding:0 6px}.ev-av b{display:none}}
