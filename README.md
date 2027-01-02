@@ -162,6 +162,9 @@ Se puede empezar sin cuenta (`nico:sin`). Al terminar la primera lección salen,
 - El límite se revisa en el teléfono: alguien con conocimientos puede saltárselo. Para las tiendas hace falta su sistema de cobro y un servidor que confirme los pagos.
 - Condiciones: `terminos.html`. Pruebas: `t/tanque.py` y la sección premium de `.github/reglas-prueba.mjs`.
 
+## Dos cuentas en un teléfono
+Si entra otra cuenta, lo que la anterior no alcanzó a subir se guarda en `nico:resto:UID` y se junta cuando vuelve (`sinc` en `js/app.js`). Si no cabe o la nube falla, no se cambia de cuenta. "Borrar mi cuenta" también borra esa copia.
+
 ## Ciudades
 Ruta tiene tres niveles: mundo (`js/planeta.js`), y dentro de la ciudad (`js/ciudad.js`), con el mismo lienzo y nubes de paso. Cada lugar tiene su archivo en `js/ciudades/` y se carga al entrar. `js/ciudades/manzanillo.js` es el modelo.
 

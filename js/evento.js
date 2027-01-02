@@ -172,7 +172,7 @@ window.EVENTO = (() => {
   // De lejos: una insignia en la esquina del número de su parada. Va chica y pegada para no tapar a las vecinas
   const creaSena = (kit) => {
     K = kit; T = kit.T; if (!X || kit.o.curso !== X.S.curso || kit.o.corto || fijo) return null; const h = hoy(), n = K.n[dondeEs(h.e.l)]; if (!n || h.n) return null; const g = new T.Group(), s = disco('!', '#fff', '#F0433A', .0185), p = n.clone().multiplyScalar(K.RP + K.k * .6); s.center.set(-.12, -1.1); s.renderOrder = 9; s.position.copy(p); g.add(s); let t = 0;
-    return { grupo: g, cerca: false, toques: [{ p, r: 40, al: va }], cuadro: (dt, z) => { if (z > .5) { t += dt; s.center.y = -1.1 - Math.abs(Math.sin(t * 2.4)) * .2; } } };
+    return { grupo: g, cerca: false, toques: [{ p, s, r: 18, al: va }], cuadro: (dt, z) => { if (z > .5) { t += dt; s.center.y = -1.1 - Math.abs(Math.sin(t * 2.4)) * .2; } } };
   };
   const COLR = ['#FFD23F', '#FF7A45', '#B45CFF'];
   const punto = (q) => { let p = q; if (typeof q === 'string') p = PLANETA.SITIO[ev.c][q]; const a = p[0] * Math.PI / 180, b = p[1] * Math.PI / 180; return new T.Vector3(Math.cos(a) * Math.cos(b), Math.sin(a), -Math.cos(a) * Math.sin(b)); };
