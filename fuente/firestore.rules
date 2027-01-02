@@ -26,13 +26,36 @@ service cloud.firestore {
     match /perfiles/{uid} {
       allow get: if dentro() && (yo() == uid || sonAmigos(yo(), uid) || sonAmigos(uid, yo()));
       allow create, update: if dentro() && yo() == uid
-        && nuevo().keys().hasOnly(['apodo', 'dice', 'foto', 'color', 'xp', 'racha', 'mejor', 'semana', 'puntos', 'dias', 'carga', 'desde', 't'])
+        && nuevo().keys().hasOnly(['apodo', 'dice', 'foto', 'color', 'xp', 'racha', 'mejor', 'semana', 'puntos', 'dias', 'carga', 'desde', 'ft', 't'])
+        && nuevo().get('ft', 0) is int
         && texto(nuevo().apodo, 20) && texto(nuevo().dice, 60) && texto(nuevo().foto, 20) && texto(nuevo().color, 10)
         && texto(nuevo().semana, 10) && texto(nuevo().desde, 10)
         && nuevo().xp is int && nuevo().racha is int && nuevo().mejor is int && nuevo().puntos is int
         && nuevo().dias is list && nuevo().dias.size() <= 40
         && nuevo().carga is map && nuevo().carga.size() <= 5;
       allow delete: if dentro() && yo() == uid;
+    }
+
+    // Foto de perfil: la ven su dueño, sus amigos y quien cuida Nico (para revisar reportes). Si se la quitaron desde el panel no puede subir otra
+    match /fotos/{uid} {
+      allow get: if dentro() && (yo() == uid || sonAmigos(yo(), uid) || sonAmigos(uid, yo()) || jefe());
+      allow create, update: if dentro() && yo() == uid && nuevo().keys().hasOnly(['d', 'ft', 't'])
+        && nuevo().d is string && nuevo().d.size() > 100 && nuevo().d.size() <= 40000 && nuevo().d.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')
+        && nuevo().ft is int && nuevo().t == request.time
+        && !exists(/databases/$(database)/documents/fotosno/$(uid));
+      allow delete: if dentro() && yo() == uid || jefe();
+    }
+    match /fotosno/{uid} {
+      allow get: if dentro() && yo() == uid || jefe();
+      allow list, delete: if jefe();
+      allow create, update: if jefe() && nuevo().keys().hasOnly(['apodo', 't']) && texto(nuevo().apodo, 20);
+    }
+    // Reportar la foto de un amigo: uno por par. Solo lo lee quien cuida Nico
+    match /fotorep/{r} {
+      allow create, update: if dentro() && nuevo().keys().hasOnly(['por', 'de', 'apodo', 't']) && nuevo().por == yo() && nuevo().de is string && nuevo().de != yo()
+        && r == nuevo().por + '_' + nuevo().de && texto(nuevo().apodo, 20) && nuevo().t == request.time
+        && (sonAmigos(yo(), nuevo().de) || sonAmigos(nuevo().de, yo()));
+      allow read, delete: if jefe();
     }
 
     // Código de amigo: se abre solo si lo tienes
