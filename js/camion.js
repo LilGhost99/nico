@@ -444,5 +444,5 @@ window.CAMION = (() => {
   // para js/premio.js: tu camión suelto en 3D, con el color que le digan, y pintarlo de verdad
   const vitrina = async (caja) => { await Promise.all([alista(), document.fonts?.load?.('800 40px Urbanist').catch(() => {})]); const e = escena(caja, 0, 1); return { ...e, pon: (color) => { e.pon({ ...mio(), color }, 1); e.ve('color'); } }; };
   const pinta = (color) => guarda({ c: escribe({ ...mio(), color }) });
-  return { vitrina, pinta, color: () => mio().color, usa, modelo, modeloDe, codigo, colores, une, abre, mira, revisa, perfil, fila, teja, retrato, conecta, cuantas, total, PIEZAS, leeCodigo: leeC, escribe, limpia, proxima, get taller() { return Y?.E?.info || null; }, set prueba(q) { Y?.E?.pon(q); } };
+  return { alista, fino, placa, vitrina, pinta, color: () => mio().color, usa, modelo, modeloDe, codigo, colores, une, abre, mira, revisa, perfil, fila, teja, retrato, conecta, cuantas, total, PIEZAS, leeCodigo: leeC, escribe, limpia, proxima, get taller() { return Y?.E?.info || null; }, set prueba(q) { Y?.E?.pon(q); } };
 })();

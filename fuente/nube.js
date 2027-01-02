@@ -118,6 +118,14 @@ window.Nube = {
     quita: async (id) => { await borraTodo(await todos(MS('amistades/' + id))); await deleteDoc(doc(db, 'amistades', id)); const [a, b] = id.split('_'); await Promise.allSettled([deleteDoc(TI(a, b)), deleteDoc(TI(b, a))]); },
     bloquea: (o) => setDoc(doc(db, 'bloqueos', yo(), 'a', o), { t: serverTimestamp() })
   },
+  // Foto de perfil: { d: imagen chica en texto, ft: cuándo se puso }. La ven la persona, sus amigos y quien cuida Nico
+  foto: {
+    sube: (d, ft) => setDoc(doc(db, 'fotos', yo()), { d, ft, t: serverTimestamp() }),
+    de: async (u) => { const s = await getDoc(doc(db, 'fotos', u || yo())); return s.exists() ? { d: s.data().d, ft: s.data().ft } : null; },
+    quita: () => deleteDoc(doc(db, 'fotos', yo())),
+    vetada: async () => (await getDoc(doc(db, 'fotosno', yo()))).exists(),
+    reporta: (de, apodo) => setDoc(doc(db, 'fotorep', yo() + '_' + de), { por: yo(), de, apodo, t: serverTimestamp() })
+  },
   chat: { // ruta: amistades/ID o grupos/CODIGO
     // Entre amigos el mensaje y su timbre van en un solo paso, con la misma hora: así el envío sabe si ya lo leíste. k: 'resp' si contestas un reto
     manda: async (ruta, x, k = x.startsWith('::reto|') ? 'reto' : 'msj') => {
@@ -163,7 +171,12 @@ window.Nube = {
     activa: (uid, dias, d) => terca(async (t) => { const r = doc(db, 'premium', uid), s = await t.get(r), h = Math.max(Date.now(), s.exists() ? s.data().hasta : 0) + dias * 864e5; t.set(r, { hasta: Math.round(h), plan: d.plan, apodo: d.apodo || '', correo: d.correo || s.data()?.correo || '', t: serverTimestamp() }); t.delete(doc(db, 'pedidos', uid)); return h; }),
     quitaPremium: (uid) => deleteDoc(doc(db, 'premium', uid)),
     quitaPedido: (uid) => deleteDoc(doc(db, 'pedidos', uid)),
-    precios: (d) => setDoc(doc(db, 'ajustes', 'premium'), d)
+    precios: (d) => setDoc(doc(db, 'ajustes', 'premium'), d),
+    // fotos reportadas, juntas por persona, y a quién ya no se le deja subir
+    fotos: async () => { const L = (await todos(query(collection(db, 'fotorep'), limit(200)))).map(d => ({ id: d.id, ...d.data() })), P = {}; for (const r of L) (P[r.de] ||= { uid: r.de, apodo: r.apodo, ids: [] }).ids.push(r.id); return { rep: await Promise.all(Object.values(P).map(async p => ({ ...p, d: (await window.Nube.foto.de(p.uid))?.d || '' }))), no: (await todos(query(collection(db, 'fotosno'), limit(200)))).map(d => ({ uid: d.id, apodo: d.data().apodo })) }; },
+    quitaFoto: async (p) => { await setDoc(doc(db, 'fotosno', p.uid), { apodo: p.apodo, t: serverTimestamp() }); await deleteDoc(doc(db, 'fotos', p.uid)); for (const i of p.ids) await deleteDoc(doc(db, 'fotorep', i)); },
+    dejaFoto: async (p) => { for (const i of p.ids) await deleteDoc(doc(db, 'fotorep', i)); },
+    permiteFoto: (uid) => deleteDoc(doc(db, 'fotosno', uid))
   },
   // Google pide confirmar la identidad antes de borrar
   // `alista` corre al abrir la hoja: así `confirma` abre la ventana de Google en el mismo toque (Safari la bloquea si hay espera antes).
@@ -179,6 +192,7 @@ window.Nube = {
     await borraTodo(await todos(collection(db, 'bloqueos', u.uid, 'a')));
     if (cod) await salta(() => deleteDoc(doc(db, 'codigos', cod)));
     await salta(() => deleteDoc(doc(db, 'pedidos', u.uid))); await salta(() => deleteDoc(doc(db, 'premium', u.uid)));
+    await salta(() => deleteDoc(doc(db, 'fotos', u.uid)));
     await deleteDoc(doc(db, 'perfiles', u.uid)); await deleteDoc(doc(db, 'usuarios', u.uid));
     try { await deleteUser(u); } catch (e) { vieja = true; throw e; }
   }

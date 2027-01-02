@@ -41,7 +41,7 @@ Es material de estudio. Las fracciones, las tasas y las subpartidas del curso M�
 
 ## Modo de prueba
 
-Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`nico:dev:v2`) y no sincroniza la cuenta. Cualquiera puede activarlo, pero solo cambia su propia copia.
+Siete toques en "Nico, versión N", al final de Perfil, Ajustes. Trabaja con una copia (`nico:dev:v2`) y no sincroniza la cuenta. Cualquiera puede activarlo, pero solo cambia su propia copia.
 
 ## Funciones de la versión 33
 
@@ -86,7 +86,7 @@ Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`
 Se puede empezar sin cuenta (`nico:sin`). Al terminar la primera lección salen, una cosa a la vez: guardar el avance con Google (`pideCuenta`), ponerla en el inicio (`instala`) y los avisos (`ofrece`). En iPhone, Safari y el ícono del inicio no comparten lo guardado: por eso la cuenta va primero. `img/compartir.jpg` es la imagen que sale al mandar el enlace.
 
 ## Novedades
-`novedades()` y el recorrido corto (`recorrido(true)`) en `js/app.js`. Se abre sola una vez a quien ya usaba la app; después está en Perfil, Ayuda. Para anunciar algo nuevo, cambia la lista y los pasos, y sube `NOV`. `?abre=novedades` la abre desde un enlace.
+`novedades()` y el recorrido corto (`recorrido(true)`) en `js/app.js`. Se abre sola una vez a quien ya usaba la app; después está en Perfil, Ajustes, Ayuda. Para anunciar algo nuevo, cambia la lista y los pasos, y sube `NOV`. `?abre=novedades` la abre desde un enlace.
 
 ## Amigos en el planeta y carrera de la semana
 `js/vecinos.js` y `css/vecinos.css`. El camión de cada amigo sale en la ciudad donde va y cada lunes se escoge solo un rival parejo; sin amigos corres contra tu semana pasada. El formato de los datos está al inicio del archivo.
@@ -176,3 +176,10 @@ Ruta tiene tres niveles: mundo (`js/planeta.js`), y dentro de la ciudad (`js/ciu
 Medidas: el suelo está en y = .06; el camión mide 1.9; una casa, 1 con s = 1.5; una persona, .5. En un teléfono se ven 11.5 de ancho. Lo que importa va entre x = -9 y 9; más lejos, relleno. Meta: menos de 170 mil triángulos.
 Piezas: las del planeta (B caja redondeada, Q caja simple, C cilindro, S bola, figura, techo, arcos, edificio, casa, arbol, pino, palma...) y las de ciudad (mar, piso, calle, tira, cerro, siembra, manchon, reserva, letrero, carguero, pila, puesto, persona, casco...). `k.azar()` en lugar de Math.random.
 
+
+## Perfil: el cuarto en 3D y la foto
+- `js/cuarto.js` y `css/cuarto.css`. Perfil tiene tres pantallas (`vistaYo`): `yo` (el cuarto), `amigos` y `ajustes`. Para agregar un objeto, súmalo a `OBJ`; sus datos salen de `miCuarto()` y sus hojas de `HOJAS`, en `js/app.js`.
+- La escena sobrevive a `render()` y solo rehace lo que cambió. Sin WebGL, o con el teléfono acostado, los mismos botones van en cuadrícula.
+- `js/foto.js`: la foto se recorta a 256 por 256 en el teléfono y se guarda en `fotos/UID`. La leen la persona, sus amigos y quien cuida Nico. Grupos, salones y códigos usan el dibujo: no les pases `img` a `avatar()`.
+- `S.perfil.ft` dice cuándo se puso. La imagen nunca va en el avance. A los amigos se les anuncia solo cuando ya subió.
+- Reportes: `fotorep`. Nico Panel, Reportes: "Quitar foto" la borra y deja la marca en `fotosno`, que impide subir otra.

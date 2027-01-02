@@ -284,5 +284,5 @@ window.PASAPORTE = (() => {
     const g = c.createLinearGradient(0, -36, 0, 36); g.addColorStop(0, 'rgba(58,34,6,0)'); g.addColorStop(.5, 'rgba(58,34,6,.42)'); g.addColorStop(1, 'rgba(58,34,6,0)'); c.fillStyle = g; c.fillRect(-W / 2, -36, W, 72); c.restore();
     const y = P.escribe(c, d.nom ? `El pasaporte de ${d.nom} ya lleva` : 'Mi pasaporte ya lleva', { y: h ? 176 : F.y, w: h ? 900 : 340, max: h ? 50 : 42, peso: 700, alto: 1.1, filas: h ? 1 : 4, color: t.letra, cajas: cj }); P.escribe(c, sellosT(d.n), { y: y + 6, w: h ? 900 : 340, max: h ? 140 : 110, peso: 900, filas: h ? 1 : 2, alto: .92, color: t.letra, cajas: cj });
   };
-  return { usa, anota, une, abre, alFin, marca, perfil, carta, teja, boton, prueba, pend, estampa, pagina, SELLO, FORMA, DATO, get estado() { return { i, n: PL.length, libre, sella: !!sella, modo: !!modo, hoja: !!hoja, raf: !!raf, G, pend: X ? pend().length : 0 }; } };
+  return { llevas: () => cuantos(), usa, anota, une, abre, alFin, marca, perfil, carta, teja, boton, prueba, pend, estampa, pagina, SELLO, FORMA, DATO, get estado() { return { i, n: PL.length, libre, sella: !!sella, modo: !!modo, hoja: !!hoja, raf: !!raf, G, pend: X ? pend().length : 0 }; } };
 })();

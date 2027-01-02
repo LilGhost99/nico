@@ -19,7 +19,7 @@ window.VECINOS = (() => {
   const guarda = (uid, L, PF) => { const A = L.filter(a => a.ok); G = { u: uid, L: A.map(({ id, uid, ok, quien }) => ({ id, uid, ok, quien })), P: Object.fromEntries(A.filter(a => PF[a.uid]).map(a => [a.uid, PF[a.uid]])) }; pon(CACHE, JSON.stringify(G)); llega(); };
   const olvida = () => { G = {}; pon(CACHE); pon(VISTO); firma = ''; };
   const gente = () => demo ? demo.L : app.AM.L ? app.AM.L.filter(a => a.ok).map(a => a.p ? a : { ...a, p: mia()?.P?.[a.uid]?.p }) : (mia()?.L || []).map(a => ({ ...a, p: G.P?.[a.uid]?.p }));
-  const quien = (a) => app.seguroP(a.p || a.quien), rv = () => demo ? demo.riv : S().riv;
+  const quien = (a) => ({ ...app.seguroP(a.p || a.quien), img: a.ok && window.FOTO ? FOTO.de(a.uid) : '' }), rv = () => demo ? demo.riv : S().riv;
 
   /* ---------- dónde va cada quien ---------- */
   const curso = () => app.R?.cursoReal || S().curso;
