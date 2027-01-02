@@ -64,6 +64,9 @@ window.PAS_DIBUJOS = (() => {
       `b1.800|${R(86, 41, 10, 7)}`, `f|${R(88, 42.500, 3.500, 3)}`, `f|M84 48h14q2 2 0 4H84q-2-2 0-4z`, `s2.200|M87 42l-5-8-6 4`, `f|M73 37l5-1 1 5-4 1z`, ola(22, 67, 7)],
     m12: [ // tráileres en el puente
       `s1.500|M0 34q20-9 42-3 26-9 58 1`, nube(8, 14, .7), nube(66, 10, .8), `b2.200|M-2 46h104v6H-2z`, `h|M-2 49h104v3H-2z`, ...[16, 50, 84].flatMap(x => [`b2|M${x - 5} 52h10l-1.500 14h-7z`, `h|M${x + 1} 52h4l-1.500 14H${x + 1}z`]), `s1.300|M-2 41h104M${rep(13, i => `${i ? 'M' : ''}${i * 8 + 2} 41v5`)}`, camion(2, 46, .82), camion(42, 46, .82), [82, 46, .82, camion(0, 0)[3]], ola(22, 62, 2), ola(56, 62, 2), ola(20, 67, 3), ola(58, 67, 2)],
+    m13: [ // la fábrica con techo de sierra y el tráiler que sale
+      `s1.500|M0 44q16-14 34-6 30-14 66 4`, `s1.500|${O(88, 12, 7)}`, `b2|${R(10, 14, 7, 26)}`, `h|${R(13.500, 14, 3.500, 26)}`, `f|${R(8.500, 12, 10, 3)}`, nube(14, 6, .6),
+      `b2|M4 66V38${rep(4, () => 'l0-10 14 10')}h12v28z`, `f|${rep(4, i => `M${6 + i * 14} 36v-5l7 5z`)}`, `h|${R(60, 38, 12, 28)}`, ven(9, 44, 5, 1, 9.500, 1, 6, 5), `b1.600|${R(10, 54, 13, 12)}${R(29, 54, 13, 12)}`, `s.900|M10 57h13M10 60h13M10 63h13M29 57h13M29 60h13M29 63h13`, `s1.600|M-2 66h104`, camion(54, 66, 1.06)],
 
     /* ---------- Legislación Aduanera ---------- */
     l0: [ // el castillo de la mina
@@ -142,6 +145,7 @@ window.PAS_DIBUJOS = (() => {
     m10: ['En julio de 2026 fue la aduana que más dinero recaudó en el país: 19,874 millones de pesos en un solo mes.', 'Cluster Industrial, con datos de la ANAM', 'https://clusterindustrial.com.mx/manzanillo-concentra-mayor-recaudacion-aduanera-en-julio-y-crece-12-en-teus-en-enero-julio/'],
     m11: ['Cavarlo tomó unos diez años y abrió en 1869. Desde entonces un barco puede pasar del Mediterráneo al mar Rojo sin rodear África.', 'History', 'https://www.history.com/articles/suez-canal'],
     m12: ['El Puente del Comercio Mundial abrió en abril de 2000 y es solo para carga: por ahí no cruzan coches ni personas a pie.', 'CBP y The Geography of Transport Systems', 'https://transportgeography.org/contents/chapter7/transborder-crossborder-transportation/laredo-commercial-vehicle-border-crossing/'],
+    m13: ['El parque industrial Antonio J. Bermúdez se hizo aquí entre 1967 y 1969. La primera fábrica en llegar fue de RCA, con aparatos electrónicos.', 'Redalyc, estudio sobre el parque', 'https://www.redalyc.org/pdf/859/85919840007.pdf'],
     l0: ['Para sacar la plata, las minas de México usaban mercurio que llegaba de Europa. Era una importación indispensable desde el siglo XVI.', 'UNESCO, Camino Real de Tierra Adentro', 'https://whc.unesco.org/ES/list/1351'],
     l1: ['El abuelo del Diario Oficial que hoy consultas empezó a salir en agosto de 1867. Ahí se publican las leyes que vas a citar.', 'Diario Oficial de la Federación', 'https://dof.gob.mx/website/historia.php'],
     l2: ['De lo que movió en contenedor entre enero y noviembre de 2025, 44% fue importación, 42% exportación y 14% solo cambió de barco.', 'Mexico Industry, con datos de la Asipona Manzanillo', 'https://mexicoindustry.com/noticia/puerto-de-manzanillo-lidera-el-movimiento-de-carga-portuaria-en-mexico-y-el-pacifico'],

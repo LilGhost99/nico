@@ -44,7 +44,7 @@ window.PASAPORTE = (() => {
   };
   // unidad: [forma, tinta, orilla (0 doble, 1 gruesa, 2 puntadas, 3 puntos), nombre en negativo]
   const SELLO = {
-    m1: ['circulo', '#1F4FA8', 0], m2: ['timbre', '#C22742', 0], m3: ['panal', '#5E3DA8', 0], m4: ['flor', '#C22742', 3], m5: ['ovalo', '#0F6E80', 0], m6: ['boleto', '#1F4FA8', 2], m7: ['marco', '#B4501E', 0], m8: ['casa', '#1B7A5B', 0], m9: ['hoja', '#26355E', 1, 1], m10: ['octa', '#A8286B', 0], m11: ['vela', '#B4501E', 0], m12: ['etiqueta', '#1B7A5B', 2],
+    m1: ['circulo', '#1F4FA8', 0], m2: ['timbre', '#C22742', 0], m3: ['panal', '#5E3DA8', 0], m4: ['flor', '#C22742', 3], m5: ['ovalo', '#0F6E80', 0], m6: ['boleto', '#1F4FA8', 2], m7: ['marco', '#B4501E', 0], m8: ['casa', '#1B7A5B', 0], m9: ['hoja', '#26355E', 1, 1], m10: ['octa', '#A8286B', 0], m11: ['vela', '#B4501E', 0], m12: ['etiqueta', '#1B7A5B', 2], m13: ['bandera', '#B4501E', 0],
     l0: ['rombo', '#5E3DA8', 0], l1: ['puerta', '#1B7A5B', 0], l2: ['casco', '#B4501E', 1], l3: ['circulo', '#26355E', 3], l4: ['hexa', '#C22742', 0], l5: ['ovalo', '#1F4FA8', 1], l6: ['bandera', '#A8286B', 0], l7: ['marco', '#0F6E80', 2],
     u1: ['octa', '#B4501E', 2], u2: ['casco', '#1F4FA8', 0], u3: ['puerta', '#C22742', 2], u4: ['timbre', '#A8286B', 2], u5: ['flor', '#0F6E80', 0], u6: ['hoja', '#5E3DA8', 0], u7: ['rombo', '#C22742', 2], u8: ['casa', '#26355E', 2], u9: ['boleto', '#1B7A5B', 0], u10: ['hexa', '#5E3DA8', 1], u11: ['etiqueta', '#A8286B', 0], u12: ['circulo', '#1F4FA8', 1]
   };
@@ -119,10 +119,10 @@ window.PASAPORTE = (() => {
   const armaPL = () => { PL = [[null, 'tapa'], ['guarda', 'dueno']]; for (const c of CLV) { const L = X.CURSOS[c].units.map((u, i) => ({ u, c, i })); for (let i = 0; i < L.length; i += 4) PL.push([{ c, L: L.slice(i, i + 2) }, { c, L: L.slice(i + 2, i + 4) }]); } };
   const pliegoDe = (id) => PL.findIndex(p => p.some(q => q?.L?.some(x => x.u.id === id))), sellosDe = (k) => (PL[k] || []).flatMap((q, j) => (q?.L || []).map(x => ({ ...x, top: !j, k, ...lugar(x) })));
   const grande = (q) => q === 'tapa' || q === 'guarda'; // la pasta sobresale 5 por lado
-  // Pinta una página a la medida. Lo que está en ocultos todavía no cae
+  // Pinta una página a la medida. Lo que está en ocultos todavía no cae. Con paradas impares la última página queda en blanco
   const pagina = (q, top, px) => {
     const w = grande(q) ? AW + 10 : AW, h = grande(q) ? AH + 5 : AH, e = px / AW, z = lienzo(w * e, h * e), c = z.getContext('2d'); c.scale(e, e); if (typeof q === 'string') { PAG[q](c); return z; }
-    papel(c, top, TINTE[q.c], semilla(q.c) + q.L[0].i * 7); c.save(); esquinas(c, top, AW, AH); c.clip();
+    papel(c, top, TINTE[q.c], semilla(q.c) + (q.L[0]?.i ?? 90) * 7); c.save(); esquinas(c, top, AW, AH); c.clip();
     for (const x of [...q.L].sort((a, b) => puesto(a.u) - puesto(b.u))) { const si = puesto(x.u) && sella?.id !== x.u.id && !ocultos.has(x.u.id), l = lugar(x), s = 220 * l.e; c.save(); c.translate(l.x, l.y); c.rotate(l.g); c.globalCompositeOperation = 'multiply'; c.globalAlpha = si ? .94 : hecha(x.u) ? .3 : .17; c.drawImage(estampa(x, Math.ceil(s * e), { agua: !si }), -s / 2, -s / 2, s, s); c.restore(); }
     c.restore(); return z;
   };
