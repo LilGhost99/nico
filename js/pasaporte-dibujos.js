@@ -10,6 +10,7 @@ window.PAS_DIBUJOS = (() => {
   // bloque con frente, costado en sombra y techo
   const blo = (x, y, w, h, d = 6, e = 3.5) => [`b|${R(x, y, w, h)}`, `c|M${x + w} ${y}l${d} ${-e}v${h}l${-d} ${e}z`, `b|M${x} ${y}l${d} ${-e}h${w}l${-d} ${e}z`];
   const cont = (x, y, w = 16, h = 8) => [`b1.5|${R(x, y, w, h)}`, `s.8|${rep(Math.floor(w / 2.6) - 1, i => `M${x + 2.6 * (i + 1)} ${y + 1.6}v${h - 3.2}`)}`];
+  const R1 = (v) => Math.round(v * 10) / 10;
   const ola = (x, y, n, w = 9) => `s1.5|M${x} ${y}q${w / 4} -3 ${w / 2} 0${`t${w / 2} 0`.repeat(n * 2 - 1)}`;
   const pico = (x, y, w, h) => [`b|M${x} ${y}l${w / 2} ${-h}l${w / 2} ${h}z`, `h|M${x + w / 2} ${y - h}l${w / 2} ${h}h${-w * .38}l${-w * .04} ${-h * .45}z`, `f|M${x + w / 2} ${y - h}l${w * .17} ${h * .34}l${-w * .07} ${-h * .05}l${-w * .06} ${h * .12}l${-w * .08} ${-h * .1}l${-w * .07} ${h * .06}l${-w * .06} ${-h * .03}z`];
   const palma = (x, y, h) => [`s2.6|M${x} ${y}q${h * .12} ${-h * .5} ${h * .02} ${-h}`, `f|${[[-.5, .08], [-.42, -.28], [-.1, -.42], [.3, -.36], [.52, -.06], [.42, .22], [-.36, .3]].map(([a, b]) => `M${x + h * .02} ${y - h}q${a * h * .5 - b * h * .3} ${b * h * .5 - h * .16} ${a * h} ${b * h + h * .06}q${-a * h * .4} ${-b * h * .5 - h * .02} ${-a * h} ${-b * h - h * .06}z`).join('')}`];
@@ -67,6 +68,13 @@ window.PAS_DIBUJOS = (() => {
     m13: [ // la fábrica con techo de sierra y el tráiler que sale
       `s1.500|M0 44q16-14 34-6 30-14 66 4`, `s1.500|${O(88, 12, 7)}`, `b2|${R(10, 14, 7, 26)}`, `h|${R(13.500, 14, 3.500, 26)}`, `f|${R(8.500, 12, 10, 3)}`, nube(14, 6, .6),
       `b2|M4 66V38${rep(4, () => 'l0-10 14 10')}h12v28z`, `f|${rep(4, i => `M${6 + i * 14} 36v-5l7 5z`)}`, `h|${R(60, 38, 12, 28)}`, ven(9, 44, 5, 1, 9.500, 1, 6, 5), `b1.600|${R(10, 54, 13, 12)}${R(29, 54, 13, 12)}`, `s.900|M10 57h13M10 60h13M10 63h13M29 57h13M29 60h13M29 63h13`, `s1.600|M-2 66h104`, camion(54, 66, 1.06)],
+    m14: [ // el Cerro de la Silla, el alto horno y las monedas
+      `s1.500|${O(84, 9, 6)}`, nube(6, 15, .6), `b2|M-4 50L10 34l8 4L32 10l6 6 5 14 8-3 9-14 7 11 9 5 9 10 17 7z`, `h|M32 10l6 6 5 14-4 8 4 12H34l3-14zM60 13l7 11 9 5 9 10 17 7v4H68l-4-14z`, `f|M32 10l6 6 2 6-4-2-2 5-3-4-4 1zM60 13l7 11-5-1-2 4-3-5-3 1z`,
+      `b2|M24 65l3-22-2-12h14l-2 12 3 22z`, `h|M33 32h6l-2 12 3 22h-6z`, `b1.600|${R(22.500, 27, 19, 5)}`, `f|${R(28, 19, 8, 8)}`, `s1.600|M25 44h14M24 55h16M12 66L29 22M17 66L32 24`, `s1|M14.500 60l5-2M18 51l5-2M21.500 42l5-2`, `b1.800|${R(44, 24, 5, 42)}${R(52, 30, 5, 36)}`, `h|${R(46.500, 24, 2.500, 42)}${R(54.500, 30, 2.500, 36)}`, `f|${R(43, 22, 7, 3)}${R(51, 28, 7, 3)}`,
+      ...[0, 1, 2, 3].map(i => `b1.600|M66 ${60 - i * 5}v4a9 3 0 0 0 18 0v-4a9 3 0 0 0-18 0z`), `b1.600|${O(75, 45, 9, 3)}`, ...[0, 1].map(i => `b1.600|M85 ${60 - i * 5}v4a7 2.600 0 0 0 14 0v-4a7 2.600 0 0 0-14 0z`), `b1.600|${O(92, 55, 7, 2.600)}`, `s1.600|M-2 65.500h104`],
+    m15: [ // el acueducto y el avión que despega
+      `s1.500|${O(14, 12, 6)}`, nube(80, 30, .6), [34, 24, .95, [`b1.800|M2 2q-4-5 2-6l28-7q8-2 12 1-2 5-10 7L7 4q-3 1-5-2z`, `b1.600|M16-3l-8 13h6L27-5z`, `h|M21-4l-9 14h2L27-5z`, `b1.600|M6-4L1-13h5l7 7z`, `f|M36-9.500l5-1.300q2 1 2.500 1.700l-6 1.600z`, `f|${[14, 19, 24, 29].map(x => O(x, -3.900 - (x - 14) * .24, .9)).join('')}`]], `s1.200|M8 33l18-5M14 38l14-4`,
+      `b2.200|M-4 38h108v7H-4z`, `h|M-4 42h108v3H-4z`, `b2|M-4 45h108v21h-7V57a8 8 0 0 0-16 0v9h-7V57a8 8 0 0 0-16 0v9h-7V57a8 8 0 0 0-16 0v9h-7V57a8 8 0 0 0-16 0v9h-7V57a5 8 0 0 0-5-7z`, `h|${[74, 51, 28, 5].map(x => R(x + 3.500, 55, 3.500, 11)).join('')}`, `s1.200|${[81, 58, 35, 12].map(x => `M${x + 7} 46.500v3`).join('')}`, `s1.800|M-4 66.500h108`],
 
     /* ---------- Legislación Aduanera ---------- */
     l0: [ // el castillo de la mina
@@ -91,6 +99,10 @@ window.PAS_DIBUJOS = (() => {
       `b2.200|M32 60V28q0-5 5-5h26q5 0 5 5v32z`, `f|M36 40l2-11h24l2 11z`, `k|M40 38l1.300-7h6L46 38z`, `b1.800|${R(36, 43, 28, 10)}`, `s1.200|M36 45.500h28M36 48h28M36 50.500h28`, `b1.600|${O(36.500, 56.500, 2.600)}${O(63.500, 56.500, 2.600)}`, `f|M40 55h20v4H40z`, `f|${R(33, 60, 8, 6.500)}${R(59, 60, 8, 6.500)}`, `s2|M32 34h-5v8M68 34h5v8`, `s1.600|M38 23v-4h24v4`, `s2|M2 67h96`],
     l7: [ // el tren entre dos mares
       `s1.500|${O(50, 8, 6)}`, `s1.300|M10 30Q30 12 44 26M56 26Q72 12 92 30`, `b2|M16 52V34h22v18z`, `f|${R(19, 37.500, 6, 7)}${R(29, 37.500, 6, 7)}`, `f|M13 34q14-6 28 0z`, `b2|M38 52V38h36q5 1 5 7v7z`, `c|M38 46h41v6H38z`, `s1.300|M48 38v8M58 38v8M68 38v8`, `b1.800|M66 38l-2-11h10l-2 11z`, `b1.800|M50 38q0-6 5-6t5 6z`, `f|M79 52h5l7 8H78z`, `f|${O(80.500, 42, 2)}`, `b2|${O(25, 56, 6)}${O(42, 56, 6)}${O(58, 56, 6)}`, `f|${O(25, 56, 2)}${O(42, 56, 2)}${O(58, 56, 2)}${O(73, 58.500, 3.500)}`, `s2|M25 56h33`, `b1.400|M66 20q-6-1-5-7 2-6 9-4 3-6 10-3 7 0 5 7 1 6-7 5-4 6-12 2z`, `s2.200|M4 62.500h92`, `s1.500|${rep(12, i => `M${7 + i * 7.800} 62.500v3.500`)}`, ola(-2, 54, 1, 10), ola(-2, 48, 1, 10), ola(90, 54, 1, 10), ola(90, 48, 1, 10)],
+    l8: [ // el faro y el muelle larguísimo
+      `s1.500|${O(56, 14, 7)}`, nube(66, 12, .6), `f|M70 31h26l-3 6H73z`, `b1.400|${R(76, 25, 5, 6)}${R(82, 22, 5, 9)}`, `s1.400|M90 31V18h-7M90 20l5 11`,
+      `b2|M30 46l74-9v5L30 52z`, `h|M30 49l74-9v2L30 52z`, `s1.800|${[36, 46, 56, 66, 76, 86, 96].map(x => `M${x} ${R1(51.200 - (x - 30) * .135)}V${R1(61 - (x - 30) * .17)}`).join('')}`, `s1.200|${[36, 46, 56, 66, 76, 86].map(x => `M${x} ${R1(54 - (x - 30) * .14)}q5-3.500 10-1.400`).join('')}`, `s1.300|${[38, 52, 66, 80].map(x => `M${x} ${R1(44.600 - (x - 30) * .12)}v-5h3`).join('')}`,
+      `b2|M8 60L11 22h12l3 38z`, `h|M18 22h5l3 38h-7z`, `f|M10.300 31h13.400l.5 6H9.800zM9.400 43h15.200l.5 6H8.900z`, `b1.800|${R(8, 18, 18, 4)}`, `b1.600|${R(12, 10, 10, 8)}`, `f|M10 10l7-7 7 7z`, `s1.300|M17 10v8`, `b1.800|${R(4, 58, 26, 8)}`, `f|${R(14, 60, 5, 6)}`, `s1.800|M-2 66h38`, ola(40, 61, 3), ola(44, 65.500, 3), ola(74, 57, 2), ola(78, 62, 1)],
 
     /* ---------- Estados Unidos ---------- */
     u1: [ // el paste y la lámpara del minero
@@ -146,6 +158,8 @@ window.PAS_DIBUJOS = (() => {
     m11: ['Cavarlo tomó unos diez años y abrió en 1869. Desde entonces un barco puede pasar del Mediterráneo al mar Rojo sin rodear África.', 'History', 'https://www.history.com/articles/suez-canal'],
     m12: ['El Puente del Comercio Mundial abrió en abril de 2000 y es solo para carga: por ahí no cruzan coches ni personas a pie.', 'CBP y The Geography of Transport Systems', 'https://transportgeography.org/contents/chapter7/transborder-crossborder-transportation/laredo-commercial-vehicle-border-crossing/'],
     m13: ['El parque industrial Antonio J. Bermúdez se hizo aquí entre 1967 y 1969. La primera fábrica en llegar fue de RCA, con aparatos electrónicos.', 'Redalyc, estudio sobre el parque', 'https://www.redalyc.org/pdf/859/85919840007.pdf'],
+    m14: ['La Fundidora nació aquí en 1900 y fue la primera siderúrgica de América Latina. Su Alto Horno 1 es monumento artístico desde 2009.', 'Decreto en el DOF, INBAL', 'https://inba.gob.mx/multimedia/transparencia/inmuebles/33/33-ARCH-33_alto_horno_num_1.pdf'],
+    m15: ['Querétaro creció por estar en el Camino Real de Tierra Adentro, la ruta que unía las minas del norte con la Ciudad de México.', 'INAH, Lugares', 'https://lugares.inah.gob.mx/en/node/4811'],
     l0: ['Para sacar la plata, las minas de México usaban mercurio que llegaba de Europa. Era una importación indispensable desde el siglo XVI.', 'UNESCO, Camino Real de Tierra Adentro', 'https://whc.unesco.org/ES/list/1351'],
     l1: ['El abuelo del Diario Oficial que hoy consultas empezó a salir en agosto de 1867. Ahí se publican las leyes que vas a citar.', 'Diario Oficial de la Federación', 'https://dof.gob.mx/website/historia.php'],
     l2: ['De lo que movió en contenedor entre enero y noviembre de 2025, 44% fue importación, 42% exportación y 14% solo cambió de barco.', 'Mexico Industry, con datos de la Asipona Manzanillo', 'https://mexicoindustry.com/noticia/puerto-de-manzanillo-lidera-el-movimiento-de-carga-portuaria-en-mexico-y-el-pacifico'],
@@ -154,6 +168,7 @@ window.PAS_DIBUJOS = (() => {
     l5: ['Las maquiladoras de la frontera crecieron con un programa de 1965. Buscaba dar trabajo a quienes se quedaron sin empleo al terminar el convenio de braceros.', 'El Colegio de México', 'https://repositorio.colmex.mx/downloads/5712m700k?locale=es'],
     l6: ['La aduana de Estados Unidos pone su puente de carga en el primer lugar: ningún otro cruce terrestre de ese país recibe más camiones.', 'CBP', 'https://www.cbp.gov/about/history/timeline/timeline-date/april-2015'],
     l7: ['El tren que une los dos océanos se inauguró en enero de 1907. Cuando abrió el Canal de Panamá, en 1914, su carga bajó a cerca de un tercio.', 'INAH, revista Alquimia', 'https://revistas.inah.gob.mx/index.php/alquimia/article/download/15010/16001/30951'],
+    l8: ['La aduana marítima estaba en Sisal. Se pasó a Progreso, que queda más cerca de Mérida, y el puerto abrió al comercio en julio de 1871.', 'Revista Oficio, Universidad de Guanajuato', 'https://www.revistaoficio.ugto.mx/index.php/ROI/article/download/387/615/2863'],
     u1: ['Los pastes de la región llegaron en 1824 con mineros de Cornualles, Inglaterra. Aquí les cambiaron el relleno por ingredientes locales.', 'Gobierno de México, Platillo Sabio', 'https://www.gob.mx/cms/uploads/attachment/file/650947/PLATILLO_SABIO_PASTES.pdf'],
     u2: ['En 1956 llegó aquí el Ideal X con 58 cajas de metal que salieron de Newark. Fue el primer viaje de un barco portacontenedores.', 'Port Houston', 'https://porthouston.com/ideal-x/'],
     u3: ['Las esclusas suben los barcos hasta un lago que está 26 metros arriba del mar. El primer cruce oficial fue el 15 de agosto de 1914.', 'Canal de Panamá', 'https://pancanal.com/preguntas-frecuentes/'],

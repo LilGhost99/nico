@@ -19,7 +19,7 @@ window.CONSTANCIA = (() => {
   const falta = (c) => { let l = 0, e = 0; for (const u of X.CURSOS[c].units) { for (let n = 0; n < 6; n++) if (!S().done[u.id + '-' + n]) l++; if (pct(u) < 80) { l++; e++; } } return { l, e }; };
   const completo = (c = S().curso) => !falta(c).l;
   // Unidades completas desde la primera, sin huecos. ANTES: cuántas tenía el curso cada vez que creció y qué día fue, de la más reciente a la más vieja
-  const ANTES = { mx: [[13, '2027-01-04'], [12, '2027-01-03']], ley: [[8, '2027-01-04']] }, seguidas = (c) => { const U = X.CURSOS[c].units, i = U.findIndex(u => pct(u) < 80 || [0, 1, 2, 3, 4, 5].some(n => !S().done[u.id + '-' + n])); return i < 0 ? U.length : i; };
+  const ANTES = { mx: [[13, '2027-01-03'], [12, '2027-01-03']], ley: [[8, '2027-01-03']] }, seguidas = (c) => { const U = X.CURSOS[c].units, i = U.findIndex(u => pct(u) < 80 || [0, 1, 2, 3, 4, 5].some(n => !S().done[u.id + '-' + n])); return i < 0 ? U.length : i; };
   // Con cuántas unidades se ganó la constancia; 0 si todavía no. Con f ya la tenía. Sin f, es de antes si sus exámenes no traen fecha en el pasaporte o es de antes de crecer
   const gana = (c) => { const n = seguidas(c), U = X.CURSOS[c].units; if (n === U.length) return n; return (ANTES[c] || []).some(([k, d]) => n >= k && (fechaOk(cons().f?.[c]) || U.slice(0, k).every(u => (S().pas?.f?.[u.id] || '') < d))) ? n : 0; };
   const lista = (c = S().curso) => gana(c) > 0;
