@@ -80,6 +80,8 @@ Siete toques en "Nico, versión N", al final de Perfil. Trabaja con una copia (`
 - **Selector:** en el planeta, la parada que queda en la mira se marca y su letrero trae "Entrar" (`apunta`). Con dos dedos te acercas (`cz`) y nunca se entra solo.
 - No pongas brillos ni efectos de CSS que sigan al dedo encima del mapa: repintan toda la pantalla y lo traban.
 
+- **La cámara no se mueve sola.** `render()` corre cada que se guarda. Si nada del mapa cambió, `PLANETA.usa` regresa el mismo mapa a su lugar (`previo`, `puesta`). Si agregas un dato que cambie lo que se dibuja, súmalo a `llave()`.
+
 ## Gente nueva
 Se puede empezar sin cuenta (`nico:sin`). Al terminar la primera lección salen, una cosa a la vez: guardar el avance con Google (`pideCuenta`), ponerla en el inicio (`instala`) y los avisos (`ofrece`). En iPhone, Safari y el ícono del inicio no comparten lo guardado: por eso la cuenta va primero. `img/compartir.jpg` es la imagen que sale al mandar el enlace.
 
