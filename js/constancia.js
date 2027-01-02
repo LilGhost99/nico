@@ -1,13 +1,14 @@
 /* Constancia al terminar un curso: tu nombre pintado en el acero de un contenedor y una hoja de ruta con lo que aprendiste, una parada por unidad.
    Solo sale con todas las lecciones hechas y todos los exámenes en 80 o más; lo saltado no cuenta. En modo de prueba siempre dice que es una muestra.
    S.cons = { n: nombre, t: cuándo se escribió, f: { curso: fecha real en que terminó }, v: { curso: 1 si ya se abrió } }.
-   Quien terminó antes de que esto existiera no tiene f: la imagen lleva la fecha de hoy y lo dice. Usa las piezas de js/compartir.js. */
+   Quien terminó antes de que esto existiera no tiene f: la imagen lleva la fecha de hoy y lo dice. Usa las piezas de js/compartir.js.
+   Si el curso crece, nadie pierde su constancia: sigue con las unidades y la fecha de cuando terminó (ver gana). Al hacer las nuevas se actualiza y la fecha nueva va en f['mx13'], curso y número de unidades. */
 window.CONSTANCIA = (() => {
   let X = null; // lo que presta app.js
   const P = COMPARTIR.piezas, { TINTA, escribe, criatura } = P, $ = (s) => document.querySelector('#stage ' + s);
   // Resumen de la meta (goal) de cada unidad, en el mismo orden. Si cambia una meta, cambia su renglón.
   const SABE = {
-    mx: ['Explicar cómo entra y sale una mercancía de México', 'Saber a qué autoridad acudir', 'Leer un código arancelario', 'Preguntar lo necesario sobre un producto', 'Usar las Reglas Generales en orden', 'Ubicar el capítulo y revisar sus notas', 'Llegar a la fracción y al NICO, y explicar por qué', 'Calcular el valor en aduana y lo que se paga', 'Saber qué permisos y normas pide una fracción', 'Seguir una importación completa', 'Decir quién responde con un Incoterm', 'Saber si un producto califica al\u00a0T-MEC'],
+    mx: ['Explicar cómo entra y sale una mercancía de México', 'Saber a qué autoridad acudir', 'Leer un código arancelario', 'Preguntar lo necesario sobre un producto', 'Usar las Reglas Generales en orden', 'Ubicar el capítulo y revisar sus notas', 'Llegar a la fracción y al NICO, y explicar por qué', 'Calcular el valor en aduana y los\u00a0pagos', 'Saber qué permisos y normas pide una fracción', 'Seguir una importación completa', 'Decir quién responde con un Incoterm', 'Saber si un producto califica al\u00a0T-MEC', 'Elegir un programa para pagar menos\u00a0arancel'],
     ley: ['Encontrar una regla en la ley y a quién le\u00a0toca', 'Decir qué leyes rigen la aduana', 'Contar los plazos de una mercancía en el\u00a0recinto', 'Seguir un despacho y citar sus artículos', 'Explicar sobre qué se calcula el impuesto y quién lo debe', 'Elegir el régimen aduanero correcto', 'Defender a tiempo una mercancía embargada', 'Explicar cómo se obtiene y se pierde una\u00a0patente'],
     us: ['Contestarle a un comprador en inglés', 'Hablar de precio, pago y descuentos', 'Elegir el Incoterm y explicarlo', 'Revisar los documentos de un\u00a0embarque', 'Avisar de un retraso y hablar de demoras', 'Entender qué pasa al cruzar el puente', 'Saber quién declara y qué pide su\u00a0aduana', 'Describir un producto para clasificarlo allá', 'Explicar si un producto califica al\u00a0T-MEC', 'Calcular cuánto cuesta ponerlo allá', 'Saber qué agencia revisa un producto', 'Resolver reclamos y cartas de la\u00a0aduana']
   };
@@ -16,17 +17,23 @@ window.CONSTANCIA = (() => {
   /* ---------- quién la puede sacar ---------- */
   const S = () => X.S, cons = () => S().cons || {}, pct = (u) => +S().done[u.id + '-6'] || 0, hoy = () => X.key(), fechaOk = (f) => /^\d{4}-\d\d-\d\d$/.test(f || '') ? f : '';
   const falta = (c) => { let l = 0, e = 0; for (const u of X.CURSOS[c].units) { for (let n = 0; n < 6; n++) if (!S().done[u.id + '-' + n]) l++; if (pct(u) < 80) { l++; e++; } } return { l, e }; };
-  const lista = (c = S().curso) => !falta(c).l;
+  const completo = (c = S().curso) => !falta(c).l;
+  // Unidades completas desde la primera, sin huecos. ANTES: cuántas tenía el curso antes de crecer y qué día creció
+  const ANTES = { mx: [12, '2027-01-03'] }, seguidas = (c) => { const U = X.CURSOS[c].units, i = U.findIndex(u => pct(u) < 80 || [0, 1, 2, 3, 4, 5].some(n => !S().done[u.id + '-' + n])); return i < 0 ? U.length : i; };
+  // Con cuántas unidades se ganó la constancia; 0 si todavía no. Con f ya la tenía. Sin f, es de antes si sus exámenes no traen fecha en el pasaporte o es de antes de crecer
+  const gana = (c) => { const n = seguidas(c), U = X.CURSOS[c].units; if (n === U.length) return n; const [k, d] = ANTES[c] || []; return k && n >= k && (fechaOk(cons().f?.[c]) || U.slice(0, k).every(u => (S().pas?.f?.[u.id] || '') < d)) ? n : 0; };
+  const lista = (c = S().curso) => gana(c) > 0;
   const pon = (o) => { S().cons = { ...cons(), ...o }; X.save(); };
-  // app.js pregunta lista() antes de guardar el resultado y llama a esto después: solo cuenta si justo ahora se completó
-  const anota = (antes) => { const c = S().curso; if (!antes && lista(c) && !cons().f?.[c]) S().cons = { ...cons(), f: { ...cons().f, [c]: hoy() } }; };
+  // app.js pregunta completo() antes de guardar el resultado y llama a esto después: solo cuenta si justo ahora se completó
+  const anota = (antes) => { const c = S().curso, k = cons().f?.[c] ? c + X.CURSOS[c].units.length : c; if (!antes && completo(c) && !cons().f?.[k]) S().cons = { ...cons(), f: { ...cons().f, [k]: hoy() } }; };
+  const dia = (c) => { const f = cons().f || {}; return fechaOk(completo(c) && f[c + X.CURSOS[c].units.length]) || fechaOk(f[c]); }; // la fecha que lleva la imagen
   // Dos teléfonos: el nombre más reciente, la fecha más vieja y lo abierto en cualquiera
   const une = (a = {}, b = {}) => { const [x, y] = (a.t || 0) >= (b.t || 0) ? [a, b] : [b, a], f = { ...a.f }; for (const c in b.f) f[c] = f[c] && f[c] < b.f[c] ? f[c] : b.f[c]; return { ...y, ...x, f, v: { ...a.v, ...b.v } }; };
   const limpio = (s) => String(s || '').replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60).trim().normalize('NFC');
   const larga = (d) => new Date(d + 'T12:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
   const datos = (c, nombre = cons().n) => {
-    const U = X.CURSOS[c].units, f = fechaOk(cons().f?.[c]), muestra = X.DEV || !lista(c), N = U.map(pct).filter(Boolean);
-    return { c, nombre: limpio(nombre).replace(/\S{20}(?=\S)/gu, '$& '), muestra, curso: P.CUR[c], sabe: SABE[c], n: U.length, lecciones: U.length * 7, prom: N.length ? Math.round(N.reduce((s, x) => s + x, 0) / N.length) : 90, prod: PRODUCTOS.P[S().prod] ? S().prod : 'termo',
+    const T = X.CURSOS[c].units, U = T.slice(0, gana(c) || T.length), f = dia(c), muestra = X.DEV || !lista(c), N = U.map(pct).filter(Boolean);
+    return { c, nombre: limpio(nombre).replace(/\S{20}(?=\S)/gu, '$& '), muestra, curso: P.CUR[c], sabe: SABE[c].slice(0, U.length), n: U.length, lecciones: U.length * 7, prom: N.length ? Math.round(N.reduce((s, x) => s + x, 0) / N.length) : 90, prod: PRODUCTOS.P[S().prod] ? S().prod : 'termo',
       fecha: muestra ? 'Hecha en el modo de prueba. Aquí va la fecha.' : f ? `el ${larga(f)}` : `Hecha el ${larga(hoy())}. El curso lo terminó antes.` };
   };
   const AVISO = 'La da Nico, una app de práctica. No es un documento oficial ni tiene validez académica o legal.';
@@ -111,7 +118,7 @@ window.CONSTANCIA = (() => {
       const pos = (i) => [px + R + (i >= filas ? col : 0) + (i % 2 ? 9 : 0), yt + fh * (i % filas + .5)], via = new Path2D(); let [a, b] = pos(0); via.moveTo(a, b);
       for (let i = 1; i < d.n; i++) { const [m, n] = pos(i); if (i === filas) { const u = px + col - 26, t = yt + 2, q = b + fh / 2 + 9; via.lineTo(a, q - 22); via.quadraticCurveTo(a, q, a + 22, q); via.lineTo(u - 24, q); via.quadraticCurveTo(u, q, u, q - 24); via.lineTo(u, t + 20); via.bezierCurveTo(u, t - 16, m, t - 16, m, n); } else via.bezierCurveTo(a + (i % 2 ? -10 : 10), b + fh * .5, m + (i % 2 ? -10 : 10), n - fh * .5, m, n); [a, b] = [m, n]; }
       c.lineCap = 'round'; c.lineJoin = 'round'; for (const [w, k, g] of [[17, p.o], [12, '#4A4F5C'], [2.2, '#FFE39A', [9, 9]]]) { c.lineWidth = w; c.strokeStyle = k; c.setLineDash(g || []); c.stroke(via); } c.setLineDash([]);
-      const oL = { w: col - 2 * R - 70, h: fh - (fh > 90 ? 20 : 6), peso: 700, alto: 1.07, filas: 3 }, tl = talla(c, d.sabe, oL, v ? 36 : 38, 24);
+      const oL = { w: col - 2 * R - 70, h: fh - (fh > 90 ? 20 : v ? 6 : 16), peso: 700, alto: 1.07, filas: 3 }, tl = talla(c, d.sabe, oL, v ? 36 : 38, 24);
       d.sabe.forEach((t, i) => { const [m, n] = pos(i), x = px + 2 * R + 24 + (i >= filas ? col : 0), o = { ...oL, x, max: tl, min: tl }; c.save(); c.shadowColor = N0(.4); c.shadowBlur = 7; c.shadowOffsetY = 3; c.fillStyle = B; c.beginPath(); c.arc(m, n, R, 0, 7); c.fill(); c.restore(); c.fillStyle = p.c; c.beginPath(); c.arc(m, n, R - 5, 0, 7); c.fill(); c.font = P.fuente(900, R * 1.06); P.aprieta(c, 0); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = B; c.fillText(i + 1, m, n + R * .37); escribe(c, t, { ...o, y: n - alto(c, t, o) / 2, color: TINTA, cajas: cj }); });
       c.strokeStyle = p.c; c.globalAlpha = .45; c.lineWidth = 2.5; c.setLineDash([12, 9]); c.beginPath(); c.moveTo(px, ya); c.lineTo(px + pw, ya); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
       const na = v ? 112 : 118; await P.abeja(c, ['alaI', 'alaD', 'brazoI', 'brazoD', 'cuerpo', 'cejaI', 'cejaD'], px - 14, ya + 10, na);
@@ -206,8 +213,8 @@ window.CONSTANCIA = (() => {
   let espera = 0; const pendiente = () => lista() && cons().f?.[S().curso] && !cons().v?.[S().curso];
   const mira = () => { clearTimeout(espera); if (!pendiente()) return; espera = setTimeout(() => { if (X.R || !pendiente()) return; const caja = X.lee(X.KEY + ':caja'); if (!X.stage.hidden || !document.querySelector('#sheet').hidden || document.querySelector('#tour') || document.hidden || (caja && caja !== '[]')) return mira(); abre(); }, 750); };
   const boton = (c = S().curso) => lista(c) ? `<button class="btn sec cst-b" data-cst="${c}">${X.ic.sello}Ver mi constancia</button>` : '';
-  const perfil = () => { const c = S().curso, { l, e } = falta(c), L = Object.keys(X.CURSOS).filter(k => lista(k)); return (l ? `<p class="mut cst-fa">Constancia: ${l === 1 ? 'falta 1 lección' : `faltan ${l} lecciones`}${e ? l === 1 ? ': su examen' : `, ${e === 1 ? '1 es examen' : `${e} son exámenes`}` : ''}.</p>` : '') + L.map(k => `<button class="caso" data-cst="${k}"><span class="ic cst-ic" style="--c:${PINTA[k].f}">${X.ic.sello}</span><span><b>Constancia de ${X.CURSOS[k].n}</b><small>${fechaOk(cons().f?.[k]) ? `Terminaste el ${larga(cons().f[k])}` : 'Curso terminado'}</small></span>${X.ic.ir}</button>`).join(''); };
+  const perfil = () => { const c = S().curso, { l, e } = falta(c), L = Object.keys(X.CURSOS).filter(k => lista(k)); return (l ? lista(c) ? `<p class="mut cst-fa">Tu constancia sigue siendo tuya. El curso creció: si haces ${l === 1 ? 'la lección que falta' : `las ${l} lecciones que faltan`}, se actualiza.</p>` : `<p class="mut cst-fa">Constancia: ${l === 1 ? 'falta 1 lección' : `faltan ${l} lecciones`}${e ? l === 1 ? ': su examen' : `, ${e === 1 ? '1 es examen' : `${e} son exámenes`}` : ''}.</p>` : '') + L.map(k => `<button class="caso" data-cst="${k}"><span class="ic cst-ic" style="--c:${PINTA[k].f}">${X.ic.sello}</span><span><b>Constancia de ${X.CURSOS[k].n}</b><small>${dia(k) ? `Terminaste el ${larga(dia(k))}` : 'Curso terminado'}</small></span>${X.ic.ir}</button>`).join(''); };
   document.addEventListener('click', (e) => { const b = e.target.closest?.('[data-cst]'); if (b && X) abre(b.dataset.cst); });
   const usa = (x) => { X = x; X.A = A; mira(); };
-  return { usa, lista, falta, anota, une, mira, boton, perfil, abre, pinta, datos, SABE, FORMAS };
+  return { usa, lista, completo, gana, falta, anota, une, mira, boton, perfil, abre, pinta, datos, SABE, FORMAS };
 })();

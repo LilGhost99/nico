@@ -4,7 +4,7 @@ App para aprender comercio exterior un poco cada día. Es un proyecto de LilGhos
 
 El nombre viene del NICO, el Número de Identificación Comercial: los dos dígitos que van después de la fracción arancelaria.
 
-- Curso México: 12 unidades, 84 lecciones y 28 productos para clasificar
+- Curso México: 13 unidades, 91 lecciones y 28 productos para clasificar
 - Curso Legislación Aduanera: 8 unidades, 56 lecciones, 47 artículos clave y casos, según la reforma del DOF 23-10-2026
 - Curso Estados Unidos, en inglés: 12 unidades y 84 lecciones
 - Repaso espaciado, casos, racha diaria y respaldo del avance
@@ -152,7 +152,7 @@ Se puede empezar sin cuenta (`nico:sin`). Al terminar la primera lección salen,
 
 ## La constancia
 
-`js/constancia.js` y `css/constancia.css`. Sale al terminar un curso: todas las lecciones hechas y los exámenes en 80 o más; lo saltado no cuenta. `SABE` resume la meta de cada unidad en el mismo orden: si cambia una meta o se agrega una unidad, cambia su renglón. La fecha real se guarda en `S.cons.f` al pasar el último examen. Siempre lleva el aviso de que no es un documento oficial, sin folio ni firma, y en modo de prueba dice que es una muestra: no quites eso.
+`js/constancia.js` y `css/constancia.css`. Sale al terminar un curso: todas las lecciones hechas y los exámenes en 80 o más; lo saltado no cuenta. `SABE` resume la meta de cada unidad en el mismo orden: si cambia una meta o se agrega una unidad, cambia su renglón. La fecha real se guarda en `S.cons.f` al pasar el último examen. Si agregas una unidad a un curso que ya existía, pon en `ANTES` cuántas tenía y qué día creció: quien ya terminó conserva su constancia con esas unidades y se actualiza cuando hace las nuevas. Siempre lleva el aviso de que no es un documento oficial, sin folio ni firma, y en modo de prueba dice que es una muestra: no quites eso.
 
 ## Tanque y Nico Premium
 - `js/premio.js`: la entrega. Sale una vez al abrir la app después de activar Premium; `<KEY>:premf` queda puesto hasta que se ve. Para verla: modo de prueba, botón de Premium.

@@ -122,8 +122,8 @@ m5:[
 'En matemáticas no basta el resultado: te piden el procedimiento. Aquí la regla que usaste es tu procedimiento.'],
 m6:[
 'Son como las instrucciones al inicio de un examen: "no use pluma roja". Si te las saltas, puedes contestar bien y aun así perder puntos.',
-'Es un letrero en la puerta: "aquí no se atiende esto, pase a la ventanilla 3". Si no lo lees, haces fila en el lugar equivocado.',
-'En la cocina un jitomate es verdura y en biología es fruta. Depende de quién hable. La nota de definición te dice qué significa la palabra aquí adentro.',
+'Una es un letrero en la puerta: "esto se atiende en la ventanilla 3". La otra es un diccionario: en la cocina el jitomate es verdura y en biología es fruta. La nota dice qué significa aquí.',
+'El futbol tiene reglas mundiales y un manual con ejemplos. Además, cada liga agrega las suyas, y si juegas ahí las cumples. Las Notas Nacionales son las reglas de la liga mexicana.',
 'Imagina que recorres la historia del mundo: primero animales y plantas, luego minas y químicos, luego telas y metales, y al final máquinas y juguetes. Así va la tarifa.',
 'Relaciona: 61 y 62, tu clóset. 72 al 83, la ferretería. 84, la cocina y la compu. 85, todo lo que cargas. 94, la sala de tu casa.',
 '{dondeo}',
@@ -184,5 +184,15 @@ m12:[
 'Es como firmar que un trabajo es tuyo. La hoja puede ser cualquiera. Los datos van completos y tienen que ser ciertos.',
 'No firmas de recibido antes de abrir la caja. Aquí tampoco firmas el origen antes de revisar la regla.',
 'Piensa en tres recipientes, de chico a grande: un año de envíos, cuatro de vida, cinco de archivo.',
-'Es como verificar un chisme: ¿quién lo vio?, ¿dónde?, ¿quién lo firma? Si nadie contesta, no lo repitas.']
+'Es como verificar un chisme: ¿quién lo vio?, ¿dónde?, ¿quién lo firma? Si nadie contesta, no lo repitas.'],
+m13:[
+'Es como el boleto del cine. Hay un precio en la pared, pero también precio de estudiante, de miércoles y de vecino. Nadie hace trampa: cada quien enseña por qué le toca.',
+'Lee un decreto como un cupón: hasta cuándo vale, para qué productos y qué condiciones tiene. Si venció ayer, hoy pagas completo, aunque lo tengas en la mano.',
+'La tienda de telas le da mejor precio a quien cose para vender, no a quien compra para revender. PROSEC es la lista de ese precio. Regla Octava es pedir permiso por algo que no está en la lista.',
+'Es como el pase de visitante de un edificio: entras sin pagar la renta porque vas a salir. Lo que trajiste sale contigo, aunque ya armado.',
+'Un libro de la biblioteca: te lo prestan por un tiempo. Lo devuelves, o avisas y lo pagas para quedártelo. Si no haces nada, hay multa.',
+'Es como el descuento de una tienda solo para vecinos de la colonia. Te registras, compras más barato y lo usas ahí. No es para llevarlo a vender a otra ciudad.',
+'Cuando vas al doctor, te pregunta qué te duele, desde cuándo y dónde. Con esas respuestas sabe a qué especialista mandarte. Aquí son cuatro preguntas.',
+'Una membresía del súper conviene si compras mucho. Si vas dos veces al año, pagas más de cuota que lo que ahorras. Y si no cumples las reglas, te la quitan.',
+'Nadie receta sin preguntar. Lo que le sirvió a tu primo puede no servirte a ti, aunque los dos importen.']
 };
