@@ -504,7 +504,7 @@ window.CURSO_MX = [
 { id:'m15', place:'Querétaro', por:'Tiene muchas fábricas y su propia aduana, lejos del mar y de la frontera. Aquí el trabajo pasa por la computadora: ves qué sistema se usa en cada paso.', title:'Trámites y sistemas de la aduana', level:'Avanzado', goal:'Saber en qué sistema se hace cada paso y qué número o archivo te devuelve.',
   guide:[
     ['Qué se hace en cada lugar','En la Ventanilla Única (VUCEM) van los permisos, los datos de la factura, los documentos digitalizados y la manifestación de valor. El pedimento va al sistema de la aduana, que muchos llaman SAAI. El cruce se avisa en el portal de la ANAM.'],
-    ['Dónde se consulta','SNICE y SIICEX son para leer: aranceles, permisos, cupos y programas. SOIA es para ver cómo va un pedimento. Si algo no coincide, vale lo que dice el Diario Oficial.'],
+    ['Dónde se consulta','SNICE es para leer: aranceles, permisos, cupos y programas. SOIA es para ver cómo va un pedimento. Si algo no coincide, vale lo que dice el Diario Oficial.'],
     ['Qué está cambiando','La ventanilla se muda por partes a un portal nuevo, la VUTCE. El Aviso de Cruce toma el lugar del DODA. La manifestación de valor electrónica es obligatoria en importación definitiva desde el 15 de enero de 2027.'],
     ['Cuida tu firma','Lo que se firma con tu e.firma cuenta como firmado por ti. No prestes el archivo ni la contraseña, guarda una copia segura y revisa cuándo vence. Si crees que alguien la tiene, revócala en el SAT y saca otra.']],
   terms:[
