@@ -177,3 +177,9 @@ body.aterriza :is(.hero .ht,.hero .lt,.hero .ev-av,.hero .mq-b,#top,#tabs){anima
 .mq-g.sel{grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center;padding:10px 10px 10px 16px;border-radius:24px}.mq-g.sel>:not(em){grid-column:1}.mq-g.sel em{grid-column:2;grid-row:1/span 3;font-style:normal;font-weight:800;font-size:16px;line-height:44px;height:44px;padding:0 18px;border-radius:22px;background:#FFC21F;color:#1E2026}
 .evm .mq-a,.mq.sin .mq-a{display:none}
 .mq-g.sel b{line-height:19px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.mq-g.sel>small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:360px){.mq-g.sel>small{display:none}.mq-g.sel em{padding:0 14px}}
+
+/* Pasos para ponerla en el inicio */
+.partes.pasos li{align-items:center}.partes.pasos p{color:var(--ink)}.partes.pasos .ic svg{width:26px;height:26px}.partes.pasos .ic:has(img){background:none}.partes.pasos .ic>b{font-size:20px}
+
+/* La tarjeta cuando vas de visita */
+.hero .ht.vis>:not(.hnico,.htv){display:none}.htv{display:grid;gap:2px}.htv>p:first-child{color:var(--mut);font-weight:700;font-size:15px;line-height:20px;padding-right:72px}.htv h2{font-size:24px;line-height:28px}.htl{display:flex;gap:8px;align-items:center;margin-top:6px;color:var(--mut);font-weight:600;font-size:15px;line-height:20px}.htl svg{width:20px;height:20px;flex:none}@media(max-height:640px){.htv h2{font-size:21px;line-height:25px}}

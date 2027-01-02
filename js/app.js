@@ -538,6 +538,7 @@ const jump = (ui) => start({ q: exam([...Array(ui).keys()], 15), exam: true, xp:
 
 /* ---------- cuenta: el avance también vive en la nube ---------- */
 const SESION = 'nico:sesion2';
+const INVITADO = 'nico:sin', sinCuenta = () => !yo && !DEV && lee(INVITADO) === '1' && !lee(SESION); // está probando sin cuenta: su avance vive solo en este teléfono
 const DUENO = 'nico:uid'; // de qué cuenta es el avance de este teléfono
 // Grupos, torneo y salones están escondidos (pedido de Josh, ene 2027). No se borró nada: para verlos, localStorage 'nico:grupos' = '1' o regresa true aquí
 const GRUPOS = () => lee('nico:grupos') === '1';
@@ -579,13 +580,14 @@ const cargaNube = () => nubeLista ||= new Promise((ok, mal) => { if (window.Nube
 const sinc = async () => {
   clearTimeout(reloj); if (!yo || DEV) return; if (ocupada) return ocupada.then(sinc);
   const uid = yo.uid, otra = lee(DUENO) && lee(DUENO) !== uid; // el avance de aquí es de otra cuenta: no se mezcla
+  const mio = () => lee(DUENO) ? real() : { ...real(), t: 1, perfil: S.perfil && { ...S.perfil, t: -1 } }; // probó sin cuenta y ya tenía una: se suma lo que hizo, pero su apodo y ajustes de antes mandan
   estado = 'Guardando…'; pinta();
   ocupada = (async () => {
     try {
-      const N = await cargaNube(), antes = JSON.stringify(S), j = await N.sincroniza(n => unir(otra ? null : real(), n) || fresh());
+      const N = await cargaNube(), antes = JSON.stringify(S), j = await N.sincroniza(n => unir(otra ? null : mio(), n) || fresh());
       if (!yo || yo.uid !== uid) return;
       const cambio = antes !== JSON.stringify(j);
-      load(otra ? j : unir(real(), j)); guarda(); pon(DUENO, uid); ultNube = Date.now(); estado = 'Guardado en tu cuenta.';
+      load(otra ? j : unir(mio(), j)); guarda(); pon(DUENO, uid); pon(INVITADO); ultNube = Date.now(); estado = 'Guardado en tu cuenta.';
       if (cambio && stage.hidden && $('#sheet').hidden && !document.activeElement?.matches('input,textarea,select')) render(); else pinta();
     } catch (e) { estado = navigator.onLine ? 'No se pudo guardar en tu cuenta. Tu avance sigue en este teléfono.' : 'Sin internet. Se guardará en tu cuenta cuando vuelva.'; pinta(); throw e; }
   })();
@@ -622,12 +624,13 @@ const pinta = () => {
 };
 // Si ya había sesión en este teléfono, la recupera sin estorbar el arranque (también sin internet).
 const recupera = () => { if (lee(SESION)) cargaNube().then(N => N.alCambiar(u => { const era = yo?.uid; yo = u; if (!u) { if (lee(SESION)) { pon(SESION); if (!R) puerta(); } } else if (era !== u.uid && !ocupada) sinc(); })).catch(() => {}); };
-// Entrada: sin cuenta no se pasa. Solo si Google falla por algo técnico se puede seguir por esta vez.
+// Entrada. En un teléfono nuevo se puede empezar sin cuenta; se pide al terminar la primera lección (pideCuenta). Si aquí ya hubo una cuenta, hay que entrar: el avance guardado es de alguien. Si Google falla por algo técnico se puede seguir por esta vez.
 const puerta = () => {
-  trabada = false; closeSheet(); tapa();
-  stage.innerHTML = `<div class="bar"></div><div class="body"><div class="hola"><div class="cielo">${bot('saluda')}</div><h1>Hola, soy Nico</h1><p>Te enseño comercio exterior desde cero, con lecciones cortas. Entra para guardar tu avance y hacer tu perfil.</p></div></div><div class="foot"><div><button class="btn" id="pg">Entrar con Google</button><p class="mut" id="pm" role="status"></p><a class="liga" href="aviso.html">Qué datos guardamos</a></div></div>`;
+  trabada = false; closeSheet(); tapa(); const nuevo = !lee(DUENO) && !S.xp;
+  stage.innerHTML = `<div class="bar"></div><div class="body"><div class="hola"><div class="cielo">${bot('saluda')}</div><h1>Hola, soy Nico</h1><p>Te enseño comercio exterior desde cero, con lecciones cortas. ${nuevo ? 'La primera dura unos cinco minutos.' : 'Entra para guardar tu avance y hacer tu perfil.'}</p></div></div><div class="foot"><div>${nuevo ? '<button class="btn" id="pn">Empezar</button><button class="btn sec" id="pg">Ya tengo cuenta</button>' : '<button class="btn" id="pg">Entrar con Google</button>'}<p class="mut" id="pm" role="status"></p><a class="liga" href="aviso.html">Qué datos guardamos</a></div></div>`;
   const pasa = () => { if (S.intro) { abierta = null; tab = 'ruta'; quit(); window.scrollTo(0, 0); } else bienvenida(); };
-  $('#pg').onclick = async () => { const b = $('#pg'); b.disabled = true; const ok = await entrar(t => { if ($('#pm')) $('#pm').textContent = t; }); if (ok) return pasa(); b.disabled = false; if (trabada && !$('#pi')) { $('#pm').insertAdjacentHTML('afterend', '<button class="btn sec" id="pi">Seguir sin cuenta por ahora</button>'); $('#pi').onclick = pasa; } };
+  if ($('#pn')) $('#pn').onclick = () => { pon(INVITADO, '1'); pasa(); };
+  $('#pg').onclick = async () => { const b = $('#pg'); b.disabled = true; const ok = await entrar(t => { if ($('#pm')) $('#pm').textContent = t; }); if (ok) return pasa(); b.disabled = false; if (trabada && !$('#pi') && !$('#pn')) { $('#pm').insertAdjacentHTML('afterend', '<button class="btn sec" id="pi">Seguir sin cuenta por ahora</button>'); $('#pi').onclick = pasa; } };
 };
 // lo que tapa toda la pantalla lleva el color del fondo también en la barra del teléfono, no el de la pestaña de atrás
 const barra = () => { document.documentElement.style.backgroundColor = document.body.style.backgroundColor = ''; const m = document.querySelector('meta[name=theme-color]'); if (m) { const n = m.cloneNode(); n.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); m.replaceWith(n); } };
@@ -651,7 +654,7 @@ const toda = (u) => CLASES[u.id] ? `<details class="relee"><summary>Volver a lee
 const guide = (ui) => { const u = CURSO[ui]; sheet(es() ? `<div><p class="mut">Apuntes</p><h2>${esc(u.title)}</h2></div>` + u.guide.map(g => `<section><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p></section>`).join('') + toda(u) + '<button class="btn" id="ok">Listo</button>' : `<div><p class="mut">Apuntes. Primero léelo en inglés.</p><h2>${esc(u.en)}</h2></div>` + u.guide.map(g => `<section><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p><div class="hear">${sayBtn(g[1])}<details><summary>Ver en español</summary><p>${esc(g[2])}</p></details></div></section>`).join('') + toda(u) + '<button class="btn" id="ok">Listo</button>'); $('#ok').onclick = closeSheet; PLAN.lee(ui); };
 const PARTES = [['ruta', 'Ruta', 'Tus lecciones en orden. Cada unidad tiene siete y termina con un examen.'], ['repaso', 'Repaso', 'Lo que ya viste regresa antes de que se te olvide.'], ['casos', 'Casos', 'Práctica libre: clasifica productos y calcula lo que se paga.'], ['palabras', 'Consulta', 'Los conceptos del curso con buscador. En México, también el mapa de la tarifa.'], ['yo', 'Perfil', 'Tu racha, tus logros, tu cuenta y ajustes.']];
 const partes = () => `<ul class="partes">${PARTES.map(p => `<li><span class="ic">${ic[p[0]]}</span><div><b>${p[1]}</b><p>${p[2]}</p></div></li>`).join('')}</ul>`;
-const ayuda = () => { sheet(`<div><h2>Cómo se usa Nico</h2><p>Haz una lección al día. Con eso avanzas y mantienes tu racha.</p></div>${partes()}<section><h3>La ciudad y el planeta</h3><p>En la ciudad, arrastra con un dedo; con dos te acercas y la giras. El botón del mundo te lleva al planeta: gíralo, acércate con dos dedos y toca Entrar en la parada que quieras.</p></section><section><h3>Tu camión</h3><p>Avanza una estación con cada lección que terminas y viaja a otra ciudad cuando pasas el examen. Mantenlo presionado para abrir su taller, o entra desde Perfil. Las piezas se ganan con lecciones, exámenes, racha y práctica en Casos.</p></section><section><h3>El tanque de diésel</h3><p>Tienes ${TANQUE.LLENO} litros al día y cada lección nueva gasta uno. Cada día amanece lleno. Repasar, practicar, los exámenes y la primera parada de cada curso no gastan.</p></section><section><h3>Si te equivocas</h3><p>Lo corriges ahí mismo y no pierdes nada. Ese tema regresa en Repaso. Solo el examen es de un intento por pregunta, y lo puedes repetir.</p></section><section><h3>Si ya sabes un tema</h3><p>Toca "Saltar aquí" en una unidad más adelante y haz su examen de entrada.</p></section><section><h3>Atajos</h3><p>Mantén presionado cualquier botón del menú de abajo para ir directo a lo que buscas.</p></section><button class="btn sec" id="to">Ver el recorrido</button><button class="btn sec" id="tn">Ver lo nuevo</button><section><h3>¿Por qué Nico?</h3><p>Por el NICO, el Número de Identificación Comercial. Son los dos dígitos que van después de la fracción arancelaria.</p></section><button class="btn" id="ok">Entendido</button>`); $('#ok').onclick = closeSheet; $('#to').onclick = () => recorrido(); $('#tn').onclick = novedades; };
+const ayuda = () => { sheet(`<div><h2>Cómo se usa Nico</h2><p>Haz una lección al día. Con eso avanzas y mantienes tu racha.</p></div>${partes()}<section><h3>La ciudad y el planeta</h3><p>En la ciudad, arrastra con un dedo; con dos te acercas y la giras. El botón del mundo te lleva al planeta: gíralo, acércate con dos dedos y toca Entrar en la parada que quieras.</p></section><section><h3>Tu camión</h3><p>Avanza una estación con cada lección que terminas y viaja a otra ciudad cuando pasas el examen. Mantenlo presionado para abrir su taller, o entra desde Perfil. Las piezas se ganan con lecciones, exámenes, racha y práctica en Casos.</p></section><section><h3>El tanque de diésel</h3><p>Tienes ${TANQUE.LLENO} litros al día y cada lección nueva gasta uno. Cada día amanece lleno. Repasar, practicar, los exámenes y la primera parada de cada curso no gastan.</p></section><section><h3>Si te equivocas</h3><p>Lo corriges ahí mismo y no pierdes nada. Ese tema regresa en Repaso. Solo el examen es de un intento por pregunta, y lo puedes repetir.</p></section><section><h3>Si ya sabes un tema</h3><p>Toca "Saltar aquí" en una unidad más adelante y haz su examen de entrada.</p></section><section><h3>Atajos</h3><p>Mantén presionado cualquier botón del menú de abajo para ir directo a lo que buscas.</p></section><button class="btn sec" id="to">Ver el recorrido</button><button class="btn sec" id="tn">Ver lo nuevo</button>${enInicio() ? '' : '<button class="btn sec" id="ti">Poner a Nico en mi inicio</button>'}<section><h3>¿Por qué Nico?</h3><p>Por el NICO, el Número de Identificación Comercial. Son los dos dígitos que van después de la fracción arancelaria.</p></section><button class="btn" id="ok">Entendido</button>`); $('#ok').onclick = closeSheet; $('#to').onclick = () => recorrido(); $('#tn').onclick = novedades; if ($('#ti')) $('#ti').onclick = instala; };
 const hechas = (c) => { const L = CURSOS[c].units; return [L.reduce((n, u) => n + [0, 1, 2, 3, 4, 5, 6].filter(i => S.done[u.id + '-' + i]).length, 0), L.length * 7]; };
 const cursoCard = (c, on, guia) => { const [a, b] = hechas(c); return `<button class="curso ${on ? 'on' : ''}" data-c="${c}" aria-pressed="${!!on}">${flag[c]}<span>${guia && c === 'mx' ? '<u>Empieza aquí</u>' : ''}<b>${CURSOS[c].n}</b><strong>${CURSOS[c].sub}</strong><small>${CURSOS[c].d}</small>${a ? `<em>${a} de ${b} lecciones</em>` : ''}</span></button>`; };
 const elegir = () => { $('#cu').classList.add('abierto'); sheet(`<div><h2>Elige tu curso</h2><p>Puedes cambiar cuando quieras. Tu avance en cada uno se guarda aparte.</p></div><div class="opts">${CLAVES.map(c => cursoCard(c, S.curso === c)).join('')}</div>`); $$('#sheet .curso').forEach(b => b.onclick = () => { usar(b.dataset.c); abierta = null; save(); closeSheet(); tab = 'ruta'; render(true); }); };
@@ -929,7 +932,30 @@ setInterval(() => { if (yo && S.cod && !document.hidden && stage.hidden) traeAmi
 /* ---------- avisos: la racha, una vez al día y solo si no has practicado, y los mensajes y retos (js/timbre.js) ---------- */
 const AVISO = 'nico:aviso', avisoYa = () => { try { return JSON.parse(lee(AVISO)); } catch { return null; } }, horaT = (m) => `${(m / 60 | 0) % 12 || 12}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'a. m.' : 'p. m.'}`;
 // Se ofrece solo dos veces: al terminar la primera lección y, si dijo que no, al llegar a 3 días de racha
+// Lo que se ofrece al terminar una lección, una cosa a la vez: primero guardar el avance, luego ponerla en el inicio, luego los avisos
+const enInicio = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, esIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let instalador = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalador = e; }); addEventListener('appinstalled', () => { instalador = null; });
+const libreS = () => stage.hidden && $('#sheet').hidden && !$('#tour') && !$('#premio') && !R;
+const totalL = () => CLAVES.reduce((n, c) => n + hechas(c)[0], 0);
+const pideCuenta = () => {
+  const n = totalL(), de = +(lee('nico:pideC') || 0); if (!n || !lee('nico:tour') || (de && n - de < 3)) return;
+  setTimeout(() => {
+    if (!libreS() || !sinCuenta()) return; pon('nico:pideC', String(n));
+    sheet(`<div class="dice"><div><h2>Guarda tu avance</h2><p>Ya llevas ${n === 1 ? 'tu primera lección' : `${n} lecciones`} y ${S.xp} puntos, pero solo en este teléfono.</p></div>${D.cara('wow')}</div><ul class="tqb"><li><b>No lo pierdes</b><span>Aunque borres el navegador o cambies de teléfono.</span></li><li><b>Agregas amigos</b><span>Y compites con ellos cada semana.</span></li></ul><p class="mut" role="status" id="pcm"></p><button class="btn" id="pcs">Entrar con Google</button><button class="btn sec" id="pcn">Ahora no</button><a class="liga" href="aviso.html">Qué datos guardamos</a>`);
+    $('#pcn').onclick = closeSheet; $('#pcs').onclick = async () => { const b = $('#pcs'); b.disabled = true; const ok = await entrar(t => { if ($('#pcm')) $('#pcm').textContent = t; }); if (!ok) { b.disabled = false; return; } closeSheet(); render(); setTimeout(ofrece, 900); };
+  }, 500);
+};
+const COMPIOS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>', MASIOS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+const instala = () => {
+  const ios = esIOS(), dentroDe = /Instagram|FBAN|FBAV|TikTok|musical_ly|Line\//.test(navigator.userAgent), paso = (i, t) => `<li><span class="ic">${i}</span><div><p>${t}</p></div></li>`, num = (n) => `<b>${n}</b>`, icono = '<img src="icons/icon-192.png" alt="" width="48" height="48" style="border-radius:12px;display:block">';
+  const pasos = dentroDe ? paso(num(1), 'Abre este enlace en Safari o Chrome. Desde aquí no se puede.') : ios ? paso(COMPIOS, 'Toca <b>Compartir</b>. Si no lo ves, toca primero los tres puntos.') + paso(MASIOS, 'Baja y toca <b>Agregar a inicio</b>.') + paso(icono, 'Abre Nico desde su ícono y entra con la misma cuenta. Ahí está tu avance.') : instalador ? '' : paso(num(1), 'Abre el menú del navegador, el de los tres puntos.') + paso(num(2), 'Toca <b>Instalar app</b> o <b>Agregar a pantalla principal</b>.') + paso(icono, 'Abre Nico desde su ícono.');
+  sheet(`<div class="dice"><div><h2>Pon a Nico en tu inicio</h2><p>Se abre a pantalla completa, como cualquier app, y te puede avisar para cuidar tu racha.</p></div>${D.cara('ok')}</div>${pasos ? `<ul class="partes pasos">${pasos}</ul>` : ''}${instalador && !ios ? '<button class="btn" id="isi">Agregar a mi inicio</button><button class="btn sec" id="ino">Ahora no</button>' : '<button class="btn" id="ino">Entendido</button>'}`);
+  $('#ino').onclick = closeSheet; if ($('#isi')) $('#isi').onclick = async () => { const p = instalador; instalador = null; closeSheet(); try { await p.prompt(); } catch {} };
+};
 const ofrece = () => {
+  if (sinCuenta()) return pideCuenta();
+  const nI = +(lee('nico:inst') || 0); if (yo && lee('nico:tour') && !enInicio() && nI < 2 && totalL() >= (nI ? 8 : 1) && (esIOS() || (instalador && (avisoYa() || S.sugA)))) return void setTimeout(() => { if (!libreS()) return; pon('nico:inst', String(nI + 1)); instala(); }, 500);
+  if (esIOS() && !enInicio()) return; // en iPhone los avisos solo llegan desde el ícono
   if (!lee('nico:tour') || avisoYa() || !yo || (S.sugA || 0) >= (S.streak >= 3 ? 2 : 1)) return;
   const puede = 'Notification' in window && 'PushManager' in window, ios = /iP(hone|ad|od)/.test(navigator.userAgent);
   if (puede ? Notification.permission === 'denied' : !ios) return;
@@ -1015,6 +1041,16 @@ const recordar = () => {
   const pone = () => { const v = $('#rh').value, d = key().replace(/-/g, ''), f = `avisos/${v}.ics`, fin = v.slice(0, 2) + n2(+v.slice(2) + 10); $('#ra').href = ios ? f : 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: 'Practica con Nico', dates: `${d}T${v}00/${d}T${fin}00`, recur: 'RRULE:FREQ=DAILY', details: 'Una lección dura unos cinco minutos. https://lilghost99.github.io/nico/' }); if (!ios) { $('#ra').target = '_blank'; $('#ra').rel = 'noopener'; $('#rb').href = f; } };
   pone(); $('#rh').onchange = pone;
 };
+
+const saltar = (ui) => { sheet(`<h2>¿Ya te sabes lo anterior?</h2><p>Haz un examen de 15 preguntas sobre todo lo que va antes de "${esc(CURSO[ui].title)}". Con 80% te abro el paso.</p><button class="btn" id="jy">Hacer el examen</button><button class="link" id="jn">Mejor voy en orden</button>`); $('#jy').onclick = () => { closeSheet(); jump(ui); }; $('#jn').onclick = closeSheet; };
+/* De visita en otra ciudad, la tarjeta de Ruta habla de esa parada. Lo tuyo no se borra: queda escondido abajo y vuelve al salir */
+const tarjetaVisita = () => {
+  const t = $('.hero .ht'); if (!t) return; const i = PLANETA.visita, v = $('.htv', t); if ((v ? +v.dataset.i : -1) === i) return; v?.remove(); t.classList.toggle('vis', i >= 0); if (i < 0) return A.go(t, [{ opacity: .3 }, { opacity: 1 }], { duration: 260 });
+  const u = CURSO[i], ab = open(i), n = STOPS.findIndex((_, k) => !S.done[lid(i, k)]), hay = STOPS.filter((_, k) => S.done[lid(i, k)]).length, ant = CURSO[i - 1];
+  t.insertAdjacentHTML('beforeend', `<div class="htv" data-i="${i}"><p>De visita. Parada ${i + 1} de ${CURSO.length}, ${esc(u.place)}</p><h2>${esc(u.title)}</h2>${ab ? `<div class="hpas" role="img" aria-label="${hay} de 7 lecciones hechas">${STOPS.map((_, k) => `<i class="${S.done[lid(i, k)] ? 'on' : k === n ? 'va' : ''}"></i>`).join('')}</div>` : `<p class="htl">${ic.candado}<span>Se abre al pasar el examen de ${esc(ant.place)}.</span></p>`}<button class="btn hbtn" id="cv"><span>${ab ? n < 0 ? 'Repetir' : hay ? 'Continuar' : 'Empezar' : 'Ya me lo sé'}: <b>${ab ? parada(i, n < 0 ? 6 : n)[1] : 'Saltar aquí'}</b></span>${ic.ir}</button></div>`);
+  $('#cv').onclick = () => ab ? play(i, n < 0 ? 6 : n) : saltar(i); A.go(t, [{ opacity: .3 }, { opacity: 1 }], { duration: 260 });
+};
+for (const e of ['dentro', 'lejos', 'arma']) PLANETA.al(e, tarjetaVisita);
 
 /* ---------- novedades ---------- */
 const NOV = '51'; let pideNov = false;
@@ -1231,7 +1267,7 @@ const wire = {
     $$('.uni').forEach(d => $('summary', d).onclick = e => { e.preventDefault(); const o = !d.classList.contains('abre'); $$('.uni.abre').forEach(x => { if (x !== d) A.pliega(x, false); }); A.pliega(d, o); abierta = o ? +d.dataset.u : -1; });
     $$('[data-play]').forEach(b => b.onclick = () => play(...b.dataset.play.split(',').map(Number)));
     $$('[data-guide]').forEach(b => b.onclick = () => guide(+b.dataset.guide));
-    $$('[data-jump]').forEach(b => b.onclick = () => { const ui = +b.dataset.jump; sheet(`<h2>¿Ya te sabes lo anterior?</h2><p>Haz un examen de 15 preguntas sobre todo lo que va antes de "${esc(CURSO[ui].title)}". Con 80% te abro el paso.</p><button class="btn" id="jy">Hacer el examen</button><button class="link" id="jn">Mejor voy en orden</button>`); $('#jy').onclick = () => { closeSheet(); jump(ui); }; $('#jn').onclick = closeSheet; });
+    $$('[data-jump]').forEach(b => b.onclick = () => saltar(+b.dataset.jump));
   },
   repaso() {
     const seen = Object.keys(S.words).filter(i => byId[i]);
@@ -1382,7 +1418,7 @@ PLANETA.al('arma', () => { let n = 0; const ya = () => {
   pideNov = false; novedades();
 }; setTimeout(ya, 1500); });
 render();
-if (!lee(SESION)) puerta(); else if (!S.intro) bienvenida();
+if (!lee(SESION) && !sinCuenta()) puerta(); else if (!S.intro) bienvenida();
 recupera();
 /* ---------- precarga: se quita el loader cuando ya está todo listo ---------- */
 (async () => {
