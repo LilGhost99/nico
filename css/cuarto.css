@@ -27,3 +27,5 @@ body.cuarto::after{opacity:0}
 @media(max-height:480px){.cua.sin .cua-l{grid-template-columns:repeat(5,1fr)}}
 /* mudo: el objeto se explica solo; el botón queda para teclado y lectores de pantalla */
 .cua:not(.sin) .mudo:not(:focus-visible){opacity:0;pointer-events:none}
+/* la foto ya está en la pared: arriba solo sale cuando no hay cuarto */
+.cua:not(.sin) #ed{display:none}.cua:not(.sin) .cua-q>div{padding-left:8px}#edn{position:relative;display:flex;align-items:center;gap:6px;max-width:100%;font:inherit;letter-spacing:inherit}#edn::before{content:"";position:absolute;inset:-12px -8px}#edn span{overflow:hidden;text-overflow:ellipsis}#edn svg{width:16px;height:16px;flex:none;color:var(--mut)}

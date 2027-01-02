@@ -1322,7 +1322,7 @@ const wire = {
   yo() {
     avisoChat(); const a = (v) => { vistaYo = v; render(true); if (!A.calm.matches) A.go($('#view'), [{ opacity: 0, transform: `translateX(${v === 'yo' ? -20 : 20}px)` }, { opacity: 1, transform: 'none' }], { duration: 220 }); };
     if ($('#yov')) $('#yov').onclick = () => a('yo');
-    if (vistaYo === 'yo') { $('#ed').onclick = editar; $('#segam').onclick = () => a('amigos'); $('#cuaj').onclick = () => a('ajustes'); return CUARTO.conecta(miCuarto()); }
+    if (vistaYo === 'yo') { $('#ed').onclick = $('#edn').onclick = editar; $('#segam').onclick = () => a('amigos'); $('#cuaj').onclick = () => a('ajustes'); return CUARTO.conecta(miCuarto()); }
     if (vistaYo === 'amigos') { pintaAmigos(); grupos(); if (GRUPOS()) SALON.pinta(); return void traeAmigos().then(() => { pintaAmigos(); pintaGrupos(); }); }
     $('#ver').onclick = tocaVersion; pinta(); $('#rc').onclick = () => avisar(); $('#ay').onclick = ayuda; $('#ot').onclick = bienvenida; TANQUE.conecta();
     $('#goal').onchange = e => { S.goal = +e.target.value; save(); top(); };
