@@ -1,0 +1,23 @@
+name: Tarifa y dólar
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: datos
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: |
+          set +e
+          for h in sidof.segob.gob.mx; do F=$(TZ=America/Mexico_City date +%d-%m-%Y); for u in "indicadores/" "indicadores/$F" "indicadores/158/01-12-2026/$F"; do echo "== $u"; curl -sS -m 40 -w '\n%{http_code}\n' "https://$h/dof/sidof/$u" | head -c 1800; done; done
+          curl -sS -m 60 -o p.html -w '%{http_code}\n' https://www.snice.gob.mx/cs/avi/snice/ligie.info22.html; grep -oE '[^"]*SNICE_DOCS[^"]*' p.html | sort -u | head -40
+          curl -sS -m 120 -o t.xlsx -w '%{http_code} %{size_download}\n' "https://www.snice.gob.mx/~oracle/SNICE_DOCS/FRACCIONESARANCELARIAS-LIGIE_20261014-20261014.xlsx"; file t.xlsx
+          pip -q install openpyxl; python3 - <<'P'
+          import openpyxl
+          w=openpyxl.load_workbook('t.xlsx',read_only=True)
+          for s in w:
+              R=list(s.iter_rows(values_only=True)); print('##',s.title,len(R))
+              for r in R[:45]+R[3000:3012]+R[-6:]: print(r)
+          P
