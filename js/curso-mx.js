@@ -464,6 +464,43 @@ window.CURSO_MX = [
     ['¿Y para las piezas de las lámparas que vende en México?','PROSEC, si sus piezas están en la lista',['IMMEX, sin límite de tiempo','Ninguno, todo entra gratis','PACIC, porque son básicas'],'PROSEC no pide exportar. Pide fabricar aquí lo que marca su sector.'],
     ['Ya tiene PROSEC. Una pieza no está en la lista y en México no alcanza. ¿Qué puede pedir?','Un permiso de Regla Octava',['Una prórroga','Un Incoterm','Un registro de Chetumal'],'Lo da la Secretaría de Economía antes de importar. Solo sirve para producir.'],
     ['Cambia de plan: hará 50 lámparas y no exportará. ¿Le conviene IMMEX?','No, le pide exportar',['Sí, siempre conviene','Sí, no pide nada a cambio','Solo si vende en línea'],'Pide vender afuera más de 500,000 dólares al año o al menos 10% de lo que factura, y dar reportes.']]] },
+{ id:'m14', place:'Monterrey', por:'Una ciudad con mucha industria que le vende a otros países. Aquí acuerdas cómo se paga, quién corre el riesgo y de dónde sale el dinero.', title:'Cómo se paga y se financia', level:'Avanzado', goal:'Elegir cómo pagar o cobrar sin perder el dinero ni la mercancía.',
+  guide:[
+    ['El problema','El vendedor no quiere mandar sin cobrar. El comprador no quiere pagar sin recibir. Cada forma de pago reparte ese riesgo de otra manera.'],
+    ['De más a menos segura, si vendes','Pago anticipado, carta de crédito, cobranza documentaria y cuenta abierta. Si compras, léela al revés.'],
+    ['Los bancos ven papeles','En una carta de crédito, el banco paga si los papeles cumplen, aunque la mercancía salga mala. Por eso el comprador puede pedir también un certificado de calidad.'],
+    ['Vender a plazo trae tres problemas','Que no te paguen: seguro de crédito. Que necesites el dinero antes: factoraje. Que cambie el dólar: cobertura cambiaria.']],
+  terms:[
+    ['Pago anticipado','forma de pago en la que pagas antes de que te manden la carga','El riesgo es del comprador: ya pagó y todavía no tiene nada.','Pedir [pago anticipado] es cobrar antes de embarcar.','cash in advance'],
+    ['Cuenta abierta','forma de pago en la que te mandan la carga y pagas después','Por ejemplo, a 30, 60 o 90 días. El riesgo es del vendedor, así que pide confianza.','Nos venden en [cuenta abierta]: la carga ya llegó y pagamos en 60 días, sin banco que responda.','open account'],
+    ['Cobranza documentaria','forma de pago en la que el banco te da los papeles si pagas o firmas','El banco es un mensajero: entrega y cobra, pero no promete pagar por nadie.','En la [cobranza documentaria] el banco te da los papeles cuando pagas, pero no responde por ti.','documentary collection'],
+    ['Carta de crédito','promesa de un banco de pagar si los papeles cumplen lo pedido','La pide el comprador y la cobra el vendedor. El banco revisa papeles, no mercancía.','El banco abrió una [carta de crédito]: le pagará a la fábrica si los papeles cumplen.','letter of credit'],
+    ['Banco emisor','banco que abre la carta de crédito a petición del comprador','Si los papeles cumplen, tiene que pagar, aunque el comprador ya no quiera.','El [banco emisor] abrió la carta que pidió el comprador.','issuing bank'],
+    ['Confirmación','promesa de un segundo banco de pagar también la carta de crédito','Casi siempre es un banco del país del vendedor. Sirve si no confías en el otro banco o en su país.','Pedimos la [confirmación] para que un segundo banco también prometa pagar la carta.','confirmation'],
+    ['Discrepancia','dato de los papeles que no coincide con lo que pide la carta','Puede ser una fecha, un nombre o una cantidad. Por una sola, el banco puede negarse a pagar.','El banco encontró una [discrepancia]: la carta pide 1,000 piezas y la factura dice 900.','discrepancy'],
+    ['Transferencia SWIFT','envío de dinero a otro país con una orden de banco a banco','SWIFT es la red de mensajes. No guarda ni mueve dinero: eso lo hacen los bancos.','La [transferencia SWIFT] se regresó porque el número de cuenta iba mal.','SWIFT wire transfer'],
+    ['Riesgo cambiario','posibilidad de perder porque el dólar cambia antes de pagar o cobrar','Si debes dólares y el dólar sube, pagas más pesos. Si te los deben y baja, recibes menos.','El dólar puede subir antes de que paguemos: tenemos [riesgo cambiario].','exchange rate risk'],
+    ['Cobertura cambiaria','trato que fija o limita desde hoy el precio del dólar','Con un forward quedas obligado a ese precio. Con una opción pagas una prima y decides si la usas.','Con la [cobertura cambiaria] ya sabemos cuántos pesos nos costará el pedido, como máximo.','currency hedge'],
+    ['Factoraje','venta de tus facturas por cobrar para tener el dinero antes','Recibes un poco menos de lo que dice la factura. Sin recurso, si no pagan, ya no es tu problema. Con recurso, respondes tú.','Vendimos la factura en [factoraje] y no esperamos los 60 días.','factoring'],
+    ['Seguro de crédito','póliza que cubre parte de la pérdida si tu cliente no te paga','No cubre golpes ni robos de la carga. Para eso está el seguro de transporte.','El cliente quebró y la póliza de [seguro de crédito] nos pagó una parte.','trade credit insurance']],
+  fix:[
+    ['En una cobranza D/P, el banco entrega los papeles cuando el comprador ___.','paga',['firma','embarca','reclama'],'D/P es documentos contra pago. En D/A, documentos contra aceptación, basta con firmar que pagará en una fecha.'],
+    ['Casi todas las cartas de crédito siguen las reglas ___.','UCP 600',['URC 522','Incoterms 2020','NOM 050'],'Las publica la Cámara de Comercio Internacional, la ICC. Las URC 522 son para cobranzas.'],
+    ['En el arrendamiento financiero, al terminar de pagar puedes ___ la máquina por menos de lo que costó.','comprar',['asegurar','importar','clasificar'],'También puedes seguir usándola con una renta más baja, o recibir parte de lo que den por ella al venderla.'],
+    ['El banco de desarrollo dedicado a financiar el comercio exterior es ___.','Bancomext',['Nafin','Banxico','SAT'],'Nafin apoya sobre todo a micro, pequeñas y medianas empresas. Banxico es el banco central.']],
+  quiz:[
+    ['Vendiste con carta de crédito y tus papeles cumplen. El comprador dice que ya no quiere la mercancía. ¿Qué pasa con tu pago?','El banco emisor paga de todos modos',['Se detiene hasta que él acepte','Lo cubre el seguro de transporte','Lo decide la aduana de su país'],'La carta es un trato aparte de la compraventa. Es irrevocable: no se cancela sin que tú estés de acuerdo.'],
+    ['Le debes dólares a la fábrica de tus {p} y pagas en 90 días. Te preocupa que el dólar suba. ¿Qué te protege?','Un forward para comprar dólares',['Un seguro de crédito a 90 días','Un factoraje con recurso','Una cobranza documentaria D/A'],'Con el forward acuerdas hoy el precio que pagarás ese día. El seguro y el factoraje son para quien va a cobrar.'],
+    ['Vendiste a 60 días en cuenta abierta. Necesitas el dinero hoy para seguir fabricando. ¿Qué te sirve?','Vender la factura en factoraje',['Comprar una opción de dólares','Pedir una copia de la factura','Cambiar el Incoterm del pedido'],'El factoraje te adelanta el dinero de una venta que ya hiciste. Recibes un poco menos, pero hoy.'],
+    ['El contrato dice "CIF Manzanillo, Incoterms 2020". ¿Ya quedó claro cuándo y cómo se paga?','No, eso se acuerda aparte',['Sí, se paga al llegar al puerto','Sí, se paga antes de embarcar','Sí, es con carta de crédito'],'Un Incoterm reparte entrega, costos y riesgos. La fecha y la forma de pago van en el contrato.']],
+  pasos:[
+    ['Ordena la vida de una carta de crédito',['El comprador la pide','El banco emisor la abre','El vendedor embarca','El vendedor presenta los papeles','El banco los revisa y paga']],
+    ['Ordena una cobranza documentaria D/P',['El vendedor embarca','Su banco manda los papeles','El comprador paga','El comprador recibe los papeles']]],
+  caso:['El pedido de Alemania','Un taller de Monterrey hace piezas de acero. Un cliente nuevo de Alemania le pide un lote grande, en dólares, y quiere pagar 90 días después del embarque. El taller no lo conoce y paga sus gastos en pesos.',[
+    ['El cliente no acepta pagar por adelantado. ¿Qué cuida más al taller?','Carta de crédito confirmada',['Cuenta abierta a 90 días','Cobranza documentaria D/A','Cobranza documentaria D/P'],'Dos bancos prometen pagar si los papeles cumplen. En la cobranza, ningún banco promete nada.'],
+    ['¿Una carta de crédito puede pagarse 90 días después del embarque?','Sí, se pide una carta a plazo',['No, siempre se paga a la vista','Sí, pero ya no es irrevocable','No, eso es solo para cuenta abierta'],'A la vista se paga cuando el banco ve que los papeles cumplen. A plazo, en la fecha acordada.'],
+    ['La carta pide embarcar a más tardar el 10 de mayo. El conocimiento de embarque dice 12 de mayo. ¿Qué puede hacer el banco?','Negarse a pagar',['Pagar la mitad','Multar al taller','Abrir el contenedor'],'Es una discrepancia. Si ves que no llegas a la fecha, pide que cambien la carta antes de embarcar.'],
+    ['Va a cobrar dólares en 90 días. ¿Qué movimiento del dólar le haría perder?','Que baje antes de cobrar',['Que suba antes de cobrar','Que siga igual al cobrar','Que suba el día que cobra'],'Recibiría menos pesos por los mismos dólares. Puede fijar hoy el precio con un forward para venderlos.']]] },
 ];
 
 /* Taller de clasificación. o = opciones: [capítulos], [partidas], [subpartidas]; la primera es la correcta. */
@@ -521,4 +558,10 @@ window.FUENTES_MX = { fecha:'1 de enero de 2027', nota:'Es material de estudio. 
   ['PROSEC, ficha de la Secretaría de Economía','https://www.gob.mx/cms/uploads/attachment/file/30985/inf_espec_FICHA_INFORMATIVA_PROSEC_VF.pdf'],
   ['Regla Octava, ficha de la Secretaría de Economía','https://www.snice.gob.mx/~oracle/SNICE_DOCS/FICHA_INFORMATIVA_REGLA8VA-FICHA-REGLA-OCTAVA_20201209-20201209.pdf'],
   ['IMMEX: cuánto exportar y qué reportar','https://idconline.mx/comercio-exterior/2026/09/22/reporte-immex-obligaciones-vitales-ante-se-e-inegi'],
+  ['Formas de pago, guía del Departamento de Comercio de Estados Unidos (en inglés)','https://www.trade.gov/sites/default/files/2022-07/Trade_Finance_Guide_2022.pdf'],
+  ['Cartas de crédito, curso de Bancomext','https://www.bancomext.com/wp-content/uploads/2015/05/Cartas-de-Cr%C3%A9dito_G.pdf'],
+  ['Cartas de crédito y reglas UCP 600, academia de la ICC (en inglés)','https://academy.iccwbo.org/trade-finance/article/documentary-credits-rules-guidelines-terminology/'],
+  ['Reglas de cobranzas URC 522, ICC (en inglés)','https://library.iccwbo.org/content/tfb/RULES/tfb-urc522-rules.htm'],
+  ['Arrendamiento financiero: artículos 408 a 418 de la LGTOC','https://mexico.justia.com/federales/leyes/ley-general-de-titulos-y-operaciones-de-credito/titulo-segundo/capitulo-vi/'],
+  ['Factoraje: artículo 419 de la LGTOC','https://mley.mx/LGTOC/articulo/419/'],
   ['SNICE, portal de la Secretaría de Economía','https://www.snice.gob.mx/']] };
