@@ -79,7 +79,7 @@ l8:[
 'Rompiste un vidrio. Si avisas y lo pagas antes de que te busquen, ahí queda. Si entraste a robar, ya no es un vidrio: es un delito. Con la aduana pasa igual. Por montos pequeños, la ley puede dejarlo solo en multa.',
 'El árbitro no solo saca la tarjeta. Dice qué regla rompiste, eso es fundamentar, y qué jugada vio, eso es motivar. Si falta una de las dos, tienes de dónde defenderte.',
 'Es como una calificación que no te parece. Cuenta el día en que te la entregaron oficialmente, no el día del chisme. Y no basta con decir "es injusto": dices qué pregunta te calificaron mal y enseñas tu examen.',
-'Primero le reclamas al maestro. Si no te convence, vas con alguien de fuera de la escuela, que es el tribunal. Y si el tribunal tampoco respetó tus derechos, pides que la justicia federal lo revise.',
+'Puedes reclamarle primero al maestro. Si no te convence, o si prefieres saltarte ese paso, vas con alguien de fuera de la escuela, que es el tribunal. Y si el tribunal tampoco respetó tus derechos, pides que la justicia federal lo revise.',
 'La garantía es como dejar tu credencial mientras aclaran una cuenta: no es pagar, es demostrar que respondes. El acuerdo conclusivo es sentarse con alguien neutral antes de que la cuenta llegue.',
 'Sin festivos, 30 días hábiles son seis semanas: eso tienes en cada una de las dos primeras puertas. Para el amparo, tres. Y la reconsideración es como pedirle un favor al director: puede decir que no, y ese no ya no se pelea.',
 'Es como pagar la tenencia: mientras antes te pongas al corriente, menos te cuesta. Solo que aquí escoges el descuento que te toca, no los juntas. Y si hiciste trampa, pagas completo.'],
