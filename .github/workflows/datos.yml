@@ -1,31 +1,31 @@
 name: Tarifa y dólar
 on:
+  schedule:
+    - cron: '17 13,16,20 * * 1-5' # 7:17, 10:17 y 14:17 en la Ciudad de México
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
 concurrency: datos
 jobs:
   datos:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          git fetch -q origin prueba-datos && git checkout -q prueba-datos
-          curl -sSf -o /tmp/l.pdf "https://www.snice.gob.mx/~oracle/SNICE_DOCS/LIGIE-LIGIE_20261230-20261230.pdf"; pip -q install pdfplumber
-          cat > /tmp/x.py <<'P'
-          import pdfplumber,json,sys
-          from multiprocessing import Pool
-          def f(r):
-              o=[]
-              with pdfplumber.open('/tmp/l.pdf',pages=list(r)) as p:
-                  for g in p.pages:
-                      for t in g.extract_tables(): o.append([g.page_number,t])
-                      g.close()
-              return o
-          if __name__=='__main__':
-              with Pool(4) as q: R=q.map(f,[range(i,min(i+20,1316)) for i in range(1,1316,20)],chunksize=1)
-              json.dump([t for r in R for t in r],open('tablas.json','w'),ensure_ascii=False)
-          P
-          python3 /tmp/x.py; ls -la
-          git config user.name nico; git config user.email nico@users.noreply.github.com; git add tablas.json; git commit -qm tablas; git push -q origin prueba-datos
+      - run: pip -q install openpyxl==3.1.5
+      - id: lee
+        continue-on-error: true
+        run: python3 .github/datos.py
+      - name: Publicar si cambió algo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add datos; git diff --cached --quiet && echo "Sin cambios" && exit 0
+          git config user.name "Nico"; git config user.email "nico@users.noreply.github.com"
+          git commit -qm "Datos del día: dólar del DOF y tarifa"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          # lo que sube esta tarea no dispara el sitio solo: se pide aquí
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - if: steps.lee.outcome == 'failure'
+        run: exit 1
