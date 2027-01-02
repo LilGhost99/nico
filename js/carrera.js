@@ -27,7 +27,9 @@ window.CARRERA = (() => {
   const une = (a, b) => (a?.m || 0) >= (b?.m || 0) ? a || b : b;
   const pon = (t, c) => { X.S.car = { t, c, m: Date.now() }; X.save(); };
 
-  const entrada = () => { const c = yo(); return `<button class="caso ca-e" data-ca><span class="ic">${X.ic.bandera}</span><span><b>Mi carrera</b><small>${c ? `${TSU[c.t][1]}, ${ORD[c.c].toLowerCase()} cuatrimestre` : 'Tus materias del TSU y qué estudiar para cada una'}</small></span>${X.ic.ir}</button>`; };
+  // Por ahora no sale en la app: es para ofrecerla a una escuela. Se ve en modo de prueba o con localStorage 'nico:escuela' = '1'. A quien ya eligió le siguen abiertas sus unidades
+  const sale = () => { try { return X.DEV || localStorage.getItem('nico:escuela') === '1'; } catch { return false; } };
+  const entrada = () => { if (!sale()) return ''; const c = yo(); return `<button class="caso ca-e" data-ca><span class="ic">${X.ic.bandera}</span><span><b>Mi carrera</b><small>${c ? `${TSU[c.t][1]}, ${ORD[c.c].toLowerCase()} cuatrimestre` : 'Tus materias del TSU y qué estudiar para cada una'}</small></span>${X.ic.ir}</button>`; };
   const conecta = () => $$('[data-ca]').forEach(b => b.onclick = () => yo() ? ve() : elige());
   const elige = () => {
     let t = yo()?.t || '', c = yo()?.c || 0;

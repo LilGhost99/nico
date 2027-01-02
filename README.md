@@ -202,4 +202,6 @@ Piezas: las del planeta (B caja redondeada, Q caja simple, C cilindro, S bola, f
 - `js/guia.js` y `css/guia.css`: las seis reglas generales y las claves del pedimento (Anexo 22). Cada diciembre sale un Anexo 22 nuevo: coteja `TABLAS` y cambia `ED`.
 
 ## Mi carrera
+Escondida desde la versión 66: es para ofrecerla a una escuela. Se ve en modo de prueba o con `nico:escuela` = `1` (`sale` en `js/carrera.js`). Las unidades siguen para todos y a quien ya eligió le siguen abiertas las suyas.
+
 `js/carrera.js`: materias de los dos TSU (Clasificación y Logística) por cuatrimestre y las unidades de cada una. Se abre desde el selector de curso y desde Perfil, Tu curso. Para cambiar qué cubre una materia o agregar una unidad nueva, edita `MATERIAS`. Las unidades del cuatrimestre elegido quedan abiertas.
