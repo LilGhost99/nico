@@ -206,7 +206,7 @@ m13:[
 'Nadie receta sin preguntar. Lo que le sirvió a tu primo puede no servirte a ti, aunque los dos importen.']
 ,m14:[
 'Vendes un celular usado por internet a alguien de otra ciudad. Él dice: "mándalo y te deposito". Tú dices: "deposita y te lo mando". Los dos tienen razón en desconfiar. Cada forma de pago es una manera de resolver ese pleito.',
-'En la cobranza, el banco es como el repartidor que te da el paquete si le pagas: si no quieres, se va y ya. En la carta de crédito, el banco es como un tío serio que dice "si él entrega lo que prometió, yo pago".',
+'En la cobranza, el banco es como el repartidor que te da el paquete si le pagas: si no quieres, se va y ya. En la carta de crédito, el banco es como un tío serio que dice "si sus papeles están en orden, yo pago".',
 'Es como pedirle a tu tío que firme por ti en una tienda. Tú se lo pides, él promete y la tienda cobra. Si la tienda no conoce a tu tío, pide que firme también alguien de su colonia. Eso es confirmar.',
 'Es como entrar a un concierto con boleto a tu nombre. Si el boleto dice Ana y tu credencial dice Anel, el guardia puede no dejarte pasar. No le importa si te gusta la banda: compara papeles.',
 'Apartas un viaje en dólares para diciembre. Con un forward dejas el precio cerrado hoy, suba o baje. Con una opción pagas un apartado: si el precio sube, lo usas; si baja, lo dejas ir y solo pierdes el apartado.',
