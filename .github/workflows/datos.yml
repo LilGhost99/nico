@@ -7,11 +7,25 @@ concurrency: datos
 jobs:
   datos:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - run: |
-          git checkout -q --orphan prueba-datos && git rm -rqf . && B=https://www.snice.gob.mx/~oracle/SNICE_DOCS
-          curl -sSf -o t.xlsx "$B/FRACCIONESARANCELARIAS-LIGIE_20261229-20261229.xlsx"; curl -sSf -o v.xlsx "$B/FRACCIONESARANCELARIAS-LIGIE_20261014-20261014.xlsx"; curl -sSf -o n.xlsx "$B/NIVELESARANCELARIOS-ABRIL24-LIGIE_20240423-20240423.XLSX"; curl -sSf -o l.pdf "$B/LIGIE-LIGIE_20261230-20261230.pdf"
-          sudo apt-get -qq install -y poppler-utils >/dev/null; pdfinfo l.pdf; pdftotext -layout l.pdf l.txt; rm l.pdf; ls -la
-          git config user.name nico; git config user.email nico@users.noreply.github.com; git add -A; git commit -qm datos; git push -qf origin prueba-datos
+          git fetch -q origin prueba-datos && git checkout -q prueba-datos
+          curl -sSf -o /tmp/l.pdf "https://www.snice.gob.mx/~oracle/SNICE_DOCS/LIGIE-LIGIE_20261230-20261230.pdf"; pip -q install pdfplumber
+          cat > /tmp/x.py <<'P'
+          import pdfplumber,json,sys
+          from multiprocessing import Pool
+          def f(r):
+              o=[]
+              with pdfplumber.open('/tmp/l.pdf',pages=list(r)) as p:
+                  for g in p.pages:
+                      for t in g.extract_tables(): o.append([g.page_number,t])
+                      g.close()
+              return o
+          if __name__=='__main__':
+              with Pool(4) as q: R=q.map(f,[range(i,min(i+20,1316)) for i in range(1,1316,20)],chunksize=1)
+              json.dump([t for r in R for t in r],open('tablas.json','w'),ensure_ascii=False)
+          P
+          python3 /tmp/x.py; ls -la
+          git config user.name nico; git config user.email nico@users.noreply.github.com; git add tablas.json; git commit -qm tablas; git push -q origin prueba-datos
