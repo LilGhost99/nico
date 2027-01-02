@@ -2,22 +2,16 @@ name: Tarifa y dólar
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency: datos
 jobs:
   datos:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          set +e
-          for h in sidof.segob.gob.mx; do F=$(TZ=America/Mexico_City date +%d-%m-%Y); for u in "indicadores/" "indicadores/$F" "indicadores/158/01-12-2026/$F"; do echo "== $u"; curl -sS -m 40 -w '\n%{http_code}\n' "https://$h/dof/sidof/$u" | head -c 1800; done; done
-          curl -sS -m 60 -o p.html -w '%{http_code}\n' https://www.snice.gob.mx/cs/avi/snice/ligie.info22.html; grep -oE '[^"]*SNICE_DOCS[^"]*' p.html | sort -u | head -40
-          curl -sS -m 120 -o t.xlsx -w '%{http_code} %{size_download}\n' "https://www.snice.gob.mx/~oracle/SNICE_DOCS/FRACCIONESARANCELARIAS-LIGIE_20261014-20261014.xlsx"; file t.xlsx
-          pip -q install openpyxl; python3 - <<'P'
-          import openpyxl
-          w=openpyxl.load_workbook('t.xlsx',read_only=True)
-          for s in w:
-              R=list(s.iter_rows(values_only=True)); print('##',s.title,len(R))
-              for r in R[:45]+R[3000:3012]+R[-6:]: print(r)
-          P
+          git checkout -q --orphan prueba-datos && git rm -rqf . && B=https://www.snice.gob.mx/~oracle/SNICE_DOCS
+          curl -sSf -o t.xlsx "$B/FRACCIONESARANCELARIAS-LIGIE_20261229-20261229.xlsx"; curl -sSf -o v.xlsx "$B/FRACCIONESARANCELARIAS-LIGIE_20261014-20261014.xlsx"; curl -sSf -o n.xlsx "$B/NIVELESARANCELARIOS-ABRIL24-LIGIE_20240423-20240423.XLSX"; curl -sSf -o l.pdf "$B/LIGIE-LIGIE_20261230-20261230.pdf"
+          sudo apt-get -qq install -y poppler-utils >/dev/null; pdfinfo l.pdf; pdftotext -layout l.pdf l.txt; rm l.pdf; ls -la
+          git config user.name nico; git config user.email nico@users.noreply.github.com; git add -A; git commit -qm datos; git push -qf origin prueba-datos
