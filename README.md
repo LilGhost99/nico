@@ -191,4 +191,5 @@ Piezas: las del planeta (B caja redondeada, Q caja simple, C cilindro, S bola, f
 - Si los datos no cuadran, la tarea no los publica y falla; GitHub manda un correo y la app sigue con los anteriores.
 - El Excel no trae títulos de capítulo, partida ni subpartida. Están en `fuente/tarifa-titulos.json`, sacados del texto oficial. Si cambia una partida, corrígelos ahí y sube su `v`.
 - Palabras de todos los días que no usa la tarifa (tenis, refri, cobija): agrégalas a `VOZ` en `js/tarifa.js`.
+- `js/guia.js` y `css/guia.css`: las seis reglas generales y las claves del pedimento (Anexo 22). Cada diciembre sale un Anexo 22 nuevo: coteja `TABLAS` y cambia `ED`.
 - Enseña la tasa general. No incluye tratados, decretos temporales, PROSEC, cuotas compensatorias ni permisos.
