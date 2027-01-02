@@ -559,6 +559,7 @@ const unir = (a, b) => {
   SALON.une(o, a, b, viejo, nuevo); if (a.riv || b.riv) o.riv = VECINOS.une(a.riv, b.riv); // carrera de la semana
   if (a.hist || b.hist) o.hist = mayor(a.hist, b.hist); // mejor final de cada historia
   if (a.insp || b.insp) o.insp = INSPECTOR.une(a.insp, b.insp, nuevo.insp); // juego de inspector
+  if (a.busca || b.busca) o.busca = BUSCA.une(a.busca, b.busca, nuevo.busca); // búscala en la tarifa
   if (a.ev || b.ev) o.ev = EVENTO.une(a.ev, b.ev); // evento del día
   if (a.tan || b.tan) o.tan = TANQUE.une(a.tan, b.tan); // diésel de hoy
   if (a.preg || b.preg) o.preg = REPORTE.une(a.preg, b.preg);
@@ -1170,6 +1171,7 @@ const screens = {
       ${HISTORIA.entrada()}
       ${INSPECTOR.entrada()}
       <button class="caso" id="pd"><span class="ic">${ic.sello}</span><span><b>Pedimento desde cero</b><small>${pasoTaller() < 0 ? 'Llena uno completo, con documentos distintos cada vez.' : 'Te enseño a llenarlo parte por parte y luego practicas.'}</small></span><em>${pasoTaller() < 0 ? S.peds || 0 : `${TALLER.filter((_, n) => S.done['ped-' + n]).length}/${TALLER.length}`}</em></button>
+      ${BUSCA.entrada()}
       <button class="caso" id="cl"><span class="ic">${ic.etiqueta}</span><span><b>Clasifica un producto</b><small>Encuentra capítulo, partida y subpartida de un producto real.</small></span><em>${S.clas || 0}</em></button>
       <button class="caso" id="imp"><span class="ic">${ic.pesos}</span><span><b>Calcula lo que se paga</b><small>Valor en aduana, IGI, DTA e IVA de una importación.</small></span><em>${S.imp || 0}</em></button>
       <div class="card"><h3>Cómo clasificar</h3><ol><li>Conoce el producto: qué es, de qué está hecho, para qué sirve.</li><li>Elige el capítulo y revisa sus notas.</li><li>Elige la partida que mejor lo describe.</li><li>Elige la subpartida comparando el mismo nivel.</li><li>En la vida real, sigues con la fracción y el NICO en la tarifa.</li></ol></div>
@@ -1302,7 +1304,7 @@ const wire = {
       start({ q: more(), more, sprint: true, clock: 60, stop: () => clearInterval(t), title: 'Se acabó el tiempo', text: 'Tu marca queda guardada en Repaso.', win: () => { S.sprint = Math.max(S.sprint, R.good); } });
     });
   },
-  casos() { HISTORIA.usa(); INSPECTOR.liga(); if ($('#pd')) $('#pd').onclick = menuPed; if (ley()) { $('#ar').onclick = articulos; $('#cs1').onclick = unCaso; } else if (mx()) { $('#cl').onclick = clasificar; $('#imp').onclick = importar; } else $('#caso').onclick = newCase; },
+  casos() { HISTORIA.usa(); INSPECTOR.liga(); if ($('#pd')) $('#pd').onclick = menuPed; if (ley()) { $('#ar').onclick = articulos; $('#cs1').onclick = unCaso; } else if (mx()) { BUSCA.conecta(); $('#cl').onclick = clasificar; $('#imp').onclick = importar; } else $('#caso').onclick = newCase; },
   palabras() {
     $$('[data-v]').forEach(b => b.onclick = () => { if (vista === b.dataset.v) return; const d = b.dataset.v === 'mapa' ? 1 : -1; vista = b.dataset.v; render(); const g = $('.seg'); if (!A.calm.matches) { g.classList.toggle('der', d < 0); void g.offsetWidth; g.classList.toggle('der', d > 0); } $$('.pane>:not(.seg)').forEach(e => A.desliza(e, d)); });
     if ($('#tfq')) return TARIFA.conecta();
@@ -1421,6 +1423,7 @@ HISTORIA.app({ get S() { return S; }, get R() { return R; }, get CURSO() { retur
 TANQUE.usa({ $, $$, esc, A, lee, pon, key, save, sheet, closeSheet, stage, KEY, DEV, cargaNube, duena: () => lee(DUENO), repasa: () => { tab = 'repaso'; render(true); window.scrollTo(0, 0); }, render: () => render(), get S() { return S; }, get R() { return R; }, get yo() { return yo; } });
 EVENTO.usa({ get S() { return S; }, get R() { return R; }, get CURSO() { return CURSO; }, $, $$, ic, esc, mix, views, start, quit, stage, sheet, closeSheet, sayBtn, calla, canSay, earn, save, key, plus, ding, render: () => render(), mapa: mapaHoy });
 INSPECTOR.usa({ get S() { return S; }, get R() { return R; }, $, $$, ic, esc, views, start, quit, stage, closeSheet, sayBtn, calla, canSay, earn, save });
+BUSCA.usa({ get S() { return S; }, get R() { return R; }, $, $$, ic, esc, views, start, quit, stage, closeSheet, calla, earn, save });
 const irMeta = (d) => { if (d === 'cont') { const h = here(); return h ? play(...h) : (tab = 'repaso', render(true)); } if (d === 'amigos') { tab = 'yo'; vistaYo = 'amigos'; } else tab = d === 'casos' ? 'casos' : 'repaso'; render(true); window.scrollTo(0, 0); if (d === 'escuela') escuela(); };
 ALBUM.usa({ ic, D, ir: irMeta, get S() { return S; }, get R() { return R; }, get CURSO() { return CURSO; }, $, $$, esc, stage, CURSOS, CLAVES, KEY, lee, pon, key, save, sheet, closeSheet, tapa, quit, render, ofrece, pasadas, mote, barras, ponProd });
 TARIFA.usa({ $, $$, esc, ic, A, sheet, closeSheet, unidad: (id) => { const i = CURSO.findIndex(u => u.id === id); return mx() && i >= 0 ? () => guide(i) : null; } });
