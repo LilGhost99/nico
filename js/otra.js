@@ -205,4 +205,14 @@ m13:[
 'Piensa en dos ventanillas. En una atienden a quien compra y vende con otros países: Bancomext. En la otra, sobre todo a negocios chicos y medianos: Nafin. Y arrendar una máquina es como rentar una casa con la opción de comprarla al final.',
 'Es como prestar tu bici. A un desconocido le pides algo a cambio. A un compañero, un recado firmado. A tu mejor amiga se la das y ya. Mientras menos confianza, más papeles.',
 'Nadie te recomienda zapatos sin preguntar tu número y para qué los quieres. Con el pago igual: primero las preguntas, luego la respuesta.']
+,m15:[
+'Es como tu casa: el certificado es el número de la puerta, que cualquiera puede saber. La clave privada es la llave. Nadie le da su llave a un desconocido para que le ayude a entrar.',
+'Como cuando dejas tu mochila en la paquetería del súper. Te dan una ficha con un número. Ya no cargas la mochila: enseñas la ficha.',
+'Un compañero revisa tu tarea antes de entregarla: esa es la prevalidación. Luego la recibe la maestra: esa es la validación. Su sello de recibido es el acuse.',
+'Es como pagar la luz. El recibo trae un número y con él el banco sabe qué cuenta pagas. SOIA es como rastrear un paquete: pones el número y ves por dónde va.',
+'Antes ibas al cine con el boleto de papel y ahora enseñas un código en la entrada. Cambió el boleto, pero la entrada es la misma. Aquí cambió el documento y el semáforo sigue igual.',
+'Si tú mudas tus muebles en tu camioneta, no te cobras. Si contratas una mudanza, ella te da su factura. En los dos casos hay un papel que dice qué va en el camión.',
+'Es como un videojuego por niveles: cada uno te da una llave y sin ella no abre el siguiente. Si estás atorado, busca qué llave te falta.',
+'Tu clave es como el NIP de tu tarjeta. Aunque quien te lo pida sea amable, no se lo das. Y si crees que alguien lo vio, lo cambias ese mismo día.',
+'Si un paquete no llega, no dices "no sirve". Preguntas dónde se quedó, qué dato falta y quién lo tiene. Con un pedimento haces lo mismo.']
 };
