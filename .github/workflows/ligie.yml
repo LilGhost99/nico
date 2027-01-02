@@ -1,0 +1,27 @@
+name: Notas y permisos de la tarifa
+on:
+  schedule:
+    - cron: '41 9 * * 2,5' # martes y viernes de madrugada; solo trabaja si hay texto nuevo
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: datos
+jobs:
+  ligie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y poppler-utils >/dev/null && pip -q install pdfplumber openpyxl==3.1.5
+      - run: python3 .github/ligie.py
+      - run: python3 .github/datos.py # si cambiaron los títulos, rehace la tarifa
+      - name: Publicar si cambió algo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add datos fuente/tarifa-titulos.json; git diff --cached --quiet && echo "Sin cambios" && exit 0
+          git config user.name "Nico"; git config user.email "nico@users.noreply.github.com"
+          git commit -qm "Texto nuevo de la tarifa: notas, permisos y títulos"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

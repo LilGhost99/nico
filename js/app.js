@@ -1423,7 +1423,7 @@ EVENTO.usa({ get S() { return S; }, get R() { return R; }, get CURSO() { return 
 INSPECTOR.usa({ get S() { return S; }, get R() { return R; }, $, $$, ic, esc, views, start, quit, stage, closeSheet, sayBtn, calla, canSay, earn, save });
 const irMeta = (d) => { if (d === 'cont') { const h = here(); return h ? play(...h) : (tab = 'repaso', render(true)); } if (d === 'amigos') { tab = 'yo'; vistaYo = 'amigos'; } else tab = d === 'casos' ? 'casos' : 'repaso'; render(true); window.scrollTo(0, 0); if (d === 'escuela') escuela(); };
 ALBUM.usa({ ic, D, ir: irMeta, get S() { return S; }, get R() { return R; }, get CURSO() { return CURSO; }, $, $$, esc, stage, CURSOS, CLAVES, KEY, lee, pon, key, save, sheet, closeSheet, tapa, quit, render, ofrece, pasadas, mote, barras, ponProd });
-TARIFA.usa({ $, $$, esc, ic, A, sheet, closeSheet });
+TARIFA.usa({ $, $$, esc, ic, A, sheet, closeSheet, unidad: (id) => { const i = CURSO.findIndex(u => u.id === id); return mx() && i >= 0 ? () => guide(i) : null; } });
 CUARTO.usa({ $, $$, esc, ic, lee, pon, avatar: () => avatar(), editar, render: () => render(), hojas: HOJAS, tanque: () => TANQUE.abre(), pasaporte: () => PASAPORTE.abre({}), cargas: () => ALBUM.abre(), dibujo: (f) => D.perfiles[f] || '', libre: () => !R && stage.hidden && $('#sheet').hidden && !$('#tour') && !$('#premio') });
 CAMION.usa({ get S() { return S; }, get R() { return R; }, $, $$, esc, stage, KEY, lee, pon, key, save, tapa, quit, perfil, cria: () => cria() });
 FOTO.usa({ get S() { return S; }, get yo() { return yo; }, get R() { return R; }, DEV, KEY, $, lee, pon, save, guarda, cargaNube, sheet, closeSheet, stage, render: () => render(), get tab() { return tab; } });

@@ -1,9 +1,11 @@
 /* La tarifa completa y el dólar del día, en Consulta (curso México).
    Los datos los baja solo .github/datos.py de fuentes oficiales: datos/tarifa.json (SNICE) y datos/dolar.json (Diario Oficial). Aquí solo se leen.
    - tarifa.json: F = [fracción, descripción, unidad, arancel de importación, de exportación, [[NICO, descripción]...]]. El arancel es número (0: exenta) o texto.
+   - datos/claves.json y datos/notas.json salen del texto oficial de la LIGIE con .github/ligie.py. CLAVE explica cada sigla: g 'pide' (trámite o cuidado al importar), 'menos' (se puede pagar menos) u 'ojo' (IMMEX).
+     Las vigencias de los decretos van escritas en CLAVE: se comprobaron el 1 de enero de 2027. Si cambian, corrígelas ahí.
    - VOZ: cómo le dice la gente a las cosas y en qué partida o subpartida está. Solo sube esos resultados; no quita los demás. */
 window.TARIFA = (() => {
-  let X, $, $$, esc, T = null, D = null, baja = null, q = '', ruta = [], ver = 40, I = null, reloj = 0, mal = false;
+  let X, $, $$, esc, K = null, N = null, T = null, D = null, baja = null, q = '', ruta = [], ver = 40, I = null, reloj = 0, mal = false;
   const usa = (a) => { X = a; ({ $, $$, esc } = a); };
   const llano = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), raiz = (p) => p.length > 4 ? p.replace(/(?<=[lrndzjs])es$|s$/, '') : p;
   const jota = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
@@ -25,6 +27,38 @@ window.TARIFA = (() => {
       T = d; mal = false;
     } catch (e) { baja = null; mal = true; throw e; }
   })();
+  const CLAVE = {
+    PERM: ['pide', 'Permiso o aviso de Economía', 'Se tramita antes de que llegue la mercancía. Puede ser permiso previo o aviso automático.'],
+    NOM: ['pide', 'Norma oficial (NOM)', 'Debe cumplir una norma, como la de etiquetado o de seguridad, y comprobarlo con un certificado o con la etiqueta.'],
+    SAD: ['pide', 'Revisión de Agricultura', 'El SENASICA revisa que no traiga plagas ni enfermedades.'],
+    SAL: ['pide', 'Permiso o aviso de Salud', 'Lo ve la COFEPRIS, por ser algo que se come, se unta, se usa en el cuerpo o es médico.'],
+    SEM: ['pide', 'Permiso de Medio Ambiente', 'Lo ve la SEMARNAT: animales y plantas silvestres, residuos o sustancias que dañan el ambiente.'],
+    SED: ['pide', 'Permiso de la Defensa', 'Armas, municiones, explosivos y las sustancias o piezas para hacerlos.'],
+    SEN: ['pide', 'Permiso de Energía', 'Lo da la SENER: combustibles, petróleo y material nuclear.'],
+    CICLO: ['pide', 'Permiso de plaguicidas y sustancias tóxicas', 'Plaguicidas, fertilizantes y químicos peligrosos.'],
+    CC: ['pide', 'Puede pagar cuota compensatoria', 'Es un cobro extra si viene de ciertos países o fabricantes que venden muy barato. Revisa el monto vigente antes de comprar.', 'https://www.snice.gob.mx/'],
+    EMB: ['pide', 'Prohibida desde algunos países', 'Hay embargos de la ONU. Revisa el país de origen antes de comprar.'],
+    CUL: ['pide', 'Permiso de Cultura para exportar', 'Piezas que pueden ser patrimonio, como arte y antigüedades.'],
+    CE: ['pide', 'Control para exportar', 'Economía pide permiso para sacarla, porque también se podría usar en armas.'],
+    AZU: ['pide', 'Permiso para exportar azúcar', 'Economía controla cuánta azúcar sale a Estados Unidos.'],
+    PACIC: ['menos', 'Canasta básica: exenta', 'Solo para empresas inscritas en el padrón de canasta básica del SAT. Vigente hasta el 31 de diciembre de 2027.'],
+    CUP: ['menos', 'Arancel-cupo', 'Una cantidad limitada entra pagando menos. Hay que conseguir un certificado de cupo.'],
+    FR_I: ['menos', 'Frontera norte: exenta', 'Para empresas de la frontera con registro de Economía, si se queda en la franja o región fronteriza. Vigente hasta el 31 de diciembre de 2030.'],
+    FR_II: ['menos', 'Frontera norte: 5%', 'Para empresas de la frontera con registro de Economía, si se queda en la franja o región fronteriza. Vigente hasta el 31 de diciembre de 2030.'],
+    CHT: ['menos', 'Chetumal: exenta', 'Para empresas registradas en la zona libre de Chetumal. Vigente hasta el 31 de diciembre de 2027.'],
+    PS5: ['menos', 'PROSEC: tasa más baja como insumo', 'Si fabricas en México y tienes ese programa, la importas pagando menos para usarla en tu producción.'],
+    PS4: ['menos', 'Si tú la fabricas: PROSEC', 'Es un producto de los programas sectoriales. Quien lo fabrica en México puede importar sus insumos con menos arancel.'],
+    IM_SEN: ['ojo', 'IMMEX: mercancía sensible', 'Con IMMEX pide más requisitos y tiene menos tiempo para salir del país.'],
+    IM_PR: ['ojo', 'IMMEX: no se puede', 'No se permite importarla temporalmente con ese programa.']
+  };
+  // estas tres no vienen en el texto de la LIGIE. CAN: decreto de canasta básica del 6-ene-2023 con los cambios del 18-may-2023, 31-dic-2025 y 28-dic-2026. TMX: artículos 4 y 5 del decreto del T-MEC (DOF 5-sep-2022), por subpartida para no quedarse corto
+  Object.assign(CLAVE, {
+    TM: ['menos', 'T-MEC: exenta si es originaria', 'Si se hizo en México, Estados Unidos o Canadá, cumple su regla de origen y lo compruebas con una certificación.'],
+    TMD: ['menos', 'T-MEC: depende', 'Los lácteos, aves, huevos y productos con azúcar tienen condiciones especiales, según el país y el exportador. Revisa los artículos 4 y 5 del decreto.', 'https://sidof.segob.gob.mx/notas/5663487', 'Ver el decreto'],
+    CAN: ['menos', 'Canasta básica: puede entrar exenta', 'Está en la lista del decreto, a veces solo para cierta presentación. Es para empresas del padrón de canasta básica del SAT, hasta el 31 de diciembre de 2027. Confirma que siga en la lista.']
+  });
+  const CAN = new Set('03024301 03032301 03035301 03043101 04072901 07019099 07020003 07031002 07032002 07051101 07051999 07052999 07061001 07096099 07097001 07101001 07108001 07122001 07134001 08051001 08055003 08081001 08083001 08133001 09042102 09042202 10063099 10079002 11022001 11081201 15152999 16041302 16041499 16042091 19021101 19021999 19023091 19054001 19059099 20021001 20041001 20052001 21031001 21032002 21041001 23011002 23024091 23031001 23091001 33072001 34011101 38085901 48181001 48183001 96032101 96190001 96190002 96190003 96190004 11090001 15179099'.split(' ')), TMX = new Set('010511 010594 010599 020711 020712 020713 020714 020724 020725 020726 020727 020741 020744 020745 020751 020754 020755 020760 020990 021099 040110 040120 040140 040150 040210 040221 040229 040291 040299 040320 040390 040410 040490 040510 040520 040590 040610 040620 040630 040640 040690 040711 040719 040721 040729 040790 040811 040819 040891 040899 081110 081120 081190 160100 160210 160220 160231 160232 160239 170112 170113 170114 170191 170199 170290 170310 170390 170410 170490 180610 180620 180631 180632 180690 190120 190190 190410 190420 190531 190532 200600 200710 200791 200799 210500 210690 220210 220299 220710 220720 230990 240491 291815 300693 350110 350190 350211 350219'.split(' '));
+  let bajaK = null, bajaN = null; const cargaK = () => bajaK ||= jota('datos/claves.json').then(d => { K = d; }).catch(() => { bajaK = null; }), cargaN = () => bajaN ||= jota('datos/notas.json').then(d => { N = d.N; }).catch((e) => { bajaN = null; throw e; });
   let bajaD = null; const cargaD = () => bajaD ||= jota('datos/dolar.json').then(d => { D = d.L?.length ? d.L : null; }).catch(() => { bajaD = null; });
   const hoy = () => D?.at(-1) || null, fecha = (k, o = { day: 'numeric', month: 'long' }) => new Date(k + 'T12:00').toLocaleDateString('es-MX', o), $m = (n, d = 2) => '$' + Number(n).toLocaleString('es-MX', { minimumFractionDigits: d, maximumFractionDigits: d });
   const edicion = () => fecha(T.ed.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'), { day: 'numeric', month: 'long', year: 'numeric' });
@@ -80,17 +114,41 @@ window.TARIFA = (() => {
 
   /* ---------- ficha de una fracción ---------- */
   const r2 = (n) => Math.round(n * 100) / 100;
+  const claves = (c) => { const L = (K?.C[c] || '').split(' ').filter(k => CLAVE[k]), f = I.find(x => x.c === c)?.f; if (f && f[3] !== 0 && !/^prohib/i.test(f[3]) && c < '98') L.unshift(TMX.has(c.slice(0, 6)) ? 'TMD' : 'TM'); if (CAN.has(c) && !L.includes('PACIC')) L.push('CAN'); return L; };
+  const de = (c, g) => claves(c).filter(k => CLAVE[k][0] === g).map(k => { const [, t, d, u, v] = CLAVE[k], n = K.X[c]?.[k]; return `<li><b>${t}</b><p>${d}${n ? ` Solo ${n.length === 1 ? 'el NICO' : 'los NICO'} ${n.join(', ')}.` : ''}</p>${u ? `<a href="${u}" target="_blank" rel="noopener">${v || 'Consultar en el SNICE'}</a>` : ''}</li>`; });
+  const grupo = (t, L, cls, pie = '') => L.length ? `<section class="tf-cl ${cls}"><h3>${t}</h3><ul>${L.join('')}</ul>${pie}</section>` : '', clase = (id, t) => X.unidad?.(id) ? `<button class="liga" data-un="${id}">${t}</button>` : '';
   const ficha = async (c) => {
-    await Promise.all([carga(), cargaD()]); const x = I.find(y => y.c === c); if (!x) return; const [f, d, u, imp, exp, N] = x.f, s = T.sub[c.slice(0, 6)] || [], h = hoy();
+    await Promise.all([carga(), cargaD(), cargaK()]); const x = I.find(y => y.c === c); if (!x) return; const [f, d, u, imp, exp, L] = x.f, s = T.sub[c.slice(0, 6)] || [], h = hoy();
     const pasos = [[c.slice(0, 2), 'Capítulo', T.cap[c.slice(0, 2)]], [c.slice(0, 2) + '.' + c.slice(2, 4), 'Partida', T.par[c.slice(0, 4)]], [c.slice(0, 4) + '.' + c.slice(4, 6), 'Subpartida', s.join('. ')]];
-    const uni = { Kg: 'Kilo', Pza: 'Pieza', L: 'Litro', Par: 'Par', Cbza: 'Cabeza', 'M²': 'Metro cuadrado', 'M³': 'Metro cúbico', M: 'Metro', G: 'Gramo', CARAT: 'Quilate', Mll: 'Millar', Barr: 'Barril', KWH: 'Kilowatt hora' }[u] || 'No aplica';
-    X.sheet(`<div class="tf-h"><p class="mut">Fracción arancelaria</p><h2>${f}</h2><p>${esc(d)}</p></div><dl class="tf-k"><div class="${tono(imp)}"><dt>Importar</dt><dd>${tasa(imp)}</dd></div><div class="${tono(exp)}"><dt>Exportar</dt><dd>${tasa(exp)}</dd></div><div><dt>Se mide en</dt><dd>${uni}</dd></div></dl>${typeof imp === 'string' && !/^prohib/i.test(imp) ? `<p class="mut">Arancel completo: ${esc(imp.replace(/^A(MX|E) /, '').replace(/^\(|\)$/g, '').replace(/Dls( EUA)?/g, 'dólares').replace(/por Pza/, 'por pieza').replace(/por Kg/, 'por kilo').replace('+', ' más '))}.</p>` : ''}
+    const uni = { Kg: 'Kilo', Pza: 'Pieza', L: 'Litro', Par: 'Par', Cbza: 'Cabeza', 'M²': 'Metro cuadrado', 'M³': 'Metro cúbico', M: 'Metro', G: 'Gramo', CARAT: 'Quilate', Mll: 'Millar', Barr: 'Barril', KWH: 'Kilowatt hora' }[u] || 'No aplica', pide = de(c, 'pide');
+    X.sheet(`<div class="tf-h"><p class="mut">Fracción arancelaria</p><h2>${f}</h2><p>${esc(d)}</p>${vago(d) ? `<p class="mut">${esc(nombre(x)[1])}</p>` : ''}</div><dl class="tf-k"><div class="${tono(imp)}"><dt>Importar</dt><dd>${tasa(imp)}</dd></div><div class="${tono(exp)}"><dt>Exportar</dt><dd>${tasa(exp)}</dd></div><div><dt>Se mide en</dt><dd>${uni}</dd></div></dl>${typeof imp === 'string' && !/^prohib/i.test(imp) ? `<p class="mut">Arancel completo: ${esc(imp.replace(/^A(MX|E) /, '').replace(/^\(|\)$/g, '').replace(/Dls( EUA)?/g, 'dólares').replace(/por Pza/, 'por pieza').replace(/por Kg/, 'por kilo').replace('+', ' más '))}.</p>` : ''}
+      ${K ? pide.length ? grupo('Antes de importarla o exportarla', pide, 'pi', clase('m9', 'Verlo en el curso')) : '<section class="tf-cl ok"><h3>Antes de importarla o exportarla</h3><p>La tarifa oficial no le marca permisos ni normas.</p></section>' : ''}
+      ${K ? grupo('Cuándo se puede pagar menos', de(c, 'menos'), 'me', clase('m13', 'Verlo en el curso')) + grupo('Cuidado', de(c, 'ojo'), 'oj') : ''}
+      ${h && typeof imp === 'number' ? `<section class="tf-cal"><h3>¿Cuánto se pagaría?</h3><label for="tfu">Valor en aduana, en dólares</label><div class="tf-u"><span>US$</span><input id="tfu" type="text" inputmode="decimal" value="1,000" maxlength="12" autocomplete="off"></div><dl id="tfc" aria-live="polite"></dl><p class="mut">Con el dólar a ${$m(h[1], 4)}, del ${fecha(h[0])}. Es un ejemplo para estudiar, con la tasa general: sin tratado, sin programas, sin cuotas compensatorias y sin otros impuestos, como el IEPS.</p></section>` : ''}
       <ol class="tf-p">${pasos.map(p => `<li><b>${p[0]}</b><div><small>${p[1]}</small><p>${esc(p[2] || '')}</p></div></li>`).join('')}</ol>
-      <section><h3>${N.length > 1 ? `Sus ${N.length} NICO` : 'Su NICO'}</h3>${N.length ? `<ul class="tf-ni">${N.map(n => `<li><b>${esc(n[0])}</b><span>${esc(n[1])}</span></li>`).join('')}</ul>` : '<p class="mut">El listado oficial no le pone NICO.</p>'}</section>
-      ${h && typeof imp === 'number' ? `<section class="tf-cal"><h3>¿Cuánto se pagaría?</h3><label for="tfu">Valor en aduana, en dólares</label><div class="tf-u"><span>US$</span><input id="tfu" type="text" inputmode="decimal" value="1,000" maxlength="12" autocomplete="off"></div><dl id="tfc" aria-live="polite"></dl><p class="mut">Con el dólar a ${$m(h[1], 4)}, del ${fecha(h[0])}. Es un ejemplo para estudiar: sin tratado, sin cuotas compensatorias y sin otros impuestos, como el IEPS. Un decreto o programa puede cambiar la tasa.</p></section>` : ''}<button class="btn" id="ok">Listo</button>`);
-    $('#ok').onclick = X.closeSheet; const i = $('#tfu'); if (!i) return;
+      <section><h3>${L.length > 1 ? `Sus ${L.length} NICO` : 'Su NICO'}</h3>${L.length ? `<ul class="tf-ni">${L.map(n => `<li><b>${esc(n[0])}</b><span>${esc(n[1])}</span></li>`).join('')}</ul>` : '<p class="mut">El listado oficial no le pone NICO.</p>'}</section>
+      <section id="tfn"><h3>Notas legales</h3><p class="mut">Dicen qué entra y qué no. Léelas antes de decidir.</p><p class="mut">Abriendo…</p></section>
+      <p class="mut tf-pie">${K ? `Permisos y notas: texto oficial del ${fecha(K.ed.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'), { day: 'numeric', month: 'long', year: 'numeric' })}. ` : ''}Antes de una operación real, confirma con un agente aduanal.</p><button class="btn" id="ok">Listo</button>`);
+    $('#ok').onclick = X.closeSheet; $$('#sheet [data-un]').forEach(b => b.onclick = () => X.unidad(b.dataset.un)()); notas(c); const i = $('#tfu'); if (!i) return;
     const saca = () => { const v = r2((parseFloat(i.value.replace(/[^\d.]/g, '')) || 0) * h[1]), g = r2(v * imp / 100), t = r2(v * .008), iva = r2((v + g + t) * .16); $('#tfc').innerHTML = [['Valor en pesos', v], [`Arancel (IGI), ${imp}%`, g], ['DTA, 8 al millar', t], ['IVA, 16%', iva]].map(r => `<div><dt>${r[0]}</dt><dd>${$m(r[1])}</dd></div>`).join('') + `<div class="to"><dt>Contribuciones</dt><dd>${$m(r2(g + t + iva))}</dd></div>`; };
     i.oninput = saca; i.onfocus = () => i.select(); saca();
+  };
+
+  /* ---------- notas legales ---------- */
+  const SECD = (cap) => window.SECC.find(s => { const [a, b] = s[2].match(/\d\d/g); return cap >= a && cap <= (b || a); })?.[0];
+  const notaHtml = (B) => B.map(([t, L]) => `<h4>${esc(t)}</h4>${L.map(([n, m, x]) => `<p class="tn${n}">${m ? `<b>${esc(m)}</b> ` : ''}${esc(x)}</p>`).join('')}`).join('');
+  // notas de cualquier capítulo que nombran esta partida, también si cae dentro de un rango como "84.01 a 84.24"
+  const nombran = (c) => {
+    const p = c.slice(0, 2) + '.' + c.slice(2, 4), v = +p, sb = c.slice(0, 4) + '.' + c.slice(4, 6), R = [];
+    for (const k in N) for (const [t, L] of N[k]) { let n0 = '', n1 = ''; for (const [n, m, x] of L) { if (n === 0 && m) { n0 = m; n1 = ''; } if (n === 1 && m) n1 = m; const M = x.match(/\b\d\d\.\d\d a (?:la |las )?(?:partida )?\d\d\.\d\d\b/g) || []; if (new RegExp(`\\b(${p.replace('.', '\\.')}|${sb.replace('.', '\\.')})\\b`).test(x) || M.some(r => { const [a, b] = r.match(/\d\d\.\d\d/g).map(Number); return v >= a && v <= b; })) R.push({ k, t, n: `${n0}${n1 && n ? ' ' + n1 : ''}`.replace(/\.$/, ''), x, e: new RegExp(`\\b${sb.replace('.', '\\.')}`).test(x) }); } }
+    const cap = 'c' + c.slice(0, 2); return R.sort((a, b) => b.e - a.e || (b.k === cap) - (a.k === cap));
+  };
+  const donde = (k) => k[0] === 'c' ? `Capítulo ${k.slice(1)}` : `Sección ${k.slice(1)}`;
+  const notas = async (c) => {
+    try { await cargaN(); } catch { const e = $('#tfn'); if (e) e.innerHTML = '<h3>Notas legales</h3><p class="mut">No se pudieron abrir. Revisa tu internet.</p>'; return; }
+    const e = $('#tfn'); if (!e) return; const cap = c.slice(0, 2), s = SECD(cap), M = nombran(c), P = [[`c${cap}`, `Todas las del capítulo ${cap}`], [`s${s}`, `Las de la sección ${s}`]].filter(x => N[x[0]]);
+    e.innerHTML = `<h3>Notas legales</h3><p class="mut">Dicen qué entra y qué no. Léelas antes de decidir.</p>${M.length ? `<div class="tf-no"><h4>Nombran tu partida</h4>${M.slice(0, 4).map(m => `<p><small>${donde(m.k)}, ${esc(m.t.toLowerCase().replace('notas', 'nota').replace('nacionales', 'nacional'))} ${esc(m.n)}</small>${esc(corta(m.x, 420))}</p>`).join('')}${M.length > 4 ? `<details><summary>Ver ${M.length - 4} más</summary>${M.slice(4, 40).map(m => `<p><small>${donde(m.k)}, ${esc(m.t.toLowerCase().replace('notas', 'nota').replace('nacionales', 'nacional'))} ${esc(m.n)}</small>${esc(corta(m.x, 420))}</p>`).join('')}</details>` : ''}</div>` : ''}${P.map(([k, t]) => `<details class="tf-nd" data-nk="${k}"><summary>${t}</summary></details>`).join('')}${P.length ? '' : '<p>Este capítulo no tiene notas.</p>'}${clase('m6', 'Cómo se leen, en el curso')}`;
+    $$('[data-nk]', e).forEach(d => d.ontoggle = () => { if (d.open && !d._y) { d._y = 1; d.insertAdjacentHTML('beforeend', `<div>${notaHtml(N[d.dataset.nk])}</div>`); } }); $$('[data-un]', e).forEach(b => b.onclick = () => X.unidad(b.dataset.un)());
   };
 
   /* ---------- el dólar ---------- */

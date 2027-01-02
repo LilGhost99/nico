@@ -191,4 +191,7 @@ Piezas: las del planeta (B caja redondeada, Q caja simple, C cilindro, S bola, f
 - Si los datos no cuadran, la tarea no los publica y falla; GitHub manda un correo y la app sigue con los anteriores.
 - El Excel no trae títulos de capítulo, partida ni subpartida. Están en `fuente/tarifa-titulos.json`, sacados del texto oficial. Si cambia una partida, corrígelos ahí y sube su `v`.
 - Palabras de todos los días que no usa la tarifa (tenis, refri, cobija): agrégalas a `VOZ` en `js/tarifa.js`.
-- Enseña la tasa general. No incluye tratados, decretos temporales, PROSEC, cuotas compensatorias ni permisos.
+- El costo de ejemplo usa la tasa general, sin tratados, programas ni cuotas.
+- Permisos, programas y notas legales: `datos/claves.json` y `datos/notas.json`, que saca `.github/ligie.py` del PDF oficial (Actions > "Notas y permisos de la tarifa", martes y viernes). Qué significa cada sigla está en `CLAVE`, en `js/tarifa.js`.
+- **Escrito a mano, hay que revisarlo:** las vigencias de los decretos (frontera norte 31-dic-2030; canasta básica y Chetumal 31-dic-2027), la lista `CAN` de canasta básica y las excepciones del T-MEC `TMX`. Comprobado el 1 de enero de 2027.
+- Tratados: solo el T-MEC. No hay una tabla oficial única por fracción para los demás; cada uno tiene su acuerdo en el DOF.
