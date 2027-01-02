@@ -195,3 +195,5 @@ Piezas: las del planeta (B caja redondeada, Q caja simple, C cilindro, S bola, f
 - Permisos, programas y notas legales: `datos/claves.json` y `datos/notas.json`, que saca `.github/ligie.py` del PDF oficial (Actions > "Notas y permisos de la tarifa", martes y viernes). Qué significa cada sigla está en `CLAVE`, en `js/tarifa.js`.
 - **Escrito a mano, hay que revisarlo:** las vigencias de los decretos (frontera norte 31-dic-2030; canasta básica y Chetumal 31-dic-2027), la lista `CAN` de canasta básica y las excepciones del T-MEC `TMX`. Comprobado el 1 de enero de 2027.
 - Tratados: solo el T-MEC. No hay una tabla oficial única por fracción para los demás; cada uno tiene su acuerdo en el DOF.
+- `js/guia.js` y `css/guia.css`: las seis reglas generales y las claves del pedimento (Anexo 22). Cada diciembre sale un Anexo 22 nuevo: coteja `TABLAS` y cambia `ED`.
+- Enseña la tasa general. No incluye tratados, decretos temporales, PROSEC, cuotas compensatorias ni permisos.

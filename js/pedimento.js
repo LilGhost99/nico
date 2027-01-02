@@ -1,5 +1,5 @@
 /* Simulador de pedimento: inventa una operación con sus documentos y dice qué va en cada campo.
-   Claves según el Anexo 22 de las RGCE 2026 (apéndices 1, 2, 3, 4, 7 y 16). Está simplificado: ver NOTA. */
+   Claves según el Anexo 22 de las RGCE 2027 (apéndices 1, 2, 3, 4, 7 y 16). Está simplificado: ver NOTA. */
 window.PEDIMENTO = (() => {
   const al = (L) => L[Math.random() * L.length | 0], ent = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
   const usd = (n) => 'USD ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), mxn = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
