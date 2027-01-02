@@ -1,15 +1,15 @@
-/* Constancia al terminar un curso: tu nombre pintado en el acero de un contenedor y una hoja de ruta con lo que aprendiste, una parada por unidad.
+/* Constancia al terminar un curso: un diploma formal que otorga Nico, con tu nombre, el curso, lo que aprendiste y el sello dorado. Se abre desde un contenedor sellado.
    Solo sale con todas las lecciones hechas y todos los exámenes en 80 o más; lo saltado no cuenta. En modo de prueba siempre dice que es una muestra.
    S.cons = { n: nombre, t: cuándo se escribió, f: { curso: fecha real en que terminó }, v: { curso: 1 si ya se abrió } }.
-   Quien terminó antes de que esto existiera no tiene f: la imagen lleva la fecha de hoy y lo dice. Usa las piezas de js/compartir.js.
+   Quien terminó antes de que esto existiera no tiene f: la imagen lleva la fecha de hoy. Usa las piezas de js/compartir.js.
    Si el curso crece, nadie pierde su constancia: sigue con las unidades y la fecha de cuando terminó (ver gana). Al hacer las nuevas se actualiza y la fecha nueva va en f['mx13'], curso y número de unidades. */
 window.CONSTANCIA = (() => {
   let X = null; // lo que presta app.js
-  const P = COMPARTIR.piezas, { TINTA, escribe, criatura } = P, $ = (s) => document.querySelector('#stage ' + s);
+  const P = COMPARTIR.piezas, { TINTA } = P, $ = (s) => document.querySelector('#stage ' + s);
   // Resumen de la meta (goal) de cada unidad, en el mismo orden. Si cambia una meta, cambia su renglón.
   const SABE = {
-    mx: ['Explicar cómo entra y sale una mercancía de México', 'Saber a qué autoridad acudir', 'Leer un código arancelario', 'Preguntar lo necesario sobre un producto', 'Usar las Reglas Generales en orden', 'Ubicar el capítulo y revisar sus notas', 'Llegar a la fracción y al NICO, y explicar por qué', 'Calcular el valor en aduana y los\u00a0pagos', 'Saber qué permisos y normas pide una fracción', 'Seguir una importación completa', 'Decir quién responde con un Incoterm', 'Saber si un producto califica al\u00a0T-MEC', 'Elegir un programa para pagar menos\u00a0arancel'],
-    ley: ['Encontrar una regla en la ley y a quién le\u00a0toca', 'Decir qué leyes rigen la aduana', 'Contar los plazos de una mercancía en el\u00a0recinto', 'Seguir un despacho y citar sus artículos', 'Explicar sobre qué se calcula el impuesto y quién lo debe', 'Elegir el régimen aduanero correcto', 'Defender a tiempo una mercancía embargada', 'Explicar cómo se obtiene y se pierde una\u00a0patente'],
+    mx: ['Explicar cómo entra y sale una mercancía de México', 'Saber a qué autoridad acudir', 'Leer un código arancelario', 'Preguntar lo necesario sobre un producto', 'Usar las Reglas Generales en orden', 'Ubicar el capítulo y revisar sus notas', 'Llegar a la fracción y al NICO, y explicar por qué', 'Calcular el valor en aduana y los\u00a0pagos', 'Saber qué permisos y normas pide una fracción', 'Seguir una importación completa', 'Decir quién responde con un Incoterm', 'Saber si un producto califica al\u00a0T-MEC', 'Elegir un programa para pagar menos\u00a0arancel', 'Elegir la forma de pago según el\u00a0riesgo', 'Saber qué sistema usar en cada\u00a0trámite'],
+    ley: ['Encontrar una regla en la ley y a quién le\u00a0toca', 'Decir qué leyes rigen la aduana', 'Contar los plazos de una mercancía en el\u00a0recinto', 'Seguir un despacho y citar sus artículos', 'Explicar sobre qué se calcula el impuesto y quién lo debe', 'Elegir el régimen aduanero correcto', 'Defender a tiempo una mercancía embargada', 'Explicar cómo se obtiene y se pierde una\u00a0patente', 'Saber cómo y cuándo defenderse de una\u00a0multa'],
     us: ['Contestarle a un comprador en inglés', 'Hablar de precio, pago y descuentos', 'Elegir el Incoterm y explicarlo', 'Revisar los documentos de un\u00a0embarque', 'Avisar de un retraso y hablar de demoras', 'Entender qué pasa al cruzar el puente', 'Saber quién declara y qué pide su\u00a0aduana', 'Describir un producto para clasificarlo allá', 'Explicar si un producto califica al\u00a0T-MEC', 'Calcular cuánto cuesta ponerlo allá', 'Saber qué agencia revisa un producto', 'Resolver reclamos y cartas de la\u00a0aduana']
   };
   const PINTA = { mx: { c: '#1B7A5B', o: '#115240', f: '#FFCF66' }, ley: { c: '#5E4DBB', o: '#3F3385', f: '#B4E8D3' }, us: { c: '#2F56B5', o: '#213C85', f: '#FFB27D' } }; // c pintura, o sombra, f fondo
@@ -18,25 +18,24 @@ window.CONSTANCIA = (() => {
   const S = () => X.S, cons = () => S().cons || {}, pct = (u) => +S().done[u.id + '-6'] || 0, hoy = () => X.key(), fechaOk = (f) => /^\d{4}-\d\d-\d\d$/.test(f || '') ? f : '';
   const falta = (c) => { let l = 0, e = 0; for (const u of X.CURSOS[c].units) { for (let n = 0; n < 6; n++) if (!S().done[u.id + '-' + n]) l++; if (pct(u) < 80) { l++; e++; } } return { l, e }; };
   const completo = (c = S().curso) => !falta(c).l;
-  // Unidades completas desde la primera, sin huecos. ANTES: cuántas tenía el curso antes de crecer y qué día creció
-  const ANTES = { mx: [12, '2027-01-03'] }, seguidas = (c) => { const U = X.CURSOS[c].units, i = U.findIndex(u => pct(u) < 80 || [0, 1, 2, 3, 4, 5].some(n => !S().done[u.id + '-' + n])); return i < 0 ? U.length : i; };
+  // Unidades completas desde la primera, sin huecos. ANTES: cuántas tenía el curso cada vez que creció y qué día fue, de la más reciente a la más vieja
+  const ANTES = { mx: [[13, '2027-01-04'], [12, '2027-01-03']], ley: [[8, '2027-01-04']] }, seguidas = (c) => { const U = X.CURSOS[c].units, i = U.findIndex(u => pct(u) < 80 || [0, 1, 2, 3, 4, 5].some(n => !S().done[u.id + '-' + n])); return i < 0 ? U.length : i; };
   // Con cuántas unidades se ganó la constancia; 0 si todavía no. Con f ya la tenía. Sin f, es de antes si sus exámenes no traen fecha en el pasaporte o es de antes de crecer
-  const gana = (c) => { const n = seguidas(c), U = X.CURSOS[c].units; if (n === U.length) return n; const [k, d] = ANTES[c] || []; return k && n >= k && (fechaOk(cons().f?.[c]) || U.slice(0, k).every(u => (S().pas?.f?.[u.id] || '') < d)) ? n : 0; };
+  const gana = (c) => { const n = seguidas(c), U = X.CURSOS[c].units; if (n === U.length) return n; return (ANTES[c] || []).some(([k, d]) => n >= k && (fechaOk(cons().f?.[c]) || U.slice(0, k).every(u => (S().pas?.f?.[u.id] || '') < d))) ? n : 0; };
   const lista = (c = S().curso) => gana(c) > 0;
   const pon = (o) => { S().cons = { ...cons(), ...o }; X.save(); };
   // app.js pregunta completo() antes de guardar el resultado y llama a esto después: solo cuenta si justo ahora se completó
   const anota = (antes) => { const c = S().curso, k = cons().f?.[c] ? c + X.CURSOS[c].units.length : c; if (!antes && completo(c) && !cons().f?.[k]) S().cons = { ...cons(), f: { ...cons().f, [k]: hoy() } }; };
-  const dia = (c) => { const f = cons().f || {}; return fechaOk(completo(c) && f[c + X.CURSOS[c].units.length]) || fechaOk(f[c]); }; // la fecha que lleva la imagen
+  const dia = (c) => { const f = cons().f || {}; return fechaOk(f[c + gana(c)]) || fechaOk(f[c]); }; // la fecha que lleva la imagen
   // Dos teléfonos: el nombre más reciente, la fecha más vieja y lo abierto en cualquiera
   const une = (a = {}, b = {}) => { const [x, y] = (a.t || 0) >= (b.t || 0) ? [a, b] : [b, a], f = { ...a.f }; for (const c in b.f) f[c] = f[c] && f[c] < b.f[c] ? f[c] : b.f[c]; return { ...y, ...x, f, v: { ...a.v, ...b.v } }; };
   const limpio = (s) => String(s || '').replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60).trim().normalize('NFC');
   const larga = (d) => new Date(d + 'T12:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
   const datos = (c, nombre = cons().n) => {
     const T = X.CURSOS[c].units, U = T.slice(0, gana(c) || T.length), f = dia(c), muestra = X.DEV || !lista(c), N = U.map(pct).filter(Boolean);
-    return { c, nombre: limpio(nombre).replace(/\S{20}(?=\S)/gu, '$& '), muestra, curso: P.CUR[c], sabe: SABE[c].slice(0, U.length), n: U.length, lecciones: U.length * 7, prom: N.length ? Math.round(N.reduce((s, x) => s + x, 0) / N.length) : 90, prod: PRODUCTOS.P[S().prod] ? S().prod : 'termo',
-      fecha: muestra ? 'Hecha en el modo de prueba. Aquí va la fecha.' : f ? `el ${larga(f)}` : `Hecha el ${larga(hoy())}. El curso lo terminó antes.` };
+    return { c, nombre: limpio(nombre).replace(/\S{20}(?=\S)/gu, '$& '), muestra, curso: P.CUR[c], sabe: SABE[c].slice(0, U.length), n: U.length, lecciones: U.length * 7, prom: N.length ? Math.round(N.reduce((s, x) => s + x, 0) / N.length) : 90,
+      fecha: muestra ? 'Aquí va la fecha' : larga(f || hoy()) };
   };
-  const AVISO = 'La da Nico, una app de práctica. No es un documento oficial ni tiene validez académica o legal.';
 
   /* ---------- materiales: acero corrugado, óxido, papel y tinta. Todo en lienzo, sin filtros, para que Safari lo pinte igual ---------- */
   const azar = (s) => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; // siempre el mismo desgaste
@@ -67,63 +66,53 @@ window.CONSTANCIA = (() => {
     c.save(); c.shadowColor = N0(.5); c.shadowBlur = 10; c.shadowOffsetY = 4; c.fillStyle = raya(c, x, y, x + w, y + h, [[0, '#A7AEBD'], [.5, '#7A8192'], [1, '#4B5160']]); c.beginPath(); c.roundRect(x, y, w, h, 8); c.fill(); c.restore();
     c.strokeStyle = B0(.5); c.lineWidth = 2; c.beginPath(); c.roundRect(x + 2, y + 2, w - 4, h - 4, 7); c.stroke(); const a = w * .46, b = h * .36; c.fillStyle = '#12151F'; c.beginPath(); c.roundRect(x + (w - a) / 2, y + (h - b) / 2, a, b, b / 2); c.fill(); c.strokeStyle = B0(.35); c.beginPath(); c.roundRect(x + (w - a) / 2, y + (h - b) / 2 + 2, a, b, b / 2); c.stroke(); grano(c, x, y, w, h, .22);
   };
-  const hoja = (c, x, y, w, h) => { // papel con grano, dobleces y la orilla de abajo arrancada
-    const r = azar(21), ruta = () => { c.beginPath(); c.moveTo(x, y); c.lineTo(x + w, y); c.lineTo(x + w, y + h); for (let a = x + w; a > x; a -= 15) { c.lineTo(Math.max(x, a - 7), y + h - 7 - r() * 2); c.lineTo(Math.max(x, a - 15), y + h); } c.closePath(); };
-    c.save(); c.shadowColor = N0(.55); c.shadowBlur = 34; c.shadowOffsetY = 16; c.fillStyle = '#FBFAF6'; ruta(); c.fill(); c.restore(); c.save(); ruta(); c.clip();
-    c.fillStyle = raya(c, x, y, x + w, y + h, [[0, B0(.5)], [.6, 'rgba(120,104,70,.05)'], [1, 'rgba(120,104,70,.16)']]); c.fillRect(x, y, w, h); grano(c, x, y, w, h, .17);
-    for (let i = 0; i < 150; i++) { c.strokeStyle = `rgba(110,92,60,${.08 + r() * .12})`; c.lineWidth = 1; const a = x + r() * w, b = y + r() * h; c.beginPath(); c.moveTo(a, b); c.quadraticCurveTo(a + 5, b + r() * 8, a + 6 + r() * 9, b + r() * 6); c.stroke(); }
-    for (const q of [1 / 3, 2 / 3]) { const b = y + h * q; c.fillStyle = raya(c, 0, b - 22, 0, b + 22, [[0, N0(0)], [.48, N0(.07)], [.5, N0(.17)], [.53, B0(.9)], [1, B0(0)]]); c.fillRect(x, b - 22, w, 44); } c.restore();
-  };
-  const curvas = (c, x, y, w, h, col) => { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.strokeStyle = col; c.lineWidth = 2; c.globalAlpha = .13; for (const [cx, cy, f] of [[.2, .22, 1], [.92, .5, 2.1], [.36, .98, 3.3]]) for (let k = 1; k < 8; k++) { c.beginPath(); for (let t = 0; t <= 6.3; t += .1) { const d = k * w * .052 * (1 + .2 * Math.sin(t * 3 + f) + .1 * Math.sin(t * 5 + f * 2)); c.lineTo(x + cx * w + Math.cos(t) * d * 1.25, y + cy * h + Math.sin(t) * d); } c.closePath(); c.stroke(); } c.restore(); };
-  // Sello de tinta en forma de celda de panal: es de Nico, no de una autoridad. Sin escudo, sin número y sin firma
-  const tinta = (c, x, y, r, col, L) => {
-    c.save(); c.translate(x, y); c.rotate(-.19); c.globalCompositeOperation = 'multiply'; c.strokeStyle = c.fillStyle = col; c.lineJoin = 'round'; const hex = (q) => { c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); };
-    c.globalAlpha = .9; c.lineWidth = r * .075; hex(r); c.stroke(); c.lineWidth = r * .022; hex(r * .87); c.stroke(); c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-    L.forEach(([t, q, s, a]) => { let k = s * r; do { c.font = P.fuente(900, k); P.aprieta(c, 0); k -= 1; } while (c.measureText(t).width > r * a); c.fillText(t, 0, q * r); }); c.globalCompositeOperation = 'source-over';
-    const z = azar(5); c.fillStyle = '#FBFAF6'; for (let i = 0; i < 460; i++) { const a = z() * 6.28, d = Math.sqrt(z()) * r * 1.05; c.globalAlpha = .35 + z() * .5; c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d, .5 + z() * r * .014, 0, 7); c.fill(); } c.restore();
-  };
-  // El sello que se rompió, colgado de una argolla del contenedor: sostiene la hoja
-  const colgado = (x, y) => `<defs><linearGradient id="am" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset=".45" stop-color="#FFC22E"/><stop offset="1" stop-color="#D98E0B"/></linearGradient><linearGradient id="me" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6FA"/><stop offset=".5" stop-color="#8F97A8"/><stop offset="1" stop-color="#555C6C"/></linearGradient></defs><g transform="translate(${x} ${y})">
-    <path d="M-34-78h68v20h-68z" fill="url(#me)"/><circle cx="-24" cy="-68" r="4" fill="#3A4050"/><circle cx="24" cy="-68" r="4" fill="#3A4050"/><path d="M-22-62v18a22 22 0 0 0 44 0v-18" fill="none" stroke="#0A1230" stroke-opacity=".35" stroke-width="13" transform="translate(4 6)"/><path d="M-22-62v18a22 22 0 0 0 44 0v-18" fill="none" stroke="url(#me)" stroke-width="12"/>
-    <circle cx="0" cy="30" r="17" fill="#8F97A8"/><circle cx="0" cy="30" r="10" fill="#1B2030"/><path d="M0 30C-30 8-22-30 2-26S26 4 4 34" fill="none" stroke="#0A1230" stroke-opacity=".28" stroke-width="10" transform="translate(4 7)"/><path d="M0 30C-30 8-22-30 2-26" fill="none" stroke="#D98E0B" stroke-width="10" stroke-linecap="round"/><path d="M2-26C26-22 26 6 4 34q-8 22-34 20" fill="none" stroke="url(#am)" stroke-width="10" stroke-linecap="round"/><path d="M2-29q16 2 18 22" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.500" stroke-linecap="round"/>
-    <g transform="translate(44 44) rotate(16)"><rect x="-32" y="-18" width="86" height="54" rx="11" fill="#0A1230" opacity=".25" transform="translate(4 8)"/><rect x="-32" y="-18" width="86" height="54" rx="11" fill="url(#am)"/><rect x="-26" y="-12" width="74" height="42" rx="7" fill="none" stroke="#9A6404" stroke-opacity=".55" stroke-width="2.500"/><path d="M-4 9l11 11L29-3" fill="none" stroke="#3B2A05" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-24-15h66" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/></g></g>`;
-  // Tarima con cajas de cartón y tu carga encima. 360 de ancho; el piso está en y = 0
-  const tarima = (x, y, e, prod, baja) => { const caja = (a, b, w, h) => `<g transform="translate(${a} ${b})"><path d="M0 0h${w}v${h}H0z" fill="#C98F55"/><path d="M${w - 26} 0h26v${h}h-26z" fill="#A87140"/><path d="M0 ${h - 10}h${w}v10H0z" fill="#8E5C32" opacity=".55"/><path d="M0 0h${w}v4H0z" fill="#E9BE8B"/><path d="M${w / 2 - 22} 0h24v${h * .46}l-6-4-6 4-6-4-6 4z" fill="#EBCDA0"/><path d="M14 ${h - 18}v-24m-7 7 7-7 7 7M34 ${h - 18}v-24m-7 7 7-7 7 7" fill="none" stroke="#6B4322" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M${w - 74} ${h - 40}h40v24h-40z" fill="#fff"/><path d="M${w - 69} ${h - 35}v14m5-14v14m4-14v14m7-14v14m4-14v14m6-14v14m4-14v14" stroke="#1E2026" stroke-width="2.200"/></g>`;
-    return `<g transform="translate(${x} ${y}) scale(${e})"><ellipse cx="180" cy="2" rx="196" ry="11" fill="#060A1C" opacity=".45"/><path d="M8-16h54v16H8zM152-16h54v16h-54zM298-16h54v16h-54z" fill="#7A4D2A"/><path d="M0-30h360v15H0z" fill="#C6925B"/><path d="M0-30h360v4H0z" fill="#E6BC88"/><path d="M0-9h360v9H0z" fill="#9C6A3C"/>${caja(6, -138, 156, 108)}${baja ? '' : caja(166, -112, 130, 82)}</g>${criatura(prod, 3, x + (baja ? 178 : 158) * e, y - (baja ? 182 : 262) * e, 150 * e)}`; };
   const FORMAS = { h: { n: 'Historia', W: 1080, H: 1920, e: 1 }, c: { n: 'Carta', W: 1650, H: 1275, e: 2 } }; // carta: 11 x 8.5 pulgadas a 300 puntos
-  const alto = (c, t, o) => { c.save(); c.globalAlpha = 0; const y = escribe(c, t, { ...o, y: 0, cajas: [] }); c.restore(); return y; };
-  // El tamaño más grande con el que caben todos: la lista se lee pareja
-  const talla = (c, L, o, max, min) => { for (let s = max; s > min; s--) { const bien = L.every(t => { const q = []; c.save(); c.globalAlpha = 0; const y = escribe(c, t, { ...o, y: 0, max: s, min: s, cajas: q }); c.restore(); return y <= o.h && q.length <= o.filas && q.every(b => b.x2 - b.x <= o.w); }); if (bien) return s; } return min; };
+  const PAPEL = '#FCF9F0', ORO = '#B08A3A', GRIS = '#5A5D68';
+  let serif = null; const trazo = (p) => p < 800 ? p : 600;
+  const letra = (c, px, peso) => { c.font = peso ? P.fuente(trazo(peso), px) : `600 ${px}px Playfair, Georgia, serif`; };
+  // Renglones centrados: baja el tamaño hasta que quepa. Devuelve dónde termina
+  const centra = (c, t, { x, y, w, max, min = 24, filas = 1, alto = 1.14, color = TINTA, peso = 0, sep = 0 }) => {
+    let s = max, L; for (; ; s -= 2) { letra(c, s, peso); P.aprieta(c, sep * s); L = []; let r = ''; for (const q of t.split(' ')) { const z = r ? r + ' ' + q : q; if (r && c.measureText(z).width > w) { L.push(r); r = q; } else r = z; } L.push(r); if (s <= min || (L.length <= filas && L.every(l => c.measureText(l).width <= w))) break; }
+    c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = color; L.forEach((l, i) => c.fillText(l, x + sep * s / 2, y + s * (.82 + i * alto))); P.aprieta(c, 0); return y + s * (.82 + (L.length - 1) * alto + .26);
+  };
+  // Líneas finas entretejidas, como las de un diploma
+  const trenza = (c, x, y, w, h, col) => { c.save(); c.strokeStyle = col; c.lineWidth = 1.1; const lado = (L, pone) => { const n = Math.max(1, Math.round(L / 46)) * Math.PI * 2; for (let k = 0; k < 6; k++) { c.beginPath(); for (let i = 0; i <= L; i += 2) pone(i, Math.sin(i / L * n + k * Math.PI / 3) * 11); c.stroke(); } }; lado(w, (i, d) => c.lineTo(x + i, y + d)); lado(w, (i, d) => c.lineTo(x + i, y + h + d)); lado(h, (i, d) => c.lineTo(x + d, y + i)); lado(h, (i, d) => c.lineTo(x + w + d, y + i)); c.restore(); };
+  const roseta = (c, x, y, r, col, a, n = 12) => { c.save(); c.strokeStyle = col; c.globalAlpha = a; c.lineWidth = 1.2; for (let k = 0; k < 14; k++) { c.beginPath(); for (let t = 0; t <= 6.29; t += .012) { const d = r * (.72 + .28 * Math.sin(n * t + k * .449)) * (1 - k * .028); c.lineTo(x + Math.cos(t) * d, y + Math.sin(t) * d); } c.closePath(); c.stroke(); } c.restore(); };
+  // El sello dorado de Nico, con su listón. Sin escudos ni número: no es de ninguna autoridad
+  const medalla = async (c, x, y, r, p) => {
+    for (const s of [-1, 1]) { c.save(); c.translate(x, y); c.rotate(s * -.3); c.fillStyle = raya(c, -r * .3, 0, r * .3, 0, [[0, p.o], [.5, p.c], [1, p.o]]); c.beginPath(); c.moveTo(-r * .3, r * .5); c.lineTo(r * .3, r * .5); c.lineTo(r * .3, r * 1.72); c.lineTo(0, r * 1.5); c.lineTo(-r * .3, r * 1.72); c.closePath(); c.fill(); c.restore(); }
+    c.save(); c.shadowColor = N0(.3); c.shadowBlur = 14; c.shadowOffsetY = 5; c.fillStyle = raya(c, x - r, y - r, x + r, y + r, [[0, '#F6DF9C'], [.4, '#D2A94C'], [.6, '#EBCB7C'], [1, '#A67C28']]); c.beginPath(); for (let i = 0; i <= 360; i++) { const t = i * Math.PI / 180, d = r * (1 + .035 * Math.cos(36 * t)); c.lineTo(x + Math.cos(t) * d, y + Math.sin(t) * d); } c.fill(); c.restore();
+    c.strokeStyle = '#8A651C'; c.lineWidth = r * .018; for (const q of [.9, .64]) { c.beginPath(); c.arc(x, y, r * q, 0, 7); c.stroke(); } c.fillStyle = '#FFF6DC'; c.beginPath(); c.arc(x, y, r * .63, 0, 7); c.fill();
+    c.save(); c.translate(x, y); letra(c, r * .17, 800); c.fillStyle = '#5C410D'; c.textAlign = 'center'; c.textBaseline = 'middle'; const vuelta = (t, ini, s) => { [...t].forEach((l, i) => { c.save(); c.rotate(ini + s * (i - (t.length - 1) / 2) * .2); c.fillText(l, 0, -s * r * .77); c.restore(); }); }; vuelta('CONSTANCIA', 0, 1); vuelta('NICO', 0, -1); c.restore();
+    await P.abeja(c, ['alaI', 'alaD', 'brazoI', 'brazoD', 'cuerpo', 'cejaI', 'cejaD'], x - r * .56, y - r * .56, r * 1.12);
+  };
 
   const pinta = async (d, forma = 'h') => {
-    const F = FORMAS[forma], v = forma === 'h', p = PINTA[d.c], lz = document.createElement('canvas'), cj = []; lz.width = F.W * F.e; lz.height = F.H * F.e; const c = lz.getContext('2d'); c.scale(F.e, F.e);
-    await Promise.all([600, 700, 800, 900].map(w => document.fonts.load(`${w} 60px Urbanist`, 'Añ9').catch(() => {})));
+    const F = FORMAS[forma], v = forma === 'h', p = PINTA[d.c], W = F.W, H = F.H, m = W / 2, lz = document.createElement('canvas'); lz.width = W * F.e; lz.height = H * F.e; const c = lz.getContext('2d'); c.scale(F.e, F.e);
+    serif ||= new FontFace('Playfair', 'url(fonts/playfair.woff2)', { weight: '600' }).load().then(f => document.fonts.add(f)).catch(() => { serif = null; }); // sin internet la primera vez sale con Georgia
+    await Promise.all([serif, ...[500, 600, 700].map(w => document.fonts.load(`${w} 60px Urbanist`, 'Añ9').catch(() => {}))]);
     try {
-      const B = '#FFFFFF', [bx, by, bw, bh] = v ? [0, 0, 1080, 1920] : [36, 36, 1578, 1203], vg = v ? 70 : 54; // el contenedor; en carta deja el margen que la impresora no pinta
-      c.fillStyle = B; c.fillRect(0, 0, F.W, F.H); c.fillStyle = p.c; c.fillRect(bx, by, bw, bh);
-      // lo pintado en el acero
-      const tx = v ? 76 : 108, tw = v ? 928 : 606, y1 = v ? 232 : 124, y2 = v ? 700 : 740, f9 = { x: tx, w: tw, color: B, cajas: cj };
-      const oT = { ...f9, max: v ? 46 : 42, peso: 800, filas: 1, color: p.f }, oN = { ...f9, h: v ? 282 : 340, max: v ? 196 : 158, peso: 900, alto: .97, filas: 3 }, oC = { ...f9, max: v ? 50 : 44, peso: 800, alto: 1.1, filas: v ? 1 : 2 }, oF = { ...f9, max: v ? 36 : 32, peso: 700, alto: 1.2, filas: 2 };
-      const tit = d.muestra ? 'Muestra de prueba, no es constancia' : 'Constancia de práctica', cur = `terminó el curso de ${d.curso}`, tot = alto(c, tit, oT) + alto(c, d.nombre, oN) + alto(c, cur, oC) + alto(c, d.fecha, oF) + 62;
-      let y = y1 + Math.max(0, (y2 - y1 - tot) / 2); y = escribe(c, tit, { ...oT, y }) + 28; y = escribe(c, d.nombre, { ...oN, y }) + 16; y = escribe(c, cur, { ...oC, y }) + 12; escribe(c, d.fecha, { ...oF, y });
-      const r = azar(11); c.fillStyle = p.c; for (let i = 0; i < 420; i++) { c.globalAlpha = .5 + r() * .5; c.beginPath(); c.ellipse(tx + r() * tw, y1 + r() * (y2 - y1), .8 + r() * 2.6, .6 + r() * 1.5, r() * 3, 0, 7); c.fill(); } c.globalAlpha = 1; if (v) escribe(c, 'lilghost99.github.io/nico', { x: 76, y: 1756, w: 500, max: 42, peso: 800, filas: 1, color: B, cajas: cj }); // pintura despostillada
-      ondas(c, bx, by, bw, bh, v ? 90 : 80); gasto(c, bx, by, bw, bh, v ? 60 : 70, 3, [tx - 14, y1 - 80, tx + tw + 14, y2 + 10]); grano(c, bx, by, bw, bh, .13);
-      viga(c, bx, by, bw, vg, p); viga(c, bx, by + bh - vg, bw, vg, p); if (!v) { viga(c, bx, by, 40, bh, p); viga(c, bx + bw - 40, by, 40, bh, p); } const ew = v ? 128 : 96, eh = v ? 92 : 76; for (const [a, b] of [[bx, by], [bx + bw - ew, by], [bx, by + bh - eh], [bx + bw - ew, by + bh - eh]]) esquina(c, a, b, ew, eh);
-      // la hoja, con la ruta: una parada por unidad
-      const [hx, hy, hw, hh] = v ? [54, 788, 972, 902] : [762, 112, 784, 1048], px = hx + 44, pw = hw - 88; c.save(); hoja(c, hx, hy, hw, hh); curvas(c, hx, hy, hw, hh, p.c);
-      await P.pon(c, colgado(hx + hw / 2, hy + 4) + (v ? tarima(622, 1852, .88, d.prod, 1) : tarima(138, by + bh - vg - 2, 1.5, d.prod)), F.H, F.W);
-      const ys = hy + (v ? 92 : 100), an = pw - (v ? 290 : 250); [[d.lecciones, 'lecciones', 0, .3], [d.n, 'exámenes', .33, .3], [d.prom + '%', 'de promedio', .64, .38]].forEach(([a, b, q, w]) => { const x = px + q * an, z = escribe(c, String(a), { x, y: ys, w: w * an, max: 76, peso: 900, filas: 1, color: p.c, cajas: cj }); escribe(c, b, { x, y: z + 2, w: w * an, max: 30, peso: 700, filas: 1, color: TINTA, cajas: cj }); });
-      const sr = v ? 122 : 112; tinta(c, hx + hw - sr - 34, ys + (v ? 58 : 52), sr, '#C22742', d.muestra ? [['Muestra', -.12, .44, 1.3], ['de prueba', .26, .3, 1.2]] : [['Curso', -.2, .36, 1.1], ['terminado', .14, .36, 1.42], ['con Nico', .47, .24, 1]]);
-      const yl = ys + (v ? 130 : 146), yt = escribe(c, 'Lo que ya sabe hacer', { x: px, y: yl, w: an, max: v ? 46 : 44, peso: 900, filas: 1, color: TINTA, cajas: cj }) + (v ? 12 : 26), ya = hy + hh - (v ? 130 : 152), filas = Math.ceil(d.n / 2), fh = (ya - yt - 30) / filas, col = pw / 2 + 8, R = v ? 27 : 26;
-      const pos = (i) => [px + R + (i >= filas ? col : 0) + (i % 2 ? 9 : 0), yt + fh * (i % filas + .5)], via = new Path2D(); let [a, b] = pos(0); via.moveTo(a, b);
-      for (let i = 1; i < d.n; i++) { const [m, n] = pos(i); if (i === filas) { const u = px + col - 26, t = yt + 2, q = b + fh / 2 + 9; via.lineTo(a, q - 22); via.quadraticCurveTo(a, q, a + 22, q); via.lineTo(u - 24, q); via.quadraticCurveTo(u, q, u, q - 24); via.lineTo(u, t + 20); via.bezierCurveTo(u, t - 16, m, t - 16, m, n); } else via.bezierCurveTo(a + (i % 2 ? -10 : 10), b + fh * .5, m + (i % 2 ? -10 : 10), n - fh * .5, m, n); [a, b] = [m, n]; }
-      c.lineCap = 'round'; c.lineJoin = 'round'; for (const [w, k, g] of [[17, p.o], [12, '#4A4F5C'], [2.2, '#FFE39A', [9, 9]]]) { c.lineWidth = w; c.strokeStyle = k; c.setLineDash(g || []); c.stroke(via); } c.setLineDash([]);
-      const oL = { w: col - 2 * R - 70, h: fh - (fh > 90 ? 20 : v ? 6 : 16), peso: 700, alto: 1.07, filas: 3 }, tl = talla(c, d.sabe, oL, v ? 36 : 38, 24);
-      d.sabe.forEach((t, i) => { const [m, n] = pos(i), x = px + 2 * R + 24 + (i >= filas ? col : 0), o = { ...oL, x, max: tl, min: tl }; c.save(); c.shadowColor = N0(.4); c.shadowBlur = 7; c.shadowOffsetY = 3; c.fillStyle = B; c.beginPath(); c.arc(m, n, R, 0, 7); c.fill(); c.restore(); c.fillStyle = p.c; c.beginPath(); c.arc(m, n, R - 5, 0, 7); c.fill(); c.font = P.fuente(900, R * 1.06); P.aprieta(c, 0); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = B; c.fillText(i + 1, m, n + R * .37); escribe(c, t, { ...o, y: n - alto(c, t, o) / 2, color: TINTA, cajas: cj }); });
-      c.strokeStyle = p.c; c.globalAlpha = .45; c.lineWidth = 2.5; c.setLineDash([12, 9]); c.beginPath(); c.moveTo(px, ya); c.lineTo(px + pw, ya); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
-      const na = v ? 112 : 118; await P.abeja(c, ['alaI', 'alaD', 'brazoI', 'brazoD', 'cuerpo', 'cejaI', 'cejaD'], px - 14, ya + 10, na);
-      escribe(c, AVISO, { x: px + na + 8, y: ya + (v ? 18 : 20), w: pw - na - 8, h: v ? 104 : 118, max: 36, peso: 700, alto: 1.16, filas: 3, color: TINTA, cajas: cj }); c.restore();
-      const saca = (m, q) => new Promise((ok, no) => lz.toBlob(b => b ? ok(b) : no(new Error('sin imagen')), m, q)); return { blob: await saca('image/jpeg', v ? .93 : .9), cajas: cj }; // con textura, PNG pesaría varias veces más
+      c.fillStyle = PAPEL; c.fillRect(0, 0, W, H); roseta(c, m, v ? 1020 : 620, v ? 500 : 520, p.c, .05);
+      // el marco: trenza entre dos líneas y una roseta en cada esquina
+      const o = v ? 64 : 70, cw = W - 2 * o, ch = H - 2 * o; trenza(c, o, o, cw, ch, p.c); c.strokeStyle = p.o; c.lineWidth = 4; c.strokeRect(o - 18, o - 18, cw + 36, ch + 36); c.strokeStyle = ORO; c.lineWidth = 2; c.strokeRect(o + 18, o + 18, cw - 36, ch - 36); c.lineWidth = 1; c.strokeRect(o + 26, o + 26, cw - 52, ch - 52);
+      for (const x of [o, W - o]) for (const y of [o, H - o]) { c.fillStyle = PAPEL; c.beginPath(); c.arc(x, y, 38, 0, 7); c.fill(); c.strokeStyle = p.o; c.lineWidth = 3; c.stroke(); roseta(c, x, y, 32, p.c, .8, 8); c.fillStyle = ORO; c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill(); }
+      const w = W - 2 * (v ? 130 : 210), q = { x: m, w };
+      let y = centra(c, d.muestra ? 'MUESTRA' : 'CONSTANCIA', { ...q, y: v ? 176 : 138, max: v ? 104 : 92, sep: .1, color: p.o });
+      c.strokeStyle = ORO; c.lineWidth = 2; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(m + s * 22, y + 10); c.lineTo(m + s * 170, y + 10); c.stroke(); } c.fillStyle = ORO; c.save(); c.translate(m, y + 10); c.rotate(Math.PI / 4); c.fillRect(-7, -7, 14, 14); c.restore();
+      y = centra(c, 'Nico otorga la presente a', { ...q, y: y + (v ? 62 : 38), max: v ? 38 : 32, peso: 500, color: GRIS });
+      y = centra(c, d.nombre, { ...q, y: y + (v ? 26 : 12), max: v ? 104 : 96, min: 40, filas: v ? 3 : 1, alto: 1.12 }); c.strokeStyle = ORO; c.lineWidth = 2; c.beginPath(); c.moveTo(m - w * .36, y + 4); c.lineTo(m + w * .36, y + 4); c.stroke();
+      y = centra(c, 'por haber concluido el curso de', { ...q, y: y + (v ? 42 : 24), max: v ? 38 : 32, peso: 500, color: GRIS });
+      y = centra(c, d.curso[0].toUpperCase() + d.curso.slice(1), { ...q, y: y + (v ? 18 : 8), max: v ? 64 : 56, filas: 2, color: p.o });
+      y = centra(c, `${d.lecciones} lecciones, ${d.n} exámenes y promedio de ${d.prom}%`, { ...q, y: y + (v ? 20 : 8), max: v ? 34 : 30, peso: 600 });
+      // el temario, en dos columnas parejas y centrado en el hueco que queda
+      const pie = v ? 1560 : 965, n = Math.ceil(d.n / 2), y1 = y + (v ? 46 : 24), fh = Math.min(v ? 92 : 54, (pie - y1 - 20) / n), cx = v ? 118 : 180, an = (W - 2 * cx - 36) / 2, y2 = y1 + (pie - y1 - fh * n) / 2; let s = v ? 29 : 27, L;
+      const corta = (t) => { const R = []; let r = ''; for (const k of t.split(' ')) { const z = r ? r + ' ' + k : k; if (r && c.measureText(z).width > an - 54) { R.push(r); r = k; } else r = z; } return [...R, r]; };
+      for (; ; s--) { letra(c, s, 600); L = d.sabe.map(corta); if (s <= 17 || L.every(r => r.length * s * 1.14 <= fh - 6 && r.every(t => c.measureText(t).width <= an - 54))) break; }
+      L.forEach((r, i) => { const x = cx + (i >= n ? an + 36 : 0), b = y2 + fh * (i % n + .5); c.textBaseline = 'middle'; c.textAlign = 'right'; letra(c, s * 1.12); c.fillStyle = ORO; c.fillText(i + 1, x + 36, b); c.textAlign = 'left'; letra(c, s, 600); c.fillStyle = TINTA; r.forEach((t, k) => c.fillText(t, x + 52, b + (k - (r.length - 1) / 2) * s * 1.14)); });
+      // abajo: quién la otorga, el sello y la fecha
+      const r = v ? 92 : 80, yb = v ? 1740 : 1136, lx = v ? 262 : 400, lw = v ? 250 : 360; await medalla(c, m, yb - (v ? 66 : 88), r, p);
+      for (const [x, a, b] of [[lx, 'Nico', 'Otorga'], [W - lx, d.fecha, d.muestra ? '' : 'Fecha']]) { c.strokeStyle = TINTA; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - lw / 2, yb); c.lineTo(x + lw / 2, yb); c.stroke(); const z = { x, w: lw, max: b === 'Otorga' ? 46 : 30, min: 18 }; c.save(); c.globalAlpha = 0; const h = centra(c, a, { ...z, y: 0 }); c.restore(); centra(c, a, { ...z, y: yb - 8 - h }); if (b) centra(c, b, { x, y: yb + 12, w: lw, max: 26, peso: 600, color: GRIS }); }
+      const saca = (t, k) => new Promise((ok, no) => lz.toBlob(b => b ? ok(b) : no(new Error('sin imagen')), t, k)); return { blob: await saca('image/jpeg', .94) };
     } finally { lz.width = lz.height = 0; }
   };
 
@@ -193,7 +182,7 @@ window.CONSTANCIA = (() => {
       try {
         const { blob } = await imagen(c, f); if (yo !== vez || !img.isConnected) return; const antes = url, prim = img.hidden;
         archivo = new File([blob], `nico-constancia-${c}-${f === 'h' ? 'historia' : 'carta'}.${blob.type === 'image/jpeg' ? 'jpg' : 'png'}`, { type: blob.type }); url = URL.createObjectURL(blob); img.src = url; img.hidden = false; img.dataset.f = f; if (antes) setTimeout(() => URL.revokeObjectURL(antes), 1000);
-        img.alt = `${d.muestra ? 'Muestra de prueba' : 'Constancia de práctica'}. ${d.nombre} terminó el curso de ${d.curso}: ${d.lecciones} lecciones, ${d.n} exámenes y ${d.prom}% de promedio. ${d.fecha} ${AVISO}`;
+        img.alt = `${d.muestra ? 'Muestra de prueba' : 'Constancia que otorga Nico'}. ${d.nombre} terminó el curso de ${d.curso}: ${d.lecciones} lecciones, ${d.n} exámenes y ${d.prom}% de promedio. ${d.fecha}`;
         if (prim && desde) { await img.decode().catch(() => {}); const r = img.getBoundingClientRect(); X.A.go(img, [{ transform: `translate(${desde.left + desde.width / 2 - r.left - r.width / 2}px,${desde.top + desde.height / 2 - r.top - r.height / 2}px) scale(${desde.height / r.height})` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3,1.25,.5,1)' }); } else X.A.go(img, [{ opacity: 0, transform: 'scale(.95)' }, { opacity: 1, transform: 'none' }], { duration: 240 });
         if (prim && nueva) X.A.lluvia(X.stage, 50);
         modo = modo !== 'guarda' && puede(archivo) ? 'comparte' : 'guarda'; b.textContent = modo === 'guarda' ? 'Guardar imagen' : 'Compartir'; b.disabled = false;

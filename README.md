@@ -153,7 +153,7 @@ Se puede empezar sin cuenta (`nico:sin`). Al terminar la primera lección salen,
 
 ## La constancia
 
-`js/constancia.js` y `css/constancia.css`. Sale al terminar un curso: todas las lecciones hechas y los exámenes en 80 o más; lo saltado no cuenta. `SABE` resume la meta de cada unidad en el mismo orden: si cambia una meta o se agrega una unidad, cambia su renglón. La fecha real se guarda en `S.cons.f` al pasar el último examen. Si agregas una unidad a un curso que ya existía, pon en `ANTES` cuántas tenía y qué día creció: quien ya terminó conserva su constancia con esas unidades y se actualiza cuando hace las nuevas. Siempre lleva el aviso de que no es un documento oficial, sin folio ni firma, y en modo de prueba dice que es una muestra: no quites eso.
+`js/constancia.js` y `css/constancia.css`. Sale al terminar un curso: todas las lecciones hechas y los exámenes en 80 o más; lo saltado no cuenta. `SABE` resume la meta de cada unidad en el mismo orden: si cambia una meta o se agrega una unidad, cambia su renglón. La fecha real se guarda en `S.cons.f` al pasar el último examen. Si agregas una unidad a un curso que ya existía, pon en `ANTES` cuántas tenía y qué día creció: quien ya terminó conserva su constancia con esas unidades y se actualiza cuando hace las nuevas. Dice solo que la otorga Nico (así lo pidió el dueño): sin escudos, folio ni nombres de autoridades. En modo de prueba dice MUESTRA: no quites eso. La letra es Playfair Display (`fonts/playfair.woff2`, licencia OFL) y solo se carga aquí.
 
 ## Tanque y Nico Premium
 - `js/premio.js`: la entrega. Sale una vez al abrir la app después de activar Premium; `<KEY>:premf` queda puesto hasta que se ve. Para verla: modo de prueba, botón de Premium.
