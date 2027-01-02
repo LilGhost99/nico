@@ -74,6 +74,15 @@ l7:[
 'Un contador que firma números falsos no puede decir "así me los pasó mi cliente". Su firma dice que él revisó. Con el agente aduanal es igual.',
 'Haz una lista en tu celular con dos columnas: tiempo (20, 3, 5 años y 90 días) y cantidad (3 aduanas más, 5 mandatarios). Separados se confunden menos.',
 'Llegar tarde al trabajo no es lo mismo que robar en el trabajo. Una se corrige, la otra rompe la confianza. Por eso una suspende y la otra cancela.'],
+l8:[
+'Piensa en un partido. Una falta es no pagar tu cuota del equipo, otra es llenar mal la hoja de registro y otra es dejar abierta la puerta del vestidor. Son faltas distintas y cada una tiene su castigo.',
+'Rompiste un vidrio. Si avisas y lo pagas antes de que te busquen, ahí queda. Si entraste a robar, ya no es un vidrio: es un delito. Con la aduana pasa igual. Por montos pequeños, la ley puede dejarlo solo en multa.',
+'El árbitro no solo saca la tarjeta. Dice qué regla rompiste, eso es fundamentar, y qué jugada vio, eso es motivar. Si falta una de las dos, tienes de dónde defenderte.',
+'Es como una calificación que no te parece. Cuenta el día en que te la entregaron oficialmente, no el día del chisme. Y no basta con decir "es injusto": dices qué pregunta te calificaron mal y enseñas tu examen.',
+'Primero le reclamas al maestro. Si no te convence, vas con alguien de fuera de la escuela, que es el tribunal. Y si el tribunal tampoco respetó tus derechos, pides que la justicia federal lo revise.',
+'La garantía es como dejar tu credencial mientras aclaran una cuenta: no es pagar, es demostrar que respondes. El acuerdo conclusivo es sentarse con alguien neutral antes de que la cuenta llegue.',
+'Sin festivos, 30 días hábiles son seis semanas: eso tienes en cada una de las dos primeras puertas. Para el amparo, tres. Y la reconsideración es como pedirle un favor al director: puede decir que no, y ese no ya no se pelea.',
+'Es como pagar la tenencia: mientras antes te pongas al corriente, menos te cuesta. Solo que aquí escoges el descuento que te toca, no los juntas. Y si hiciste trampa, pagas completo.'],
 m1:[
 'Si tu mamá te manda comida a otro país, ella exporta y tú importas. Es la misma comida: el nombre cambia según de qué lado de la frontera estés.',
 'Piensa en el filtro del aeropuerto. Todo pasa por ahí, desde una maleta hasta un caballo. A eso que pasa, sea lo que sea, la aduana le dice mercancía.',

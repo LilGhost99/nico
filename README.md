@@ -4,8 +4,8 @@ App para aprender comercio exterior un poco cada día. Es un proyecto de LilGhos
 
 El nombre viene del NICO, el Número de Identificación Comercial: los dos dígitos que van después de la fracción arancelaria.
 
-- Curso México: 13 unidades, 91 lecciones y 28 productos para clasificar
-- Curso Legislación Aduanera: 8 unidades, 56 lecciones, 47 artículos clave y casos, según la reforma del DOF 23-10-2026
+- Curso México: 15 unidades, 105 lecciones y 28 productos para clasificar
+- Curso Legislación Aduanera: 9 unidades, 63 lecciones, 51 artículos clave y casos, según la reforma del DOF 23-10-2026
 - Curso Estados Unidos, en inglés: 12 unidades y 84 lecciones
 - Repaso espaciado, casos, racha diaria y respaldo del avance
 - Funciona sin internet después de la primera visita

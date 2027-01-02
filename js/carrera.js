@@ -11,11 +11,11 @@ window.CARRERA = (() => {
   };
   const MATERIAS = {
     clas: { ...COMUN,
-      4: [['Clasificación Arancelaria II', 'm6 m7', ''], ['Introducción a Pedimentos', 'm8 m10 l3', ''], ['Infracciones y Sanciones', 'l6 l7', 'parte'], ['Financiamiento y Formas de Pago Internacional', '', 'pronto'], ['Tecnologías Aplicadas al Proceso de Importación y Exportación', '', 'pronto'], ['Inglés IV', 'u4 u5', 'parte']],
-      5: [['Clasificación Arancelaria III', 'm7 m9', ''], ['Introducción a Procedimientos y Trámites Aduanales', 'l2 l3 l5 m10', ''], ['Programas de Fomento a la Exportación', 'm13 m12', 'parte'], ['Medios de Defensa', 'l6', 'parte'], ['Inglés V', 'u6 u7 u8', 'parte']] },
+      4: [['Clasificación Arancelaria II', 'm6 m7', ''], ['Introducción a Pedimentos', 'm8 m10 l3', ''], ['Infracciones y Sanciones', 'l6 l7 l8', 'parte'], ['Financiamiento y Formas de Pago Internacional', 'm14', 'parte'], ['Tecnologías Aplicadas al Proceso de Importación y Exportación', 'm15', 'parte'], ['Inglés IV', 'u4 u5', 'parte']],
+      5: [['Clasificación Arancelaria III', 'm7 m9', ''], ['Introducción a Procedimientos y Trámites Aduanales', 'l2 l3 l5 m10', ''], ['Programas de Fomento a la Exportación', 'm13 m12', 'parte'], ['Medios de Defensa', 'l6 l8', 'parte'], ['Inglés V', 'u6 u7 u8', 'parte']] },
     logi: { ...COMUN,
       4: [['Infraestructura en Logística', '', 'pronto'], ['Contabilidad de Costos', '', 'pronto'], ['Administración de la Producción', '', 'pronto'], ['Comercialización Estratégica', '', 'pronto'], ['Investigación de Mercados Internacionales', '', 'pronto'], ['Inglés IV', 'u4 u5', 'parte']],
-      5: [['Gestión de la Cadena de Suministro', '', 'pronto'], ['Financiamiento y Formas de Pago Internacional', '', 'pronto'], ['Gestión de la Calidad', '', 'pronto'], ['Finanzas Corporativas', '', 'pronto'], ['Inglés V', 'u6 u7 u8', 'parte']] }
+      5: [['Gestión de la Cadena de Suministro', '', 'pronto'], ['Financiamiento y Formas de Pago Internacional', 'm14', 'parte'], ['Gestión de la Calidad', '', 'pronto'], ['Finanzas Corporativas', '', 'pronto'], ['Inglés V', 'u6 u7 u8', 'parte']] }
   };
   const ORD = { 1: 'Primero', 2: 'Segundo', 3: 'Tercero', 4: 'Cuarto', 5: 'Quinto' };
   let X, $, $$, esc, abierta = ''; const usa = (a) => { X = a; ({ $, $$, esc } = a); };

@@ -303,7 +303,45 @@ window.CURSO_LEY = [
     ['¿Ya cumple la experiencia?','No, necesita más de 5 años',['Sí','Sí, con carta','No se pide experiencia'],'Artículo 159.'],
     ['Su tío es subadministrador de la aduana donde quiere trabajar. ¿Afecta?','Sí, la ley lo impide hasta el cuarto grado',['No','Le ayuda','Solo si viven juntos'],'Artículo 159: un tío es pariente de tercer grado.'],
     ['Si la obtiene, ¿cada cuánto se certifica?','Cada 3 años',['Cada mes','Cada 20 años','Nunca'],'Artículo 159.'],
-    ['La obtiene y se va siete meses de viaje sin despachar. ¿Riesgo?','Que se extinga su patente',['Ninguno','Que suba de nivel','Que la multen por turismo'],'Artículo 166: más de 6 meses sin ejercerla.']]] }
+    ['La obtiene y se va siete meses de viaje sin despachar. ¿Riesgo?','Que se extinga su patente',['Ninguno','Que suba de nivel','Que la multen por turismo'],'Artículo 166: más de 6 meses sin ejercerla.']]] },
+
+{ id:'l8', place:'Progreso', por:'Es el principal puerto de altura de la península de Yucatán. Aquí te llega una multa y aprendes a revisarla y a defenderte.', title:'Sanciones y cómo defenderte', level:'Avanzado', goal:'Revisar si una multa está bien hecha y elegir la defensa que toca, a tiempo.',
+  guide:[
+    ['Faltas y delitos','La Ley Aduanera separa las faltas por tipo: no pagar completo (art. 176), entregar mal datos o documentos (art. 184) y fallar en control y seguridad (art. 186). El contrabando va aparte: es un delito (Código Fiscal, art. 102).'],
+    ['Cuánto te cobran','La multa debe decir por qué es de esa cantidad (Código Fiscal, art. 75). Puede bajar 20%, 50% o 66%, según el caso (art. 199). No baja si usaste documentos falsos o eres reincidente (art. 198).'],
+    ['Las tres puertas','Recurso de revocación: 30 días hábiles, por buzón tributario. Juicio ante el Tribunal Federal de Justicia Administrativa, el TFJA: 30 días hábiles. Amparo: 15 días hábiles, por regla general.'],
+    ['Arreglarse sin pleito','En una revisión puedes pedir un acuerdo conclusivo ante PRODECON, que es gratis. Si ya se te pasaron los plazos, queda la reconsideración (Código Fiscal, art. 36). Esto es para estudiar, no es asesoría legal.']],
+  terms:[
+    ['Omisión de contribuciones','no pagar todo lo que tocaba por la mercancía','Es falta aunque solo hayas dejado de pagar una parte (art. 176, fr. I).','La fracción equivocada causó una [omisión de contribuciones] de 8,000 pesos.','unpaid duties and taxes'],
+    ['Datos inexactos','información declarada que no coincide con la realidad','La ley sanciona transmitir o presentar documentos así (art. 184, fr. III).','Mandaron [datos inexactos]: la factura decía 500 piezas y el pedimento 300.','inaccurate data'],
+    ['Cumplimiento espontáneo','corregir la falta antes de que la autoridad la descubra','Si te adelantas, no te ponen multa (Código Fiscal, art. 73).','Corrigió y pagó sin que nadie lo buscara: fue [cumplimiento espontáneo].','voluntary compliance'],
+    ['Contrabando','delito de meter o sacar mercancía sin pagar, sin permiso o estando prohibida','Lo ve un juez penal y puede llevar a prisión (Código Fiscal, arts. 102 y 104).','Escondió relojes en un doble fondo y lo acusaron del delito de [contrabando].','smuggling'],
+    ['Fundamentación','decir qué ley y qué artículo se aplican','Toda multa debe traerla por escrito (Constitución, art. 16; Código Fiscal, art. 38).','La multa no citaba ningún artículo: le faltaba la [fundamentación].','legal basis'],
+    ['Motivación','explicar qué hechos hacen que ese artículo te toque','Une lo que pasó con lo que dice la ley (Código Fiscal, art. 38, fr. IV).','La multa citaba el artículo, pero no contaba los hechos: le faltaba la [motivación].','statement of reasons'],
+    ['Notificación','aviso formal con el que te dan a conocer una resolución','Surte efectos, o sea que ya cuenta, al día hábil siguiente (Código Fiscal, art. 135).','La [notificación] llegó el martes por buzón tributario.','official notice'],
+    ['Agravio','razón por la que dices que la resolución está mal y te afecta','Es lo más importante del recurso: sin esto, lo desechan (Código Fiscal, art. 122).','Su primer [agravio] fue que calcularon mal el impuesto.','ground of appeal'],
+    ['Juicio contencioso administrativo','pleito contra la autoridad ante un tribunal especializado','La demanda va al TFJA (Ley Federal de Procedimiento Contencioso Administrativo, art. 13).','Demandó al SAT ante el TFJA en un [juicio contencioso administrativo].','administrative litigation'],
+    ['Garantía del interés fiscal','respaldo de que vas a pagar si pierdes','Puede ser fianza, hipoteca o depósito, entre otras (Código Fiscal, art. 141).','Dio una fianza como [garantía del interés fiscal] y el cobro se detuvo.','tax guarantee'],
+    ['Juicio de amparo','defensa ante la justicia federal cuando una autoridad viola tus derechos','Contra una sentencia del TFJA lo resuelve un tribunal colegiado (Ley de Amparo, arts. 34 y 170).','Contra la sentencia del TFJA presentó un [juicio de amparo].','amparo proceeding'],
+    ['Acuerdo conclusivo','arreglo con la autoridad durante una revisión, ante PRODECON','La primera vez que firmas uno te quitan toda la multa (Código Fiscal, arts. 69-C y 69-G).','En plena auditoría pidió un [acuerdo conclusivo] ante PRODECON.','conclusive agreement']],
+  fix:[
+    ['El recurso de revocación se presenta en ___ días hábiles.','30',['10','15','45'],'Código Fiscal, artículo 121. Los 10 días son para defenderte en el PAMA.'],
+    ['Para demandar una multa ante el TFJA tienes ___ días hábiles.','30',['10','20','60'],'Ley Federal de Procedimiento Contencioso Administrativo, artículos 13 y 58-2. Es igual en la vía ordinaria y en la sumaria.'],
+    ['Por regla general, el amparo se presenta en ___ días hábiles.','15',['30','45','60'],'Ley de Amparo, artículo 17.'],
+    ['Si pagas la multa en los 30 días hábiles siguientes al aviso, baja ___.','20%',['5%','66%','90%'],'Artículo 199, fracción II.']],
+  quiz:[
+    ['Ves que pagaste de menos en un pedimento. Nadie te ha buscado. ¿Qué te conviene?','Corregir y pagar antes de que te revisen',['Esperar a ver si la autoridad lo nota','Corregir cuando te avisen de la visita','Cerrar la empresa y abrir otra nueva'],'Es cumplimiento espontáneo: pagas lo que faltó, pero sin multa (Código Fiscal, art. 73).'],
+    ['Te llega una multa que solo dice "por irregularidades". ¿Qué le falta?','Citar el artículo y explicar los hechos',['Traer la firma de tu agente aduanal','Estar impresa en papel con holograma','Decir cuánto ganó tu empresa en el año'],'Son la fundamentación y la motivación (Código Fiscal, art. 38, fr. IV).'],
+    ['Alguien escondió mercancía prohibida en un doble fondo. Si paga la multa, ¿ya terminó todo?','No, también puede haber un proceso penal',['Sí, la multa es el único castigo','Sí, si la paga en los primeros 30 días','No, pero solo pierde su padrón'],'Puede ser contrabando (Código Fiscal, art. 102). La multa va aparte de las penas de un juez (art. 70).'],
+    ['Peleas ante el TFJA una sola multa, de monto bajo. ¿Qué vía toca?','La sumaria, hecha para montos menores',['La ordinaria, porque es la única que hay','La penal, porque una multa es un castigo','La conclusiva, porque la lleva PRODECON'],'Hasta 30 veces la UMA anual (Ley Federal de Procedimiento Contencioso Administrativo, art. 58-2). La UMA es una medida oficial que se actualiza cada año.']],
+  pasos:[
+    ['Ordena cómo corre tu plazo para impugnar',['Te entregan la notificación','Surte efectos al día hábil siguiente','Empieza a contar el día 1','Vence el día 30']],
+    ['Ordena un acuerdo conclusivo',['La autoridad anota lo que encontró','Lo pides ante PRODECON','La autoridad contesta si acepta','Firman los tres']]],
+  caso:['La multa que llegó en martes','Un importador trajo telas por Progreso con una fracción equivocada y pagó menos impuesto. Hoy, martes, le notifican en persona una resolución con multa. Ya no hay revisión abierta. Él cree que calcularon de más.',[
+    ['Si no hay días inhábiles en la semana, ¿cuál es el día 1 de su plazo?','El jueves de esta semana',['Hoy mismo, el martes','El miércoles de esta semana','El lunes de la otra semana'],'Surte efectos el miércoles y se cuenta desde el día siguiente (Código Fiscal, arts. 121 y 135).'],
+    ['Presenta recurso de revocación. ¿Qué no le puede faltar?','Sus agravios: qué está mal y cómo le afecta',['Una disculpa y la promesa de no repetirlo','Los nombres de otros importadores multados','El recibo que prueba que ya pagó la multa'],'También señala la resolución que impugna y sus pruebas (Código Fiscal, art. 122).'],
+    ['¿Cómo detiene el cobro mientras se resuelve?','Con una garantía, como una fianza',['Con una carta donde no acepta la multa','Con una copia de su último pedimento','Con un cambio de domicilio fiscal'],'Código Fiscal, arts. 141 y 144. Si el recurso se presenta en 2027, hay hasta 6 meses para darla (Ley de Ingresos 2027, transitorio vigésimo sexto).'],
+    ['El recurso sale en contra. ¿Qué puede hacer ahora?','Demandar ante el TFJA en 30 días hábiles',['Repetir el mismo recurso de revocación','Pedir un acuerdo conclusivo por esa multa','Pedir otro reconocimiento en la aduana'],'El acuerdo conclusivo ya no cabe: es para cuando la revisión sigue abierta o acaba de cerrar (Código Fiscal, art. 69-C).']]] }
 ];
 // Artículos clave para practicar de memoria: [artículo, de qué trata]
 window.ARTS = [
@@ -313,9 +351,14 @@ window.ARTS = [
   ['61','Exenciones de impuestos'],['64','Base gravable: valor en aduana'],['65','Incrementables'],['66','Conceptos no incrementables'],['71','Otros métodos de valoración, en orden'],['83','Cuándo se pagan las contribuciones'],['89','Rectificación del pedimento'],
   ['90','Lista de regímenes aduaneros'],['96','Importación definitiva'],['102','Exportación definitiva'],['106','Plazos de importación temporal'],['108','Importación temporal para maquiladoras'],['119','Depósito fiscal'],['130','Tránsito internacional'],['135-B','Recinto fiscalizado estratégico'],
   ['144','Facultades de la autoridad'],['146','Cómo se prueba la legal estancia'],['150','Acta de inicio del PAMA'],['151','Causas de embargo precautorio'],['153','Pruebas y resolución del PAMA'],['154','Sustitución del embargo por garantía'],
-  ['159','Requisitos y vigencia de la patente'],['159 bis','Consejo Aduanero'],['164','Suspensión de la patente'],['165','Cancelación de la patente'],['176','Infracciones de importación y exportación'],['178','Multas de importación y exportación'],['203','Recurso de revocación']
+  ['159','Requisitos y vigencia de la patente'],['159 bis','Consejo Aduanero'],['164','Suspensión de la patente'],['165','Cancelación de la patente'],['176','Infracciones de importación y exportación'],['178','Multas de importación y exportación'],['184','Infracciones por datos y documentos'],['186','Infracciones de control y seguridad'],['198','Agravantes de una infracción'],['199','Cuándo se reduce una multa'],['203','Recurso de revocación']
 ];
 window.FUENTES_LEY = { fecha:'31 de diciembre de 2026', nota:'Basado en la Ley Aduanera con su última reforma (DOF 23 de octubre de 2026, en vigor el 1 de enero de 2027). Los artículos van resumidos: es material de estudio, no asesoría legal. Para un caso real, revisa el texto completo.', links:[
   ['Ley Aduanera, texto vigente (Cámara de Diputados)','https://www.diputados.gob.mx/LeyesBiblio/pdf/LAdua.pdf'],
+  ['Código Fiscal de la Federación, texto vigente','https://www.diputados.gob.mx/LeyesBiblio/pdf/CFF.pdf'],
+  ['Ley Federal de Procedimiento Contencioso Administrativo','https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPCA.pdf'],
+  ['Ley de Amparo','https://www.diputados.gob.mx/LeyesBiblio/pdf/LAmp.pdf'],
+  ['Ley Orgánica de PRODECON','https://www.diputados.gob.mx/LeyesBiblio/pdf/LOPDC.pdf'],
+  ['Ley de Ingresos 2027: plazo para garantizar','https://www.diputados.gob.mx/LeyesBiblio/pdf/LIF_2027.pdf'],
   ['Qué cambia en 2027: valor y embargo','https://www.mijares.mx/noticias/comercio-exterior---reforma-a-la-ley-aduanera-valoracion-embargo-precautorio-y-sanciones'],
   ['Cambios de la reforma de 2026','https://www.ey.com/es_mx/technical/tax/boletines-fiscales/reformas-ley-aduanera-para-2026']] };
