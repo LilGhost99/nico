@@ -467,6 +467,8 @@ window.FUENTES_MX = { fecha:'31 de diciembre de 2026', nota:'Es material de estu
   ['T-MEC, capítulo 5: procedimientos de origen (texto en inglés)','https://www.international.gc.ca/trade-commerce/trade-agreements-accords-commerciaux/agr-acc/cusma-aceum/text-texte/05.aspx?lang=eng'],
   ['Incoterms 2020, guía de DHL','https://www.dhl.com/mx-es/home/global-forwarding/centro-de-ayuda/incoterms.html'],
   ['LIGIE, artículo 2: reglas generales y complementarias','https://sdv.com.mx/compendio/ley-de-los-impuestos-generales-de-importacion-y-de-exportacion/articulo-2/'],
+  ['Tarifa completa: fracciones y NICO del SNICE','https://www.snice.gob.mx/cs/avi/snice/ligie.info22.html'],
+  ['Dólar del día: Diario Oficial de la Federación','https://sidof.segob.gob.mx/'],
   ['SAT: consulta de clasificación arancelaria','https://www.sat.gob.mx/gobmx/Paginas/SAT_04_039.html'],
   ['Ley Aduanera: infracciones y sanciones','https://mexico.justia.com/federales/leyes/ley-aduanera/titulo-octavo/capitulo-unico/'],
   ['Reforma a la Ley Aduanera 2026','https://lacam.mx/reformas-ley-aduanera-2026-2/'],

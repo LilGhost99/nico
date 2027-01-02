@@ -60,10 +60,10 @@ def tarifa():
         raise SystemExit('La página del SNICE ya no trae el Excel de fracciones')
     ed, ruta = E[-1]
     ya = lee('datos/tarifa.json')
-    if ya and ya['ed'] >= ed and '--todo' not in sys.argv:
+    T = lee('fuente/tarifa-titulos.json')
+    if ya and ya['ed'] >= ed and ya.get('v') == T['v']:  # v: sube en los títulos si los corriges
         return print('Tarifa al día', ya['ed'])
     w = openpyxl.load_workbook(io.BytesIO(pide('https://www.snice.gob.mx' + ruta)))
-    T = lee('fuente/tarifa-titulos.json')
     lim = lambda s: re.sub(r'\s+', ' ', str('' if s is None else s).replace('\xad', '')).strip()
 
     def filas(hoja):  # desde la columna de la fracción; lo tachado ya no vale
@@ -95,7 +95,7 @@ def tarifa():
         raise SystemExit(f'La tarifa no cuadra: {len(F)} fracciones, {len(falta)} sin título o arancel, {falta[:10]}')
     if ya and len(set(F) ^ {x[0] for x in ya['F']}) > 1500:
         raise SystemExit('Cambiaron demasiadas fracciones de golpe: revísalo a mano')
-    guarda('datos/tarifa.json', {'ed': ed, 'cap': T['cap'], 'par': T['par'], 'sub': T['sub'], 'F': sorted(F.values())})
+    guarda('datos/tarifa.json', {'ed': ed, 'v': T['v'], 'cap': T['cap'], 'par': T['par'], 'sub': T['sub'], 'F': sorted(F.values())})
     print('Tarifa nueva', ed, len(F), 'sin título o arancel:', falta)
 
 

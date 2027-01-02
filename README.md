@@ -183,3 +183,12 @@ Piezas: las del planeta (B caja redondeada, Q caja simple, C cilindro, S bola, f
 - `js/foto.js`: la foto se recorta a 256 por 256 en el teléfono y se guarda en `fotos/UID`. La leen la persona, sus amigos y quien cuida Nico. Grupos, salones y códigos usan el dibujo: no les pases `img` a `avatar()`.
 - `S.perfil.ft` dice cuándo se puso. La imagen nunca va en el avance. A los amigos se les anuncia solo cuando ya subió.
 - Reportes: `fotorep`. Nico Panel, Reportes: "Quitar foto" la borra y deja la marca en `fotosno`, que impide subir otra.
+
+## La tarifa completa y el dólar del día
+- `js/tarifa.js` y `css/tarifa.css`: buscador, ficha por fracción, costo de ejemplo y dólar, en Consulta del curso México.
+- Los datos están en `datos/tarifa.json` y `datos/dolar.json`. No los edites: los hace `.github/datos.py`, que corre de lunes a viernes tres veces al día con Actions > "Tarifa y dólar". También se puede correr a mano ahí.
+- Fuentes: el Excel de fracciones del SNICE y el servicio del Diario Oficial (SIDOF, indicador 158). Ninguna pide clave. La tarifa solo se rehace cuando el SNICE sube otra edición.
+- Si los datos no cuadran, la tarea no los publica y falla; GitHub manda un correo y la app sigue con los anteriores.
+- El Excel no trae títulos de capítulo, partida ni subpartida. Están en `fuente/tarifa-titulos.json`, sacados del texto oficial. Si cambia una partida, corrígelos ahí y sube su `v`.
+- Palabras de todos los días que no usa la tarifa (tenis, refri, cobija): agrégalas a `VOZ` en `js/tarifa.js`.
+- Enseña la tasa general. No incluye tratados, decretos temporales, PROSEC, cuotas compensatorias ni permisos.
