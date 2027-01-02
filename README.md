@@ -197,3 +197,6 @@ Piezas: las del planeta (B caja redondeada, Q caja simple, C cilindro, S bola, f
 - **Escrito a mano, hay que revisarlo:** las vigencias de los decretos (frontera norte 31-dic-2030; canasta básica y Chetumal 31-dic-2027), la lista `CAN` de canasta básica y las excepciones del T-MEC `TMX`. Comprobado el 1 de enero de 2027.
 - Tratados: solo el T-MEC. No hay una tabla oficial única por fracción para los demás; cada uno tiene su acuerdo en el DOF.
 - `js/guia.js` y `css/guia.css`: las seis reglas generales y las claves del pedimento (Anexo 22). Cada diciembre sale un Anexo 22 nuevo: coteja `TABLAS` y cambia `ED`.
+
+## Mi carrera
+`js/carrera.js`: materias de los dos TSU (Clasificación y Logística) por cuatrimestre y las unidades de cada una. Se abre desde el selector de curso y desde Perfil, Tu curso. Para cambiar qué cubre una materia o agregar una unidad nueva, edita `MATERIAS`. Las unidades del cuatrimestre elegido quedan abiertas.
