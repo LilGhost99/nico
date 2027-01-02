@@ -1115,7 +1115,7 @@ const miNivel = () => { const n = NIVEL.filter(x => S.xp >= x[0]).length - 1, si
 const miCuarto = () => {
   const p = perfil(), n = miNivel(), W = miSemana(), [a, b] = hechas(S.curso);
   return { apodo: p.apodo, img: p.img, foto: p.foto, color: p.color, ini: [...(p.apodo || '?')][0].toUpperCase(), nivel: n.nombre, sig: n.sig ? n.sig[0] - S.xp : 0, pc: n.pc, racha: S.streak, firmes: firmes(), xp: S.xp, meta: S.goal, sem: W.map(w => w[1]), dias: W.map(w => 'dlmmjvs'[w[0].getDay()].toUpperCase()),
-    logros: LOGROS().map(l => l[3] >= l[4]), pct: Math.round(100 * a / b), curso: CURSOS[S.curso].corto || CURSOS[S.curso].n, carga: cargaDe(S.curso).map(x => x.k), T: CURSO.length, cria: cria(), cargas: ALBUM.cuantas(), cargasT: ALBUM.total, camion: CAMION.codigo(), placa: CAMION.placa(), piezas: CAMION.cuantas(), sellos: PASAPORTE.llevas(), pend: PASAPORTE.pend().length, litros: TANQUE.quedan(), pre: TANQUE.premium() };
+    logros: LOGROS().map(l => l[3] >= l[4]), iconos: LOGROS().map(l => ic[l[0]]), pct: Math.round(100 * a / b), curso: CURSOS[S.curso].corto || CURSOS[S.curso].n, carga: cargaDe(S.curso).map(x => x.k), T: CURSO.length, cria: cria(), cargas: ALBUM.cuantas(), cargasT: ALBUM.total, camion: CAMION.codigo(), placa: CAMION.placa(), piezas: CAMION.cuantas(), sellos: PASAPORTE.llevas(), pend: PASAPORTE.pend().length, litros: TANQUE.quedan(), pre: TANQUE.premium() };
 };
 const hojaYo = (html) => { sheet(`${html}<button class="btn" id="ok">Listo</button>`); $('#ok').onclick = closeSheet; };
 const HOJAS = {

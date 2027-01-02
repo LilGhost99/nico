@@ -9,28 +9,27 @@ window.CUARTO = (() => {
   const usa = (a) => { X = a; ({ $, $$, esc } = a); };
   const oscuro = () => document.documentElement.dataset.theme === 'oscuro', cielo = () => { const h = new Date().getHours(); return h >= 19 || h < 6 ? 'noche' : h >= 16 ? 'tarde' : 'dia'; };
 
-  /* ---------- trofeos: uno por logro, en el orden de LOGROS. g: color; en gris si falta ---------- */
-  const TROFEO = [
-    (K, g, b) => { K.C(.012, .012, .24, g, 0, 0, 0, { m: 'c', n: 16 }); K.B(.15, .1, .014, b, .078, .135, 0, { r: .006 }); K.S(.02, g, 0, .245, 0, { m: 'c' }); },
-    (K, g, b) => { K.pon(new K.T.LatheGeometry([[.001, 0], [.06, .02], [.082, .075], [.06, .14], [.028, .19], [.001, .25]].map(p => new K.T.Vector2(...p)), 32), g, 0, 0, 0, { m: 'c' }); K.S(.034, b, 0, .075, .062, { sy: 1.4, sz: .6 }); },
-    (K, g, b) => { K.C(.084, .084, .026, g, 0, .079, 0, { rx: PI / 2, m: 'c', n: 40 }); K.C(.06, .06, .03, b, 0, .077, 0, { rx: PI / 2, n: 36 }); K.B(.02, .05, .012, CREMA, -.02, .062, .016, { rz: .8, r: .004 }); K.B(.02, .085, .012, CREMA, .014, .056, .016, { rz: -.6, r: .004 }); K.B(.05, .02, .03, g, 0, 0, 0, { r: .006, m: 'c' }); },
-    (K, g, b) => { K.pon(new K.T.TorusGeometry(.066, .014, 14, 40), g, .012, .16, 0, { m: 'c' }); K.C(.06, .06, .008, '#BFE0FF', .012, .156, 0, { rx: PI / 2, m: 'v', n: 36 }); K.C(.015, .018, .1, b, -.05, .02, 0, { rz: -.62, n: 18 }); K.B(.07, .014, .05, g, -.05, 0, 0, { r: .005, m: 'c' }); },
-    (K, g, b) => { K.S(.072, b, 0, .17, 0); K.C(.036, .03, .05, g, 0, .066, 0, { m: 'c', n: 24 }); K.C(.032, .032, .01, FIERRO, 0, .056, 0, { n: 24 }); K.C(.032, .026, .056, g, 0, 0, 0, { m: 'c', n: 24 }); },
-    (K, g, b) => { for (let i = 0; i < 4; i++) K.C(.062, .062, .022, i % 2 ? b : g, (i % 2) * .008, i * .025, 0, { m: i % 2 ? 'p' : 'c', n: 36 }); K.C(.062, .062, .02, g, .01, .156, .01, { rx: PI / 2, m: 'c', n: 36 }); K.B(.012, .07, .008, b, .01, .131, .024, { r: .003 }); },
-    (K, g, b) => { K.en(0, .012, 0, 0, () => { K.B(.13, .18, .05, b, 0, 0, 0, { r: .012, m: 'p' }); K.B(.116, .166, .052, CREMA, .01, .007, 0, { r: .004 }); K.B(.13, .18, .012, b, 0, 0, .026, { r: .006, m: 'p' }); K.B(.07, .012, .006, g, 0, .12, .034, { r: .002, m: 'c' }); K.B(.045, .012, .006, g, 0, .095, .034, { r: .002, m: 'c' }); }); },
-    (K, g, b) => { K.C(.05, .06, .016, g, 0, 0, 0, { m: 'c', n: 28 }); K.C(.008, .01, .2, g, 0, .01, 0, { m: 'c', n: 14 }); K.B(.2, .012, .014, g, 0, .2, 0, { r: .005, m: 'c' }); for (const s of [-1, 1]) { K.C(.003, .003, .07, g, s * .088, .13, 0, { n: 8 }); K.C(.042, .024, .022, b, s * .088, .11, 0, { n: 28 }); } K.S(.014, g, 0, .218, 0, { m: 'c' }); },
-    (K, g, b) => { K.B(.13, .03, .09, b, 0, 0, 0, { r: .01, m: 'p' }); K.B(.1, .034, .066, FIERRO, 0, .028, 0, { r: .01 }); K.pon(new K.T.LatheGeometry([[.03, 0], [.016, .05], [.016, .09], [.036, .13], [.03, .17], [.001, .18]].map(p => new K.T.Vector2(...p)), 28), g, 0, .06, 0, { m: 'c' }); }
-  ];
+  /* ---------- trofeos: uno por logro, en el orden de LOGROS, con el mismo dibujo y color que en su hoja (css: .logros) ---------- */
+  const MEDALLA = ['#FFA568', '#1E2026', '#83D2B6', '#A9ABFF', '#FF93A4', '#FFCF66', '#83D2B6', '#7DB4FF', '#FFA568'];
+  const cara = (D, i, si) => Object.assign((g, w, h) => { g.fillStyle = si ? MEDALLA[i % 9] : oscuro() ? '#59618A' : '#E4D3BA'; g.beginPath(); g.arc(w / 2, h / 2, w / 2, 0, 7); g.fill(); const m = D.ims?.[i]; if (m) { g.globalAlpha = si ? 1 : .4; g.drawImage(m, w * .2, h * .2, w * .6, h * .6); } }, { px: 192 });
+  const trofeo = (K, D, i, si) => {
+    const o = si ? ORO : oscuro() ? '#6B7399' : '#CBB594', b = si ? '#2A2F3C' : oscuro() ? '#4B5270' : '#BBA07C', m = si ? 'c' : 'h';
+    K.B(.21, .045, .17, b, 0, 0, 0, { r: .012, m: 'p' }); K.C(.05, .062, .02, o, 0, .045, 0, { n: 32, m }); K.C(.02, .03, .05, o, 0, .06, 0, { n: 24, m });
+    K.C(.126, .126, .036, o, 0, .205, 0, { rx: PI / 2, n: 52, m }); K.pon(new K.T.TorusGeometry(.12, .014, 12, 52), o, 0, .223, .016, { m }); K.letra(.212, .212, .223, .0205, cara(D, i, si));
+  };
 
   /* ---------- los objetos ---------- */
   const OBJ = [
-    { k: 'foto', n: 'Tu foto', i: 'yo', p: [-1.1, 2.78, -1.6], f: [0, .42, 0, 1.5], h: [.95, 1, .2, .45], l: [-.04, .1], d: () => '', v: (D) => [D.img.length, D.img.slice(-40), D.foto, D.color, D.ini], va: () => X.editar(), lz: 1,
+    { k: 'foto', mudo: 1, n: 'Tu foto', i: 'yo', p: [-1.1, 2.78, -1.6], f: [0, .42, 0, 1.5], h: [.95, 1, .2, .45], l: [-.04, .1], d: () => '', v: (D) => [D.img.length, D.img.slice(-40), D.foto, D.color, D.ini], va: () => X.editar(), lz: 1,
       arma: (K, D) => { K.B(.94, .94, .07, '#B9783F', 0, -.02, .03, { r: .03, m: 'p' }); K.B(.8, .8, .08, CREMA, 0, .05, .035, { r: .01 }); K.letra(.7, .7, .45, .08, retrato(D)); } },
     { k: 'barco', n: 'Tu barco', i: 'barco', p: [.68, 2.78, -1.6], f: [0, .45, -.2, 2.1], h: [1.9, 1.15, .3, .5], l: [-.1, .25], d: (D) => `${D.carga.length} de ${D.T}`, v: () => 0, va: () => X.hojas.barco(),
       arma: (K) => { const ma = '#B9783F'; for (const y of [-.06, .96]) K.B(1.92, .09, .14, ma, 0, y, .05, { r: .025, m: 'p' }); for (const s of [-1, 1]) K.B(.09, 1.05, .12, ma, s * .9, -.03, .05, { r: .025, m: 'p' }); K.B(2.06, .05, .26, '#CF8F52', 0, -.1, .1, { r: .02, m: 'p' }); K.en(-.66, -.05, .13, 0, () => { K.C(.07, .05, .11, '#E8735A', 0, 0, 0, { n: 28 }); for (let i = 0; i < 7; i++) K.S(.05, i % 2 ? '#4FA877' : '#3B8E63', Math.cos(i * .9) * .05, .16 + (i % 3) * .035, Math.sin(i * .9) * .045, { sy: 1.5, rz: Math.cos(i * .9) * -.5 }); }); } },
-    { k: 'logros', n: 'Logros', i: 'xp', p: [-.95, 1.2, -1.52], f: [0, .55, 0, 1.9], h: [1.62, 1.25, .36, .55], l: [-.02, .25], d: (D) => `${D.logros.filter(Boolean).length} de ${D.logros.length}`, v: (D) => D.logros, va: () => X.hojas.logros(),
-      arma: (K, D) => { const ma = '#C98B54'; for (const y of [0, .4, .8]) K.B(1.6, .045, .28, ma, 0, y, .04, { r: .014, m: 'p' }); for (const s of [-1, 1]) K.B(.045, 1.18, .28, '#B4753F', s * .8, 0, .04, { r: .014, m: 'p' }); K.B(1.6, 1.16, .02, oscuro() ? '#5A3E2C' : '#E3B98A', 0, .01, -.09, { r: .005 });
-        D.logros.forEach((si, i) => K.en(-.5 + (i % 3) * .5, .8 - (i / 3 | 0) * .4 + .045, .05, 0, () => { const b = CONT[i % 5]; K.B(.2, .03, .17, si ? '#2A2F3C' : oscuro() ? '#4B5270' : '#CDB596', 0, 0, 0, { r: .01 }); K.en(0, .03, 0, 0, () => TROFEO[i % 9](si ? K : gris(K), ORO, b), 1.08); })); } },
+    { k: 'logros', n: 'Logros', i: 'xp', p: [-.97, 0, -1.4], f: [0, 1.66, 0, 1.9], h: [1.66, 2.36, .42, 1.18], l: [.74, .2], d: (D) => `${D.logros.filter(Boolean).length} de ${D.logros.length}`, v: (D) => D.logros, va: () => X.hojas.logros(), ic: 1,
+      arma: (K, D) => { // librero de piso: cajones con puertas abajo, tres repisas arriba. El fondo va separado de la pared para que no se encimen
+        const ma = '#C98B54', o = '#B4753F', fo = oscuro() ? '#5A3E2C' : '#8F5B33', z = -.02, B = (w, h, d, c, x, y, q, e) => K.B(w, h, d, c, x, y, q, { r: .012, m: 'p', ...e });
+        B(1.56, .08, .3, '#8A5A36', 0, 0, z); B(1.6, .92, .32, ma, 0, .08, z); B(1.68, .05, .38, o, 0, .99, z + .01, { r: .018 }); for (const s of [-1, 1]) { B(.75, .8, .03, o, s * .39, .13, .15, { r: .02 }); B(.63, .68, .016, '#C08347', s * .39, .19, .166, { r: .012 }); K.S(.026, ORO, s * .06, .62, .185, { m: 'c' }); }
+        K.Q(1.54, 1.28, .03, fo, 0, 1.02, -.15); for (const s of [-1, 1]) B(.055, 1.28, .31, o, s * .775, 1.03, z); for (const y of [1.445, 1.87]) B(1.52, .04, .29, ma, 0, y, z); B(1.7, .06, .38, ma, 0, 2.3, z + .01, { r: .02 }); B(1.6, .03, .34, o, 0, 2.275, z);
+        D.logros.forEach((si, i) => K.en(-.49 + (i % 3) * .49, [1.91, 1.485, 1.04][i / 3 | 0], .01, 0, () => trofeo(K, D, i, si), 1.02)); } },
     { k: 'semana', n: 'Tu racha', i: 'fuego', p: [.98, 1.76, -1.58], f: [0, .36, 0, 1.6], h: [1.3, .85, .15, .36], l: [-.09, .1], d: (D) => `${D.racha} ${D.racha === 1 ? 'día' : 'días'}`, v: (D) => [D.sem, D.racha], va: () => X.hojas.semana(), lz: 1,
       arma: (K, D) => { K.B(1.3, .84, .05, '#8A5A36', 0, -.04, .02, { r: .025, m: 'p' }); K.letra(1.2, .74, .38, .05, pizarra(D)); K.B(.5, .025, .07, '#B4753F', 0, -.05, .07, { r: .008 }); K.C(.012, .012, .09, '#FFF', -.1, -.02, .08, { rz: PI / 2, n: 12 }); K.C(.012, .012, .07, '#FFCF66', .08, -.02, .09, { rz: PI / 2, n: 12 }); } },
     { k: 'curso', n: 'Curso', i: 'ok', p: [.32, .98, -1.58], f: [0, .25, 0, 1.3], h: [.72, .56, .15, .25], l: [-.07, .05], d: (D) => `${D.pct}%`, v: (D) => [D.pct, D.curso], va: () => X.hojas.curso(), lz: 1,
@@ -48,8 +47,6 @@ window.CUARTO = (() => {
     { k: 'cargas', n: 'Cargas', i: 'caja', p: [.9, 0, 1.5], ry: -.24, f: [0, .55, 0, 1.4], h: [.8, 1.1, .75, .45], l: [.03, .42], d: (D) => `${D.cargas} de ${D.cargasT}`, v: (D) => [D.cria], va: () => X.cargas(),
       arma: (K) => { const a = '#D9A066', b = '#C08347'; K.B(.64, .05, .56, b, 0, .03, 0, { r: .01 }); for (let j = 0; j < 3; j++) { for (const s of [-1, 1]) { K.B(.68, .115, .035, j % 2 ? '#CF9459' : a, 0, .06 + j * .13, s * .28, { r: .012 }); K.B(.035, .115, .55, j % 2 ? '#CF9459' : a, s * .325, .06 + j * .13, 0, { r: .012 }); } } for (const x of [-1, 1]) for (const z of [-1, 1]) K.B(.06, .45, .06, b, x * .31, 0, z * .265, { r: .012 }); for (let i = 0; i < 12; i++) K.S(.085, i % 2 ? '#F3DDA9' : '#E9CC8B', -.22 + (i % 4) * .145, .37, -.16 + (i / 4 | 0) * .16, { sy: .5 }); } }
   ];
-  // lo que falta ganar: la misma figura en barro liso, sin brillo
-  const gris = (K) => ({ ...K, ...Object.fromEntries([['pon', 1], ['B', 3], ['C', 3], ['S', 1]].map(([f, n]) => [f, (...a) => { a[n] = oscuro() ? '#5E6688' : '#D8C3A6'; const e = a[n + 4]; if (e) a[n + 4] = { ...e, m: 'h' }; return K[f](...a); }])) });
 
   /* ---------- lo pintado: cada uno recibe (g, w, h) ---------- */
   const L8 = (p, px) => `${p} ${px}px Urbanist, "Avenir Next", system-ui, sans-serif`, TONO = { lav: '#A9ABFF', ama: '#FFCF66', ros: '#FF93A4', men: '#83D2B6', nar: '#FFA568', cielo: '#7DB4FF' };
@@ -68,7 +65,7 @@ window.CUARTO = (() => {
   const pinta = (D) => `<section class="cua ${(era = plano()) ? 'sin' : ''} ${E ? 'lista' : ''}"><div class="cua-c" aria-hidden="true"></div>
     <header class="cua-h"><div class="cua-q"><button id="ed" aria-label="Editar tu perfil">${X.avatar()}</button><div><h1>${esc(D.apodo || 'Tu perfil')}</h1><p>${esc(D.nivel)}${D.sig ? `<span>, faltan ${D.sig}</span>` : ''}</p><div class="meter"><i style="width:${D.pc}%"></i></div></div><button class="cua-b" id="segam" aria-label="Amigos">${IC.gente}</button><button class="cua-b" id="cuaj" aria-label="Ajustes">${IC.engrane}</button></div>
     <ul class="cua-t"><li>${X.ic.fuego}<b>${D.racha}</b> ${D.racha === 1 ? 'día' : 'días'}</li><li>${X.ic.foco}<b>${D.firmes}</b> firmes</li><li>${X.ic.xp}<b>${D.xp}</b> puntos</li></ul></header>
-    <div class="cua-l">${OBJ.map(o => `<button data-cua="${o.k}" class="${o.pu?.(D) ? 'pend' : ''}"><i>${IC[o.i] || X.ic[o.i] || ''}</i><b>${o.n}</b>${o.d(D) ? `<small>${esc(o.d(D))}</small>` : ''}</button>`).join('')}</div></section>`;
+    <div class="cua-l">${OBJ.map(o => `<button data-cua="${o.k}" class="${o.pu?.(D) ? 'pend' : ''}${o.mudo ? ' mudo' : ''}"><i>${IC[o.i] || X.ic[o.i] || ''}</i><b>${o.n}</b>${o.d(D) ? `<small>${esc(o.d(D))}</small>` : ''}</button>`).join('')}</div></section>`;
   const conecta = (D) => {
     const c = $('.cua'); clearTimeout(soltar); soltar = 0;
     $$('[data-cua]', c).forEach(b => b.onclick = () => abre(b.dataset.cua)); if (plano()) return;
@@ -89,7 +86,7 @@ window.CUARTO = (() => {
     const env = lona(256, 128, (x) => { const r = (c, ...q) => { x.fillStyle = c; x.fillRect(...q); }; r(N ? '#4A5788' : '#C9D9E6', 0, 0, 256, 66); r(N ? '#39426A' : '#8FA0AE', 0, 58, 256, 8); r(N ? '#2A3152' : '#8D8478', 0, 66, 256, 62); for (const a of [16, 100, 184]) r('#FFFFFF', a, 14, 52, 20); for (const a of [74, 214]) r('#FFE3B0', a, 40, 16, 14); }); env.mapping = 303; S.environment = env; S.environmentIntensity = N ? .6 : .5;
     const M = (o) => new T.MeshStandardMaterial({ vertexColors: true, metalness: 0, ...o }), mats = { m: M({ roughness: .75 }), p: M({ roughness: .34 }), c: M({ roughness: .22, metalness: .72, envMapIntensity: 2.2 }), v: M({ roughness: .08, metalness: .1, envMapIntensity: 1.6 }), h: M({ roughness: .92 }), z: new T.MeshBasicMaterial({ vertexColors: true }) };
     const sol = new T.DirectionalLight(N ? '#FFE0B0' : '#FFF0D8', N ? 1.9 : 2.1); sol.position.set(-2.6, 6.2, 5); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, { left: -3.4, right: 3.4, top: 3.8, bottom: -3.4, near: 1, far: 16 }); sol.shadow.bias = -.0006; sol.shadow.normalBias = .012; sol.shadow.radius = 4; S.add(sol, sol.target, new T.HemisphereLight(N ? '#8FA2E8' : '#F2F7FF', N ? '#343C66' : '#CDBFA8', N ? 1.2 : 1.05));
-    const textos = (que, tono, a) => typeof que === 'function' ? lona(Math.round(a >= 1 ? 768 : 768 * a), Math.round(a >= 1 ? 768 / a : 768), que) : que === 'placa' && CAMION.placa() ? lona(512, Math.round(512 / a), (g, w, h) => { g.fillStyle = tono; g.textAlign = 'center'; g.textBaseline = 'middle'; let f = h * .8; do g.font = L8(800, f -= 6); while (g.measureText(CAMION.placa()).width > w * .9); g.fillText(CAMION.placa(), w / 2, h * .54); }) : null;
+    const textos = (que, tono, a) => typeof que === 'function' ? ((n) => lona(Math.round(a >= 1 ? n : n * a), Math.round(a >= 1 ? n / a : n), que))(que.px || 768) : que === 'placa' && CAMION.placa() ? lona(512, Math.round(512 / a), (g, w, h) => { g.fillStyle = tono; g.textAlign = 'center'; g.textBaseline = 'middle'; let f = h * .8; do g.font = L8(800, f -= 6); while (g.measureText(CAMION.placa()).width > w * .9); g.fillText(CAMION.placa(), w / 2, h * .54); }) : null;
     const Z = CAMION.fino(T, mats, textos), tira = (g) => { g?.removeFromParent(); g?.traverse(e => { e.geometry?.dispose(); if (e.material?.map) { e.material.map.dispose(); e.material.dispose(); } }); };
 
     // la bodega: paredes con el hueco de la ventana, piso, focos y el muelle allá afuera
@@ -119,7 +116,7 @@ window.CUARTO = (() => {
       const q = (k, v) => { const j = JSON.stringify(v); if (visto[k] === j) return false; visto[k] = j; return true; }; let cambio = false;
       if (q('_b', D.carga)) { armaBarco(D); cambio = true; }
       if (q('_c', D.cria)) { const im = await imagen(deSvg(D.cria.replace(/<ellipse cx="48" cy="94"[^>]*\/>/, ''), 576, 600)); if (!vida) return; if (im) for (const s of [cri, cri2]) { s.material.map?.dispose(); s.material.map = lona(576, 600, g => g.drawImage(im, 0, 0, 576, 600)); s.material.needsUpdate = true; s.visible = true; } cambio = true; }
-      for (const o of OBJ) if (q(o.k, o.v(D))) { if (o.k === 'foto') { const d = X.dibujo(D.foto); D = { ...D, im: D.img ? await imagen(D.img) : d ? await imagen(deSvg(d, 512, 512)) : null }; if (!vida) return; } const g = G[o.k]; tira(g.m); g.m = Z.junta(K => o.arma(K, D)); if (o.y) g.m.position.y = o.y; g.add(g.m); if (o.k === 'camion') cri.position.y = /^N1..[02]/.test(D.camion) ? .91 : .98; cambio = true; }
+      for (const o of OBJ) if (q(o.k, o.v(D))) { if (o.k === 'foto') { const d = X.dibujo(D.foto); D = { ...D, im: D.img ? await imagen(D.img) : d ? await imagen(deSvg(d, 512, 512)) : null }; if (!vida) return; } if (o.ic) { const ims = await Promise.all(D.iconos.map(t => imagen(deSvg(t.replace(/currentColor/g, '#1E2026'), 192, 192)))); D = { ...D, ims }; if (!vida) return; } const g = G[o.k]; tira(g.m); g.m = Z.junta(K => o.arma(K, D)); if (o.y) g.m.position.y = o.y; g.add(g.m); if (o.k === 'camion') cri.position.y = /^N1..[02]/.test(D.camion) ? .91 : .98; cambio = true; }
       if (cambio) { R.shadowMap.needsUpdate = true; pide(); }
     };
 
@@ -145,7 +142,7 @@ window.CUARTO = (() => {
     };
     const mueve = (q, ms, mz, lej) => new Promise(si => { listo?.(); listo = si; de = [...ojo]; a = q; m0 = mezcla; m1 = mz; if (lej) lejos2 = lej; t0 = performance.now(); dur = calm.matches ? 0 : ms; quieto = t0; pide(); setTimeout(() => { if (listo === si) { listo = null; si(); } }, ms + 600); });
     const casa = () => mueve([...CASA], 620, 0);
-    const ve = (o) => { const r = o.ry || 0, x = o.p[0] + o.f[0], y = o.p[1] + o.f[1], z = o.p[2] + o.f[2], t = Math.tan(PI / 12), asp = w / sh; return mueve([x, y, z, (r * .5) || 0, o.p[1] > .5 ? .12 : .3], 520, 1, Math.max(o.f[3] * 1.1 / 2 / (t * asp), o.f[3] * 1.1 / 2 / t) + .5); };
+    const ve = (o) => { const r = o.ry || 0, x = o.p[0] + o.f[0], y = o.p[1] + o.f[1], z = o.p[2] + o.f[2], t = Math.tan(PI / 12), asp = w / sh; return mueve([x, y, z, (r * .5) || 0, o.p[1] + o.f[1] > 1.2 ? .12 : .3], 520, 1, Math.max(o.f[3] * 1.1 / 2 / (t * asp), o.f[3] * 1.1 / 2 / t) + .5); };
     let vig = 0; const espera = () => { clearInterval(vig); if (mezcla < .01 && !a) return; vig = setInterval(() => { if (!vida) return clearInterval(vig); if (X.libre() && caja.offsetParent !== null) { clearInterval(vig); casa(); } }, 160); };
 
     /* dedo: arrastrar gira un poco, tocar abre */

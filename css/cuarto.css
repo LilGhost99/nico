@@ -25,3 +25,5 @@ body[data-modo=yo]:not([data-modo=ruta]):not([data-modo=leccion]){--sec:var(--bg
 #sheet .ficha label{margin-bottom:0}
 body.cuarto::after{opacity:0}
 @media(max-height:480px){.cua.sin .cua-l{grid-template-columns:repeat(5,1fr)}}
+/* mudo: el objeto se explica solo; el botón queda para teclado y lectores de pantalla */
+.cua:not(.sin) .mudo:not(:focus-visible){opacity:0;pointer-events:none}
