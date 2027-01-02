@@ -57,7 +57,7 @@
     { g.fillStyle = '#FFF8EA'; g.beginPath(); g.roundRect(0, 830, 340, 190, 20); g.fill(); g.strokeStyle = '#B2384A'; g.lineWidth = 6; g.beginPath(); g.roundRect(12, 842, 316, 166, 12); g.stroke(); letras(g, 'VACÍO', 170, 898, 74, '#B2384A', 900); letras(g, 'Mañana se llena', 170, 962, 34, TINTA, 700, 290); }
   };
   const tanque = {
-    v: (D) => [D.litros, D.pre], f: [0, .76, 0, 1.62, 2.0], h: [.9, 1.58, .62, .79],
+    v: (D) => [D.litros, D.pre], f: [0, .78, 0, 1.06, 1.74], h: [.9, 1.58, .62, .79],
     arma(K, D) {
       const { T } = K, p = D.pre, c = p ? '#F0B43A' : '#E2505C', cm = 'p', o = p ? '#8A5A14' : '#A83445', cla = p ? '#FFF3D2' : CREMA, oro = p ? '#FFD25E' : ORO, ZF = .18;
       // base con escalón y anclas
