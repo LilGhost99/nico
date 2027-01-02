@@ -183,6 +183,7 @@ Piezas: las del planeta (B caja redondeada, Q caja simple, C cilindro, S bola, f
 
 ## Perfil: el cuarto en 3D y la foto
 - `js/cuarto.js` y `css/cuarto.css`. Perfil tiene tres pantallas (`vistaYo`): `yo` (el cuarto), `amigos` y `ajustes`. Para agregar un objeto, súmalo a `OBJ`; sus datos salen de `miCuarto()` y sus hojas de `HOJAS`, en `js/app.js`.
+- **De cerca:** tocar un objeto lleva la cámara ahí y se queda; su tarjeta (`.cua-i`) trae el botón que lo abre. `ORDEN` es el orden de las flechas y `TAPA` dice qué se encoge si estorba. Los dibujos finos están en `js/cuarto-trofeos.js`, `js/cuarto-mesa.js` y `js/cuarto-puerto.js`, puestos con `CUARTO.cosa('clave', { arma, v, vive, f, h })`. Meta: 14 mil triángulos y 9 llamadas por objeto.
 - La escena sobrevive a `render()` y solo rehace lo que cambió. Sin WebGL, o con el teléfono acostado, los mismos botones van en cuadrícula.
 - `js/foto.js`: la foto se recorta a 256 por 256 en el teléfono y se guarda en `fotos/UID`. La leen la persona, sus amigos y quien cuida Nico. Grupos, salones y códigos usan el dibujo: no les pases `img` a `avatar()`.
 - `S.perfil.ft` dice cuándo se puso. La imagen nunca va en el avance. A los amigos se les anuncia solo cuando ya subió.
